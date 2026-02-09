@@ -90,14 +90,14 @@
     .grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 1.0rem;  /* più distanza verticale su telefono */
+      gap: 1.2rem;  /* distanza uniforme tra le card */
     }
 
     /* Sopra i 720px torna alla griglia a 2 colonne */
 @media (min-width: 720px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.0rem; /* come preferisci su desktop */
+    gap: 1.2rem; /* distanza uniforme su desktop */
   }
 }
 
@@ -105,7 +105,7 @@
 @media (max-width: 719px) {
   .grid > .card,
   .grid > .card.light {
-    margin-bottom: 1.0rem;          /* ulteriore stacco tra card */
+    margin-bottom: 1.2rem;          /* stacco uniforme tra card */
     padding-top: 1.35rem;
     padding-bottom: 1.35rem;
   }
@@ -129,15 +129,78 @@
     @media (max-width: 719px) {
       .grid > .card,
       .grid > .card.light {
-        /* reset base: tutte “scure” */
         background: linear-gradient(145deg, #0f172a, #020617);
         color: #e5e7eb;
         border-color: rgba(148, 163, 184, 0.35);
       }
-    
       .grid > .card:nth-child(odd),
       .grid > .card.light:nth-child(odd) {
-        /* caselle dispari più chiare */
+        background: #f8fafc;
+        color: #0f172a;
+        border-color: #e2e8f0;
+      }
+    }
+    /* Alternanza a scacchiera su desktop (due colonne):
+       W B
+       B W
+       ...
+    */
+    @media (min-width: 720px) {
+      .grid > .card,
+      .grid > .card.light {
+        transition: background 0.2s, color 0.2s;
+      }
+      /* Colonna 1: dispari (W), pari (B) */
+      .grid > .card:nth-child(4n+1),
+      .grid > .card.light:nth-child(4n+1),
+      .grid > .card:nth-child(4n+4),
+      .grid > .card.light:nth-child(4n+4) {
+        background: #f8fafc;
+        color: #0f172a;
+        border-color: #e2e8f0;
+      }
+      /* Colonna 2: dispari (B), pari (W) */
+      .grid > .card:nth-child(4n+2),
+      .grid > .card.light:nth-child(4n+2),
+      .grid > .card:nth-child(4n+3),
+      .grid > .card.light:nth-child(4n+3) {
+        background: linear-gradient(145deg, #0f172a, #020617);
+        color: #e5e7eb;
+        border-color: rgba(148, 163, 184, 0.35);
+      }
+      /* Alternanza vera a scacchiera: Col 1 (odd rows) chiaro, Col 2 (odd rows) scuro; Col 1 (even rows) scuro, Col 2 (even rows) chiaro */
+      .grid > .card:nth-child(4n+1),
+      .grid > .card.light:nth-child(4n+1),
+      .grid > .card:nth-child(4n+4),
+      .grid > .card.light:nth-child(4n+4) {
+        background: #f8fafc;
+        color: #0f172a;
+        border-color: #e2e8f0;
+      }
+      .grid > .card:nth-child(4n+2),
+      .grid > .card.light:nth-child(4n+2),
+      .grid > .card:nth-child(4n+3),
+      .grid > .card.light:nth-child(4n+3) {
+        background: linear-gradient(145deg, #0f172a, #020617);
+        color: #e5e7eb;
+        border-color: rgba(148, 163, 184, 0.35);
+      }
+      /* Inverti per la seconda riga (scacchiera):
+         1 2
+         3 4
+         5 6
+         7 8
+         ...
+         (1,4,5,8,9,12...) chiaro; (2,3,6,7,10,11...) scuro
+      */
+      .grid > .card:nth-child(4n+3),
+      .grid > .card.light:nth-child(4n+3) {
+        background: linear-gradient(145deg, #0f172a, #020617);
+        color: #e5e7eb;
+        border-color: rgba(148, 163, 184, 0.35);
+      }
+      .grid > .card:nth-child(4n+4),
+      .grid > .card.light:nth-child(4n+4) {
         background: #f8fafc;
         color: #0f172a;
         border-color: #e2e8f0;
@@ -249,10 +312,9 @@
     <!-- Intestazione -->
     <header>
       <h1>Spesa Smart</h1>
-      <small>Lista della spesa con reparti e IA Gemini</small>
+      <small>Lista della spesa intelligente con reparti e IA Gemini</small>
       <p class="subtitle">
-        Questa pagina spiega come usare il programma, con e senza intelligenza artificiale,
-        come configurarlo e come gestire i reparti del supermercato.
+        Questa guida aggiornata spiega tutte le funzioni del programma, sia su PC che su smartphone, e come sfruttare al meglio la classificazione automatica, la gestione reparti, la cronologia e le impostazioni IA.
       </p>
     </header>
 
@@ -262,13 +324,10 @@
         <div class="tag">Panoramica</div>
         <h2>Cosa fa il programma</h2>
         <p>
-          Spesa Smart è una lista della spesa organizzata per reparti del supermercato.
-          Puoi aggiungere prodotti in modo classico oppure dettare una richiesta all’IA Gemini,
-          che trasforma frasi libere in prodotti divisi per categoria.
+          Spesa Smart è una lista della spesa avanzata che organizza i prodotti per reparti del supermercato. Puoi aggiungere prodotti manualmente, dettare a voce o scrivere frasi libere: l’IA Gemini li trasforma automaticamente in prodotti e ricette, assegnando la categoria corretta.
         </p>
         <p>
-          Ogni prodotto può essere segnato come acquistato, spostato in un altro reparto tramite drag & drop,
-          o rimosso dalla lista. Le categorie possono essere personalizzate dall’utente.
+          Ogni prodotto può essere segnato come acquistato, spostato tra reparti con drag & drop, dimenticato (per cambiare categoria) o eliminato. Le categorie sono completamente personalizzabili.
         </p>
       </article>
 
@@ -276,19 +335,10 @@
         <div class="tag">Uso base</div>
         <h2>Inserire i prodotti</h2>
         <p>
-          Nella barra in basso trovi la casella di testo principale. Puoi scrivere una lista separata da virgole,
-          ad esempio:
-        </p>
-        <ul>
-          <li><strong>pane, acqua, latte, uova</strong></li>
-        </ul>
-        <p>
-          Premi <strong>Invio</strong> oppure il pulsante blu con l’icona del “razzo”
-          per aggiungere i prodotti alla lista.
+          In basso trovi la casella di testo principale. Puoi scrivere una lista separata da virgole (es: <strong>pane, acqua, latte, uova</strong>), premere <strong>Invio</strong> o il pulsante blu per aggiungere i prodotti.
         </p>
         <p>
-          Se l’IA è <strong>disattivata</strong>, il testo viene semplicemente diviso per virgole
-          e ogni elemento diventa un prodotto della lista.
+          Se l’IA è <strong>disattivata</strong>, il testo viene diviso per virgole e ogni elemento diventa un prodotto. Se l’IA è attiva, puoi scrivere anche frasi naturali: il programma capisce, classifica e suggerisce ricette.
         </p>
       </article>
     </section>
@@ -299,25 +349,20 @@
         <div class="tag">IA Gemini</div>
         <h2>Uso con intelligenza artificiale</h2>
         <p>
-          Quando l’opzione <strong>“IA Attiva”</strong> è abilitata nelle impostazioni,
-          il testo inserito viene inviato all’IA Gemini per essere interpretato.
+          Se <strong>“IA Attiva”</strong> è abilitata nelle impostazioni, il testo inserito viene inviato all’IA Gemini per essere interpretato e classificato. Puoi scrivere richieste come:
         </p>
         <ul>
-          <li>Puoi scrivere richieste naturali, ad esempio:
-            <br /><em>“Preparami la lista per una carbonara per 4 persone”</em>.
-          </li>
-          <li>L’IA prova a estrarre gli ingredienti e le quantità e li aggiunge alla lista.</li>
-          <li>Se nella risposta ci sono ricette, vengono salvate nella sezione “Ispirazione Chef”.</li>
+          <li><em>“Preparami la lista per una carbonara per 4 persone”</em></li>
+          <li><em>“Mi serve tutto per una torta di mele”</em></li>
         </ul>
         <p>
-          Se l’IA non è raggiungibile o la chiave non è valida, il programma mostra un messaggio di errore
-          in un riquadro dedicato.
+          L’IA estrae ingredienti, quantità e categorie, aggiunge i prodotti e salva eventuali ricette nella sezione “Ispirazione Chef”. Se la chiave non è valida o l’IA non risponde, viene mostrato un errore chiaro e la lista non viene modificata.
         </p>
       </article>
 
       <article class="card">
         <div class="tag">Voce</div>
-        <h2>Dettare con il microfono</h2>
+        <h2>Dettare la lista con il microfono</h2>
         <p>
           Accanto al pulsante blu di invio c’è il pulsante con l’icona del microfono.
           Premendolo puoi dettare la lista a voce (se il browser supporta la sintesi vocale).
@@ -334,7 +379,7 @@
     <section class="grid">
       <article class="card light">
         <div class="tag">Reparti</div>
-        <h2>Organizzazione per categorie</h2>
+        <h2>Organizzazione per reparti/categorie</h2>
         <p>
           La lista è suddivisa per reparti (categorie) del supermercato.
           Ogni reparto ha un’intestazione con il nome e il numero di articoli.
@@ -350,7 +395,7 @@
 
       <article class="card">
         <div class="tag">Wizard categorie</div>
-        <h2>Assegnare il reparto ai prodotti</h2>
+        <h2>Wizard: assegnare il reparto ai prodotti</h2>
         <p>
           Quando aggiungi prodotti che il programma non conosce ancora,
           si apre una finestra (wizard) che ti chiede in quale reparto inserirli.
@@ -367,7 +412,7 @@
     <section class="grid">
       <article class="card">
         <div class="tag">Dimentica reparto</div>
-        <h2>Riassegnare una categoria</h2>
+        <h2>Dimentica e riassegna categoria</h2>
         <p>
           Accanto a ogni prodotto c’è un pulsante per <strong>“dimenticare” il reparto</strong>.
           Usalo se vuoi cambiare la categoria associata a un prodotto che il programma ricorda.
@@ -381,7 +426,7 @@
 
       <article class="card light">
         <div class="tag">Riordino</div>
-        <h2>Spostare i prodotti tra reparti</h2>
+        <h2>Spostare prodotti tra reparti</h2>
         <p>
           Puoi spostare un prodotto da un reparto all’altro semplicemente trascinandolo
           (drag & drop) sulla lista di un’altra categoria, se hai abilitato questa funzione nel codice.
@@ -397,7 +442,7 @@
     <section class="grid">
       <article class="card light">
         <div class="tag">Impostazioni</div>
-        <h2>Aprire la configurazione</h2>
+        <h2>Impostazioni e configurazione</h2>
         <p>
           Nella barra in alto del programma trovi il pulsante delle impostazioni.
           Da qui puoi gestire il comportamento di Spesa Smart.
@@ -414,7 +459,7 @@
 
       <article class="card">
         <div class="tag">Chiave Gemini</div>
-        <h2>Configurare l’API Key</h2>
+        <h2>Configurare la Gemini API Key</h2>
         <p>
           Per usare l’IA devi ottenere una <strong>Gemini API Key</strong> dal sito di Google Gemini
           e copiarla nel campo apposito delle impostazioni.
@@ -435,7 +480,7 @@
     <section class="grid">
       <article class="card">
         <div class="tag">Reparti personalizzati</div>
-        <h2>Aggiungere, rinominare, eliminare</h2>
+        <h2>Gestione reparti: aggiungi, rinomina, elimina</h2>
         <p>
           Dal pulsante <strong>“Gestisci Reparti”</strong> (nelle impostazioni) puoi aprire la schermata
           di gestione dei reparti.
@@ -450,7 +495,7 @@
 
       <article class="card light">
         <div class="tag">Ordine reparti</div>
-        <h2>Ordinare le categorie</h2>
+        <h2>Ordinare i reparti</h2>
         <p>
           L’ordine dei reparti segue la configurazione salvata nel browser.
           La categoria <strong>“Altro”</strong> viene mantenuta in una posizione fissa o privilegiata,
@@ -467,7 +512,7 @@
     <section class="grid">
       <article class="card light">
         <div class="tag">Lista</div>
-        <h2>Segnare come “preso”</h2>
+        <h2>Segnare come “acquistato”</h2>
         <p>
           Tocca un prodotto nella lista per marcarlo come <strong>acquistato</strong>.
           L’elemento viene barrato e colorato più chiaro.
@@ -479,7 +524,7 @@
       </article>
 
       <article class="card">
-        <div className="tag">Svuota</div>
+        <div class="tag">Svuota</div>
         <h2>Svuotare completamente la lista</h2>
         <p>
           Se vuoi ricominciare da zero, usa il comando per <strong>“Svuota lista”</strong>.
@@ -497,7 +542,7 @@
     <section class="grid">
       <article class="card">
         <div class="tag">Cronologia</div>
-        <h2>Richieste recenti</h2>
+        <h2>Cronologia delle richieste</h2>
         <p>
           Il programma mantiene una <strong>cronologia</strong> delle ultime richieste inserite
           (soprattutto quando usi l’IA).
@@ -511,7 +556,7 @@
 
       <article class="card light">
         <div class="tag">Salvataggio</div>
-        <h2>Auto-Salvataggio</h2>
+        <h2>Auto-Salvataggio e privacy</h2>
         <p>
           Se l’opzione <strong>“Auto-Salvataggio”</strong> è attiva, il programma salva automaticamente:
         </p>
@@ -524,7 +569,7 @@
           <li>alcune preferenze di configurazione.</li>
         </ul>
         <p>
-          Tutto viene salvato nel tuo browser, non su un server esterno.
+          Tutto viene salvato solo nel tuo browser, non su un server esterno. Puoi cancellare tutto in ogni momento dalle impostazioni.
         </p>
       </article>
     </section>
@@ -540,8 +585,7 @@
     </p>
 
     <p class="footer-note">
-      Questa guida descrive il funzionamento generale di Spesa Smart. Alcuni dettagli
-      possono variare se modifichi il codice o aggiungi nuove funzionalità.
+      Guida aggiornata a febbraio 2026. Questa pagina riflette tutte le ultime funzionalità di Spesa Smart, sia su PC che su smartphone. Per domande o suggerimenti consulta la sezione impostazioni.
     </p>
   </main>
 </body>
