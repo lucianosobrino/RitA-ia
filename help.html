@@ -34,7 +34,7 @@
     }
 
     a {
-      color: var(--accent);
+      color: #dbeafe;
       text-decoration: none;
     }
 
@@ -318,8 +318,28 @@
       </p>
     </header>
 
+    <!-- Indice -->
+    <section id="indice">
+      <h1>Indice</h1>
+      <small>Sezioni principali</small>
+      <p class="subtitle">Vai rapidamente alla sezione che ti interessa.</p>
+      <ul>
+        <li><a href="#panoramica">Panoramica e uso base</a></li>
+        <li><a href="#ia-gemini">IA Gemini</a></li>
+        <li><a href="#ricette-social">Ricette e Ispirazione Chef</a></li>
+        <li><a href="#reparti">Reparti e categorie</a></li>
+        <li><a href="#dimentica">Dimentica e drag &amp; drop</a></li>
+        <li><a href="#impostazioni">Impostazioni</a></li>
+        <li><a href="#gestione-reparti">Gestione reparti</a></li>
+        <li><a href="#lista">Lista e pulizia</a></li>
+        <li><a href="#cronologia">Cronologia</a></li>
+        <li><a href="#salvataggio">Auto-salvataggio</a></li>
+      </ul>
+    </section>
+    <div style="height: 1.2rem;"></div>
+
     <!-- Panoramica e uso base -->
-    <section class="grid">
+    <section class="grid" id="panoramica">
       <article class="card">
         <div class="tag">Panoramica</div>
         <h2>Cosa fa il programma</h2>
@@ -327,7 +347,7 @@
           Spesa Smart è una lista della spesa avanzata che organizza i prodotti per reparti del supermercato. Puoi aggiungere prodotti manualmente, dettare a voce o scrivere frasi libere: l’IA Gemini li trasforma automaticamente in prodotti e ricette, assegnando la categoria corretta.
         </p>
         <p>
-          Ogni prodotto può essere segnato come acquistato, spostato tra reparti con drag & drop, dimenticato (per cambiare categoria) o eliminato. Le categorie sono completamente personalizzabili.
+          Ogni prodotto può essere segnato come acquistato, spostato tra reparti con drag & drop, dimenticato (per cambiare categoria) o eliminato. Le categorie sono completamente personalizzabili. Le ricette riconosciute aprono una finestra di conferma con ingredienti, testo e link social.
         </p>
       </article>
 
@@ -344,7 +364,7 @@
     </section>
 
     <!-- IA Gemini -->
-    <section class="grid">
+    <section class="grid" id="ia-gemini">
       <article class="card light">
         <div class="tag">IA Gemini</div>
         <h2>Uso con intelligenza artificiale</h2>
@@ -357,6 +377,9 @@
         </ul>
         <p>
           L’IA estrae ingredienti, quantità e categorie, aggiunge i prodotti e salva eventuali ricette nella sezione “Ispirazione Chef”. Se la chiave non è valida o l’IA non risponde, viene mostrato un errore chiaro e la lista non viene modificata.
+        </p>
+        <p>
+          Il programma mostra una breve etichetta di classificazione (es. Ricetta, Lista, Generica) per indicare come è stato interpretato il testo.
         </p>
       </article>
 
@@ -375,8 +398,41 @@
       </article>
     </section>
 
+    <!-- Ricette e Ispirazione Chef -->
+    <section class="grid" id="ricette-social">
+      <article class="card">
+        <div class="tag">Ricette</div>
+        <h2>Conferma ingredienti e modifiche</h2>
+        <p>
+          Quando l’IA riconosce una ricetta, si apre una finestra di conferma con testo, ingredienti e link social in un’unica area scorrevole.
+        </p>
+        <ul>
+          <li><strong>Annulla</strong> chiude la finestra senza aggiungere nulla.</li>
+          <li><strong>Aggiungi ingredienti</strong> inserisce gli ingredienti nella lista.</li>
+          <li><strong>Ingrediente</strong> sostituisce un ingrediente e aggiorna la ricetta.</li>
+          <li><strong>Quantita</strong> ricalcola le dosi in proporzione.</li>
+          <li><strong>Persone</strong> ricalcola la ricetta per il numero inserito.</li>
+          <li><strong>Escludi</strong> aggiunge gli ingredienti selezionati ma li segna gia come presi.</li>
+        </ul>
+      </article>
+
+      <article class="card light">
+        <div class="tag">Social</div>
+        <h2>Ispirazione Chef e riferimenti</h2>
+        <p>
+          Le schede “Ispirazione Chef” mostrano ricette suggerite con accesso rapido ai video. I prodotti inseriti da una ricetta sono evidenziati e hanno un numero in apice che rimanda alla scheda social.
+        </p>
+        <p>
+          Se un ingrediente appartiene a piu ricette, vedrai piu numeri in apice. Passando il mouse, il tooltip mostra il titolo della ricetta.
+        </p>
+        <p>
+          Eliminando un suggerimento, il programma chiede conferma e propone di rimuovere anche gli ingredienti collegati solo a quella ricetta (mostrando conteggio ed elenco).
+        </p>
+      </article>
+    </section>
+
     <!-- Reparti e categorie -->
-    <section class="grid">
+    <section class="grid" id="reparti">
       <article class="card light">
         <div class="tag">Reparti</div>
         <h2>Organizzazione per reparti/categorie</h2>
@@ -387,6 +443,9 @@
         <p>
           Cliccando sull’intestazione del reparto puoi <strong>espandere o comprimere</strong> la sezione
           per vedere o nascondere gli articoli al suo interno.
+        </p>
+        <p>
+          Quando un reparto e compresso, sotto al titolo appare comunque un riepilogo degli ingredienti in riga, separati da virgola.
         </p>
         <p>
           La categoria <strong>“Altro”</strong> è sempre disponibile per gli articoli che non appartengono a un reparto specifico.
@@ -409,7 +468,7 @@
     </section>
 
     <!-- Dimentica e drag & drop -->
-    <section class="grid">
+    <section class="grid" id="dimentica">
       <article class="card">
         <div class="tag">Dimentica reparto</div>
         <h2>Dimentica e riassegna categoria</h2>
@@ -439,7 +498,7 @@
     </section>
 
     <!-- Impostazioni -->
-    <section class="grid">
+    <section class="grid" id="impostazioni">
       <article class="card light">
         <div class="tag">Impostazioni</div>
         <h2>Impostazioni e configurazione</h2>
@@ -477,7 +536,7 @@
     </section>
 
     <!-- Gestione reparti -->
-    <section class="grid">
+    <section class="grid" id="gestione-reparti">
       <article class="card">
         <div class="tag">Reparti personalizzati</div>
         <h2>Gestione reparti: aggiungi, rinomina, elimina</h2>
@@ -509,7 +568,7 @@
     </section>
 
     <!-- Lista, cronologia e pulizia -->
-    <section class="grid">
+    <section class="grid" id="lista">
       <article class="card light">
         <div class="tag">Lista</div>
         <h2>Segnare come “acquistato”</h2>
@@ -539,7 +598,7 @@
     </section>
 
     <!-- Cronologia -->
-    <section class="grid">
+    <section class="grid" id="cronologia">
       <article class="card">
         <div class="tag">Cronologia</div>
         <h2>Cronologia delle richieste</h2>
@@ -556,13 +615,14 @@
 
       <article class="card light">
         <div class="tag">Salvataggio</div>
+        <div id="salvataggio"></div>
         <h2>Auto-Salvataggio e privacy</h2>
         <p>
           Se l’opzione <strong>“Auto-Salvataggio”</strong> è attiva, il programma salva automaticamente:
         </p>
         <ul>
           <li>la lista della spesa;</li>
-          <li>le ricette/ispirazioni IA;</li>
+          <li>le ricette/ispirazioni IA e i riferimenti agli ingredienti;</li>
           <li>la cronologia delle richieste;</li>
           <li>lo stato IA attiva/non attiva;</li>
           <li>le associazioni prodotto → reparto;</li>

@@ -1,168 +1,110 @@
 <!DOCTYPE html>
 <html lang="it">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Chef Spesa</title>
-        <link rel="icon" type="image/png" href="ChefSpesa.png?v=4">
-        <link rel="apple-touch-icon" href="ChefSpesa.png?v=4">
-        <link rel="manifest" href="site.webmanifest">
-        <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-        <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-        <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-        <script src="https://cdn.tailwindcss.com"></script>
-        <style>
-            body {
-                background-color: #f8fafc;
-                -webkit-font-smoothing: antialiased;
-                overscroll-behavior-y: contain;
-            }
-            .scrollbar-hide::-webkit-scrollbar {
-                display: none;
-            }
-            .main-container {
-                padding-bottom: 160px;
-            }
-            .toggle-switch {
-                position: relative;
-                display: inline-block;
-                width: 44px;
-                height: 24px;
-            }
-            .toggle-switch input {
-                opacity: 0;
-                width: 0;
-                height: 0;
-            }
-            .slider {
-                position: absolute;
-                cursor: pointer;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background-color: #cbd5e1;
-                transition: 0.4s;
-                border-radius: 24px;
-            }
-            .slider:before {
-                position: absolute;
-                content: "";
-                height: 18px;
-                width: 18px;
-                left: 3px;
-                bottom: 3px;
-                background-color: white;
-                transition: 0.4s;
-                border-radius: 50%;
-            }
-            input:checked + .slider {
-                background-color: #2563eb;
-            }
-            input:checked + .slider:before {
-                transform: translateX(20px);
-            }
-            .has-tooltip {
-                position: relative;
-            }
-            .tooltip {
-                visibility: hidden;
-                position: absolute;
-                bottom: -30px;
-                left: 50%;
-                transform: translateX(-50%);
-                background: #1e293b;
-                color: white;
-                padding: 4px 8px;
-                border-radius: 6px;
-                font-size: 10px;
-                white-space: nowrap;
-                z-index: 100;
-                opacity: 0;
-                transition: opacity 0.2s;
-            }
-            .has-tooltip:hover .tooltip {
-                visibility: visible;
-                opacity: 1;
-            }
-            @keyframes spin {
-                to {
-                    transform: rotate(360deg);
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chef Spesa</title>
+    
+    <link rel="icon" type="image/png" href="ChefSpesa.png?v=4">
+    <link rel="apple-touch-icon" href="ChefSpesa.png?v=4">
+
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body { background-color: #f8fafc; -webkit-font-smoothing: antialiased; overscroll-behavior-y: contain; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .main-container { padding-bottom: 160px; }
+        .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #2563eb; }
+        input:checked + .slider:before { transform: translateX(20px); }
+        .has-tooltip { position: relative; }
+        .tooltip { visibility: hidden; position: absolute; bottom: -30px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 4px 8px; border-radius: 6px; font-size: 10px; white-space: nowrap; z-index: 300; opacity: 0; transition: opacity 0.2s; }
+        .has-tooltip:hover .tooltip { visibility: visible; opacity: 1; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .mini-loader { width: 16px; height: 16px; border: 2px solid #ffffff; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        .error-shake { animation: shake 0.5s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+                @keyframes splashScale {
+                    0% {
+                        transform: scale(0.3);
+                        opacity: 0;
+                    }
+                    40% {
+                        transform: scale(1.05);
+                        opacity: 1;
+                    }
+                    70% {
+                        transform: scale(1);
+                        opacity: 1;
+                    }
+                    100% {
+                        transform: scale(1);
+                        opacity: 0.95;
+                    }
                 }
-            }
-            .mini-loader {
-                width: 16px;
-                height: 16px;
-                border: 2px solid #ffffff;
-                border-top-color: transparent;
-                border-radius: 50%;
-                animation: spin 0.8s linear infinite;
-            }
-            .error-shake {
-                animation: shake 0.5s ease-in-out;
-            }
-            @keyframes shake {
-                0%,
-                100% {
-                    transform: translateX(0);
+        
+        @keyframes splashFade {
+          0% {
+            opacity: 0;
+            transform: translateY(6px);
+          }
+          40% {
+            opacity: 0;
+            transform: translateY(6px);
+          }
+          60% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        
+        .animate-splash-scale {
+          animation: splashScale 2.2s ease-out forwards;
+        }
+        
+        .animate-splash-fade {
+          animation: splashFade 2.4s ease-out forwards;
+        }
+
+                @keyframes boughtFlash {
+                    0% {
+                        background-color: #ecfdf3;
+                        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.35);
+                    }
+                    60% {
+                        background-color: #f0fdf6;
+                        box-shadow: 0 0 0 8px rgba(34, 197, 94, 0);
+                    }
+                    100% {
+                        background-color: transparent;
+                        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+                    }
                 }
-                25% {
-                    transform: translateX(-5px);
+
+                .flash-bought {
+                    animation: boughtFlash 1.2s ease-out;
                 }
-                75% {
-                    transform: translateX(5px);
-                }
-            }
-            @keyframes splashScale {
-                0% {
-                    transform: scale(0.3);
-                    opacity: 0;
-                }
-                40% {
-                    transform: scale(1.05);
-                    opacity: 1;
-                }
-                70% {
-                    transform: scale(1);
-                    opacity: 1;
-                }
-                100% {
-                    transform: scale(1);
-                    opacity: 0.95;
-                }
-            }
-            @keyframes splashFade {
-                0% {
-                    opacity: 0;
-                    transform: translateY(6px);
-                }
-                40% {
-                    opacity: 0;
-                    transform: translateY(6px);
-                }
-                60% {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-                100% {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
-            .animate-splash-scale {
-                animation: splashScale 2.2s ease-out forwards;
-            }
-            .animate-splash-fade {
-                animation: splashFade 2.4s ease-out forwards;
-            }
-        </style>
-    </head>
-    <body>
-        <div id="root"></div>
-        <script type="text/babel">
+
+        
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
         const { useState, useEffect, useRef, useMemo } = React;
 
-        // Gestione globale degli errori JS: mostra errori direttamente nella pagina
+        // Global error handlers to surface JS errors directly in the page for easier debugging
         window.addEventListener('error', (e) => {
             try {
                 const pre = document.createElement('pre');
@@ -190,7 +132,6 @@
             } catch (err) { console.error(err); }
         });
 
-        // Carica un prompt di classificazione da file o fornisce un fallback
         async function loadPrompt(filePath) {
             try {
                 const response = await fetch(filePath);
@@ -204,20 +145,38 @@
 
 
          
-        // Componente principale dell'applicazione React
         const App = () => {
+            // Stato per modale conferma ingredienti ricetta
+            const [pendingRecipeAdd, setPendingRecipeAdd] = useState(null);
+            const [showRecipeConfirmModal, setShowRecipeConfirmModal] = useState(false);
+            const [showIngredientSelect, setShowIngredientSelect] = useState(false);
+            const [selectedIngredientIndex, setSelectedIngredientIndex] = useState(null);
+            const [showQuantitySelect, setShowQuantitySelect] = useState(false);
+            const [selectedQuantityIndex, setSelectedQuantityIndex] = useState(null);
+            const [showPeopleInput, setShowPeopleInput] = useState(false);
+            const [peopleCount, setPeopleCount] = useState('');
+            const [altIngredientName, setAltIngredientName] = useState('');
+            const [quantityValue, setQuantityValue] = useState('');
+            const [quantityUnit, setQuantityUnit] = useState('');
+            const [showExcludeSelect, setShowExcludeSelect] = useState(false);
+            const [excludedIngredientIndices, setExcludedIngredientIndices] = useState([]);
+            const recipeModalContentRef = useRef(null);
 
-            // --- Stati principali dell'applicazione ---
             const [showDeleteCatModal, setShowDeleteCatModal] = useState(false);
             const [catToDelete, setCatToDelete] = useState(null);
             const [showModal, setShowModal] = useState(false);
             const [modalContent, setModalContent] = useState('');
             const [showClassifyToast, setShowClassifyToast] = useState(false);
             const [classificationLabel, setClassificationLabel] = useState('');
+            const [showRecipeUpdatedToast, setShowRecipeUpdatedToast] = useState(false);
+            const [flashBoughtIds, setFlashBoughtIds] = useState([]);
+            const [showSocialFade, setShowSocialFade] = useState(false);
+            const socialScrollRef = useRef(null);
+            const [showSocialDeleteModal, setShowSocialDeleteModal] = useState(false);
+            const [socialDeleteData, setSocialDeleteData] = useState(null);
    
-                        // Recupera la favicon per mostrarla nello splash e nell'header
-                        const faviconHref =
-                            document.querySelector('link[rel="icon"], link[rel="shortcut icon"]')?.href || '';
+            const faviconHref =
+              document.querySelector('link[rel="icon"], link[rel="shortcut icon"]')?.href || '';
 
             const [apiKey, setApiKey] = useState(() => localStorage.getItem('chef_api_key') || '');
             const [items, setItems] = useState(() => {
@@ -235,13 +194,20 @@
                 }
             });
 
-            // Splash screen iniziale
             const [showSplash, setShowSplash] = useState(true);
 
-       
-            // Ricette AI suggerite e selezione ricetta per il modale
-            const [aiRecipes, setAiRecipes] = useState([]);
-            const [selectedAiRecipe, setSelectedAiRecipe] = useState(null);
+            //const [aiRecipeText, setAiRecipeText] = useState("");
+            //const [showAiRecipeModal, setShowAiRecipeModal] = useState(false);
+
+            // Sostituisci i vecchi stati con questi
+            const [aiRecipes, setAiRecipes] = useState(() => {
+                try {
+                    return JSON.parse(localStorage.getItem('chef_ai_recipes') || '[]');
+                } catch {
+                    return [];
+                }
+            }); // Array per gestire più testi
+            const [selectedAiRecipe, setSelectedAiRecipe] = useState(null); // Per il modale
             
             const [history, setHistory] = useState(() => {
                 try {
@@ -297,14 +263,16 @@
                 }
             });
 
-                        // Mostra lo splash per 1,5 secondi all'avvio
-                        useEffect(() => {
-                            const timer = setTimeout(() => setShowSplash(false), 1500);
-                            return () => clearTimeout(timer);
-                        }, []);
+            const VERSIONE_CHEF_SPESA = 'DEBUG-2026-02-10-L';
+
+            // Splash iniziale di 5 secondi
+            useEffect(() => {
+              const timer = setTimeout(() => setShowSplash(false), 5000);
+              return () => clearTimeout(timer);
+            }, []);
 
             
-            // Salva automaticamente le categorie quando cambiano
+                // Effetto per il salvataggio automatico delle categorie
                 useEffect(() => {
                     localStorage.setItem('chef_categories', JSON.stringify(categoryOptions));
                 }, [categoryOptions]);
@@ -317,7 +285,7 @@
                 }
             });
 
-            // --- Drag & Drop per spostare prodotti tra categorie ---
+            // Per la gestione del drag & drop
             const onDragStartItem = (e, itemId) => {
               e.dataTransfer.setData('text/plain', String(itemId));
             };
@@ -352,7 +320,7 @@
             };
 
 
-            // Inizializza il riconoscimento vocale per input tramite microfono
+            // Inizializzazione riconoscimento vocale
             useEffect(() => {
                 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
                 if (SpeechRecognition) {
@@ -370,31 +338,62 @@
                 }
             }, []);
 
-            // Salvataggio automatico di lista, ricette, cronologia e impostazioni IA
+            // Auto-save lista, ricette, cronologia, aiEnabled
             useEffect(() => {
                 if (autoSave) {
                     localStorage.setItem('chef_items', JSON.stringify(items));
                     localStorage.setItem('chef_recipes', JSON.stringify(recipes));
+                    localStorage.setItem('chef_ai_recipes', JSON.stringify(aiRecipes));
                     localStorage.setItem('chef_history', JSON.stringify(history));
                     localStorage.setItem('chef_ai_enabled', aiEnabled ? 'true' : 'false');
                     localStorage.setItem('chef_category_map', JSON.stringify(categoryMap));                   
                 }
-            }, [items, recipes, history, autoSave, aiEnabled, categoryMap]);
+            }, [items, recipes, aiRecipes, history, autoSave, aiEnabled, categoryMap]);
 
-            // Salvataggio di impostazioni generali (autosave, social)
+            // Salvataggio impostazioni indipendenti dalla lista
             useEffect(() => {
                 localStorage.setItem('chef_autosave', autoSave ? 'true' : 'false');
                 localStorage.setItem('chef_show_social', showSocial ? 'true' : 'false');
             }, [autoSave, showSocial]);
 
-            // Divide una stringa in singoli prodotti, normalizzando la punteggiatura
+            useEffect(() => {
+                const el = socialScrollRef.current;
+                if (!el) {
+                    setShowSocialFade(false);
+                    return;
+                }
+
+                const update = () => {
+                    const needsScroll = el.scrollWidth > el.clientWidth + 1;
+                    setShowSocialFade(needsScroll);
+                };
+
+                update();
+                window.addEventListener('resize', update);
+                el.addEventListener('scroll', update);
+
+                return () => {
+                    window.removeEventListener('resize', update);
+                    el.removeEventListener('scroll', update);
+                };
+            }, [aiRecipes.length, showSocial]);
+
             const splitToItems = (raw) => {
                 if (!raw) return [];
             
                 // minuscolo e punteggiatura → virgole
                 let text = raw.toLowerCase().replace(/[.,;:!?()\[\]]+/g, ',');
             
-             
+                // parole di rumore (senza "e")
+                //const noise = [
+               //     /\baggiungi\b/gi,
+               //     /\bancora\b/gi,
+               //     /\bdi\b/gi,
+              //      /\bun\b/gi,
+              //      /\buna\b/gi
+              //  ];
+               // noise.forEach(re => text = text.replace(re, ','));
+            
                 // normalizza: sostituisci " e " con " , "
                 text = text.replace(/\se\s/gi, ' , ');
             
@@ -405,7 +404,6 @@
                     .filter(s => s.length > 0);
             };
 
-            // Estrae la quantità esplicita da una stringa prodotto (es: "2 uova")
             const extractExplicitQuantity = (rawQ, rawName, isRecipe = false) => {
                 const nameRaw = (rawName || '').trim();
                 const qRaw = (rawQ || '').toString().trim();
@@ -432,14 +430,12 @@
                 return { q: '', name: nameRaw };
             };
 
-// Aggiunge una nuova categoria
 const addCategory = (name) => {
     if (name && !categoryOptions.includes(name)) {
         setCategoryOptions([...categoryOptions, name]);
     }
 };
 
-// Rinomina una categoria esistente
 const renameCategory = (oldName, newName) => {
     if (oldName === "Altro" || !newName) return;
     
@@ -451,7 +447,6 @@ const renameCategory = (oldName, newName) => {
     ));
 };
 
-// Elimina una categoria e sposta i prodotti in "Altro"
 const deleteCategory = (name) => {
     if (name === "Altro") return; // Protezione categoria "Altro"
     
@@ -463,18 +458,16 @@ const deleteCategory = (name) => {
     ));
 };            
 
-// Funzione principale: elabora l'input utente con o senza AI
 const processWithAI = async (input) => {
+    console.log('[DEBUG] processWithAI chiamata', input);
     const query = input.trim();
     if (!query || isLoading) return;
 
-    // Salva la richiesta nella cronologia
     setHistory(prev => [
         ...prev,
         { id: Date.now() + Math.random(), ts: Date.now(), text: query }
     ]);
 
-    // Se l'AI è disattivata, aggiunge prodotti senza AI
     if (!aiEnabled) {
         const names = splitToItems(query);
         if (names.length > 0) {
@@ -500,24 +493,22 @@ const processWithAI = async (input) => {
         return;
     }
 
-    // Se manca la chiave API, mostra le impostazioni
     if (!apiKey) {
         setShowSettings(true);
         return;
     }
 
-    // Mostra loader durante la chiamata AI
+ 
     setIsLoading(true);
-
     try {
         const textInput = query.trim();
         if (!textInput) return;
 
-        // 1. Carica il prompt di classificazione
+        // 1. CARICA IL PROMPT DI CLASSIFICAZIONE
         const classifyPromptTemplate = await loadPrompt("prompts/classify.txt?v=" + Date.now());
         const classifyPrompt = classifyPromptTemplate.replace("{{textInput}}", textInput);
 
-        // 2. Chiamata API per classificare l'input
+        // 2. CHIAMATA DI CLASSIFICAZIONE
         const classifyResponse = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
             {
@@ -561,86 +552,61 @@ const processWithAI = async (input) => {
             classification = { categoria: 'ELIMINAZIONE' };
         }
 
-        // Mostra un toast con la classificazione rilevata
+        // show brief classification toast then continue
         const label = classification?.categoria || 'GENERICA';
         setClassificationLabel(label);
         setShowClassifyToast(true);
         await new Promise(res => setTimeout(res, 1000));
         setShowClassifyToast(false);
 
-        // 3. In base alla classificazione, esegue il flusso appropriato
+        // 3. DECIDI IL FLUSSO
         switch (classification.categoria) {
             case "RICETTA": {
-            // Caso: input riconosciuto come ricetta, chiama AI per estrarre ingredienti e suggerimenti
-            const systemText = `Sei un esperto Chef. Rispondi SOLO in JSON: 
-                {
-                "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],
-                "recipes": [{"title": "Titolo", "query": "ricerca youtube", "full_text": "procedimento...", "platform": "youtube"}]
-                }
-                CATEGORIE: Frutta/Verdura, Frigorifero, Macelleria, Gastronomia, Pescheria, Forno/Panificati, Dispensa, Bevande, Casa/Igiene, Surgelati, Altro.`;
+                console.log("[DEBUG] Entrato in case RICETTA", { aiEnabled });
+                if (aiEnabled) {
+                    const systemText = `Sei un esperto Chef. Rispondi SOLO in JSON: 
+                        {
+                        "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],
+                        "recipes": [{"title": "Titolo", "query": "ricerca youtube", "full_text": "procedimento...", "platform": "youtube"}]
+                        }
+                        CATEGORIE: Frutta/Verdura, Frigorifero, Macelleria, Gastronomia, Pescheria, Forno/Panificati, Dispensa, Bevande, Casa/Igiene, Surgelati, Altro.`;
 
-            const recipeResponse = await fetch(
-                `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-                {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    contents: [
-                    { role: "user", parts: [{ text: systemText }] },
-                    { role: "user", parts: [{ text: textInput }] }
-                    ],
-                    generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
-                })
-                }
-            );
+                    const recipeResponse = await fetch(
+                        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+                        {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            contents: [
+                            { role: "user", parts: [{ text: systemText }] },
+                            { role: "user", parts: [{ text: textInput }] }
+                            ],
+                            generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+                        })
+                        }
+                    );
 
-            const recipeJson = await recipeResponse.json();
-            let recipeData = null;
-            try {
-                const recipeText = recipeJson?.candidates?.[0]?.content?.parts?.[0]?.text;
-                recipeData = recipeText ? JSON.parse(recipeText) : null;
-            } catch (e) {
-                console.error('Recipe parse error', e, recipeJson);
-            }
-            // Se l'AI fornisce prodotti, aggiungili alla lista (anti-duplicato)
-            if (recipeData && Array.isArray(recipeData.add) && recipeData.add.length > 0) {
-                const toAdd = [];
-                recipeData.add.forEach(newItem => {
-                    let name = (newItem.n || '').trim();
-                    if (!name) return;
-
-                    // For recipes, try to preserve explicit quantity or extract from name
-                    const parsed = extractExplicitQuantity(newItem.q, name, true);
-                    name = parsed.name;
-                    const q = parsed.q;
-
-                    const norm = name.toLowerCase();
-                    const exists = items.some(i => i.name.toLowerCase().trim() === norm);
-                    if (!exists) {
-                        toAdd.push({ id: Date.now() + Math.random(), name, q: q || '', category: newItem.c || 'Altro', bought: false });
+                    const recipeJson = await recipeResponse.json();
+                    let recipeData = null;
+                    try {
+                        const recipeText = recipeJson?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        recipeData = recipeText ? JSON.parse(recipeText) : null;
+                    } catch (e) {
+                        console.error('Recipe parse error', e, recipeJson);
                     }
-                });
-                if (toAdd.length > 0) {
-                    setItems(prev => [...prev, ...toAdd]);
-                    // aggiorna la mappa categorie
-                    setCategoryMap(prev => {
-                        const copy = { ...prev };
-                        toAdd.forEach(it => { copy[it.name.toLowerCase()] = it.category; });
-                        localStorage.setItem('chef_category_map', JSON.stringify(copy));
-                        return copy;
-                    });
+                    console.log("[DEBUG] recipeData", recipeData);
+                    // Mostra modale di conferma ingredienti SOLO se ci sono ingredienti
+                    if (recipeData && Array.isArray(recipeData.add) && recipeData.add.length > 0) {
+                        console.log("[DEBUG] Apro modale conferma ingredienti", recipeData.add);
+                        setPendingRecipeAdd(recipeData);
+                        setShowRecipeConfirmModal(true);
+                    }
                 }
-            }
-            // Gestione suggerimenti ricetta IA
-            if (recipeData && Array.isArray(recipeData.recipes) && recipeData.recipes.length > 0) {
-                const recipesWithId = recipeData.recipes.map(r => ({ ...r, id: Date.now() + Math.random() }));
-                setAiRecipes(prev => [...recipesWithId, ...prev]);
-            }
-            break;
+                break;
             }
 
             case "LISTA": {
-            // Caso: input riconosciuto come lista, chiama AI per estrarre prodotti
+            // Chiedi all'IA di separare correttamente gli elementi della lista e rispondere in JSON
             try {
                 const parseSystem = `Sei un assistente che estrae elementi per una lista della spesa. Rispondi SOLO in JSON con la forma: {"add":[{"n":"nome","q":"quantità","c":"CATEGORIA"}]}. Non aggiungere spiegazioni.`;
                 const parsePrompt = `Separa correttamente gli elementi nella seguente stringa e restituisci solo il JSON richiesto: "${textInput}"`;
@@ -694,7 +660,7 @@ const processWithAI = async (input) => {
                         });
                     }
                 } else {
-                    // Fallback locale se l'AI non risponde correttamente
+                    // fallback locale se IA non risponde correttamente
                     const parsed = textInput
                         .split(/[,\n]/)
                         .map(s => s.trim())
@@ -715,7 +681,7 @@ const processWithAI = async (input) => {
             }
 
             case "GENERICA": {
-            // Caso: input generico, mostra risposta IA in un modale
+            // Apri modale con risposta generica
             const genericPrompt = `Rispondi in modo utile e breve a questa domanda generica su cucina/spesa:
                 "${textInput}"
                 Rispondi in massimo 3 frasi, tono amichevole.`;
@@ -741,7 +707,7 @@ const processWithAI = async (input) => {
             }
 
             case "ELIMINAZIONE": {
-            // Caso: input di eliminazione, chiama AI per estrarre prodotti da spuntare/eliminare
+            // Chiedi all'IA di estrarre gli elementi da eliminare
             try {
                 const deleteSystem = `Sei un assistente che estrae elementi da eliminare. Rispondi SOLO in JSON con la forma: {"items":["nome1","nome2",...]}. Non aggiungere spiegazioni. Estrai TUTTI i prodotti menzonati nel comando, anche quelli separati da "e", "o", virgole.`;
                 const deletePrompt = `Estrai gli elementi da eliminare dalla seguente richiesta e restituisci solo il JSON richiesto: "${textInput}"`;
@@ -814,14 +780,14 @@ const processWithAI = async (input) => {
             }
 
             default: {
-            // Fallback: input non riconosciuto
+            // fallback
             setShowModal(true);
             setModalContent("Non ho capito bene, puoi essere più specifico?");
             break;
             }
         }
 
-        // Pulisce l'input dopo l'elaborazione
+        // clear input after processing
         setTextInput('');
 
         } catch (err) {
@@ -833,9 +799,33 @@ const processWithAI = async (input) => {
         }
 
 };
-        
-// Aggiunge un prodotto alla lista assegnando la categoria scelta manualmente
-const addPendingItemWithCategory = (cat) => {
+            // const addPendingItemWithCategory = (cat) => {
+            //    const name = pendingCategoryItems[currentPendingIndex];
+            //    const chosenCat = cat || "Altro";
+
+            //    setItems(prev => [
+            //        ...prev,
+            //        { id: Date.now() + Math.random(), name, category: chosenCat, bought: false }
+            //    ]);
+
+            //    // Aggiorno la mappa categorie e la salvo
+            //    setCategoryMap(prev => {
+            //        const norm = name.toLowerCase();
+            //        const updated = { ...prev, [norm]: chosenCat };
+            //        localStorage.setItem('chef_category_map', JSON.stringify(updated));
+            //        return updated;
+            //    });
+
+            //    if (currentPendingIndex + 1 >= pendingCategoryItems.length) {
+            //        setCategoryWizardOpen(false);
+            //        setPendingCategoryItems([]);
+            //        setCurrentPendingIndex(0);
+            //    } else {
+            //        setCurrentPendingIndex(idx => idx + 1);
+            //    }
+            //};
+
+             const addPendingItemWithCategory = (cat) => {
                       const name = pendingCategoryItems[currentPendingIndex];
                       const chosenCat = cat || "Altro";
                       const norm = name.toLowerCase();
@@ -862,7 +852,6 @@ const addPendingItemWithCategory = (cat) => {
                     };
 
 
-            // Raggruppa i prodotti per categoria (usato per la visualizzazione)
             const groupedItems = useMemo(() => {
                 const filtered = hideBought ? items.filter(i => !i.bought) : items;
                 return filtered.reduce((acc, item) => {
@@ -873,14 +862,33 @@ const addPendingItemWithCategory = (cat) => {
                 }, {});
             }, [items, hideBought]);
 
-            // Determina se tutte le categorie sono collassate
+            const recipeIndexMap = useMemo(() => {
+                const map = {};
+                aiRecipes.forEach((r, idx) => {
+                    if (r && r.id !== undefined && r.id !== null) {
+                        map[r.id] = idx + 1;
+                    }
+                });
+                return map;
+            }, [aiRecipes]);
+
+            const recipeTitleMap = useMemo(() => {
+                const map = {};
+                aiRecipes.forEach(r => {
+                    if (r && r.id !== undefined && r.id !== null) {
+                        const title = (r.title || r.query || r.full_text || '').toString().trim();
+                        if (title) map[r.id] = title;
+                    }
+                });
+                return map;
+            }, [aiRecipes]);
+
             const areAllCollapsed = useMemo(() => {
                 const keys = Object.keys(groupedItems);
                 if (keys.length === 0) return false;
                 return keys.every(k => collapsedCats[k] === true);
             }, [collapsedCats, groupedItems]);
             
-            // Collassa o espande tutte le categorie
             const toggleGlobalCollapse = () => {
                 const newState = !areAllCollapsed;
                 const newObj = {};
@@ -890,28 +898,829 @@ const addPendingItemWithCategory = (cat) => {
                 setCollapsedCats(newObj);
             };
 
-            // Rimuove una ricetta dalla lista
             const removeRecipe = (id) => {
                 setRecipes(prev => prev.filter(r => r.id !== id));
             };
 
-            // Rimuove tutti i prodotti segnati come acquistati
             const clearBoughtItems = () => {
                 setItems(prev => prev.filter(i => !i.bought));
             };
 
-            // --- Render principale dell'applicazione ---
-            return (
-                <div className="max-w-md mx-auto min-h-screen px-4 pt-6 main-container">
+            const confirmDeleteSocialSuggestion = (removeIngredients) => {
+                if (!socialDeleteData) return;
+                const targetId = socialDeleteData.id;
+                if (!targetId) {
+                    setShowSocialDeleteModal(false);
+                    setSocialDeleteData(null);
+                    return;
+                }
 
+                setAiRecipes(prev => prev.filter(r => r.id !== targetId));
+
+                setItems(prev => {
+                    const next = [];
+                    prev.forEach(item => {
+                        const refs = Array.isArray(item.recipeRefIds)
+                            ? item.recipeRefIds
+                            : (item.recipeRefId ? [item.recipeRefId] : []);
+
+                        if (!refs.includes(targetId)) {
+                            next.push(item);
+                            return;
+                        }
+
+                        const remaining = refs.filter(id => id !== targetId);
+                        if (removeIngredients && remaining.length === 0) return;
+
+                        const updated = { ...item };
+                        if (remaining.length > 0) {
+                            updated.recipeRefIds = remaining;
+                        } else {
+                            delete updated.recipeRefIds;
+                        }
+                        delete updated.recipeRefId;
+                        next.push(updated);
+                    });
+                    return next;
+                });
+
+                setShowSocialDeleteModal(false);
+                setSocialDeleteData(null);
+            };
+
+            const closeRecipeConfirmModal = () => {
+                setShowRecipeConfirmModal(false);
+                setPendingRecipeAdd(null);
+                setShowIngredientSelect(false);
+                setSelectedIngredientIndex(null);
+                setShowQuantitySelect(false);
+                setSelectedQuantityIndex(null);
+                setShowPeopleInput(false);
+                setPeopleCount('');
+                setAltIngredientName('');
+                setQuantityValue('');
+                setQuantityUnit('');
+                setShowExcludeSelect(false);
+                setExcludedIngredientIndices([]);
+            };
+
+            const toggleIngredientSelect = () => {
+                setShowIngredientSelect(prev => {
+                    const next = !prev;
+                    if (!next) {
+                        setSelectedIngredientIndex(null);
+                        setAltIngredientName('');
+                    }
+                    if (next) {
+                        setShowQuantitySelect(false);
+                        setSelectedQuantityIndex(null);
+                        setShowPeopleInput(false);
+                        setShowExcludeSelect(false);
+                    }
+                    return next;
+                });
+            };
+
+            const toggleQuantitySelect = () => {
+                setShowQuantitySelect(prev => {
+                    const next = !prev;
+                    if (!next) {
+                        setSelectedQuantityIndex(null);
+                        setQuantityValue('');
+                        setQuantityUnit('');
+                    }
+                    if (next) {
+                        setShowIngredientSelect(false);
+                        setSelectedIngredientIndex(null);
+                        setShowPeopleInput(false);
+                        setShowExcludeSelect(false);
+                    }
+                    return next;
+                });
+            };
+
+            const togglePeopleInput = () => {
+                setShowPeopleInput(prev => {
+                    const next = !prev;
+                    if (next) {
+                        setShowIngredientSelect(false);
+                        setSelectedIngredientIndex(null);
+                        setShowQuantitySelect(false);
+                        setSelectedQuantityIndex(null);
+                        setShowExcludeSelect(false);
+                    }
+                    return next;
+                });
+            };
+
+            const toggleExcludeSelect = () => {
+                setShowExcludeSelect(prev => {
+                    const next = !prev;
+                    if (!next) {
+                        setExcludedIngredientIndices([]);
+                    }
+                    if (next) {
+                        setShowIngredientSelect(false);
+                        setSelectedIngredientIndex(null);
+                        setShowQuantitySelect(false);
+                        setSelectedQuantityIndex(null);
+                        setShowPeopleInput(false);
+                    }
+                    return next;
+                });
+            };
+
+            const selectionMode = showIngredientSelect
+                ? 'ingredient'
+                : showQuantitySelect
+                    ? 'quantity'
+                    : showPeopleInput
+                        ? 'people'
+                        : showExcludeSelect
+                            ? 'exclude'
+                            : null;
+
+            const parseQuantityParts = (qRaw, nameRaw) => {
+                const qText = (qRaw || '').toString().trim();
+                if (qText) {
+                    const m = qText.match(/^\s*([\d\.,/]+)\s*([a-zA-Z]+)?\s*$/);
+                    if (m) return { value: m[1] || '', unit: m[2] || '' };
+                }
+
+                const nameText = (nameRaw || '').toString().trim();
+                const n = nameText.match(/^\s*([\d\.,/]+)\s*([a-zA-Z]+)\b/);
+                if (n) return { value: n[1] || '', unit: n[2] || '' };
+
+                return { value: '', unit: '' };
+            };
+
+            const recalcIngredientsForPeople = async () => {
+                const target = parseInt(peopleCount, 10);
+                if (!target || target <= 0) {
+                    setShowPeopleInput(false);
+                    return;
+                }
+
+                if (!apiKey) {
+                    setShowSettings(true);
+                    return;
+                }
+
+                if (!pendingRecipeAdd || !Array.isArray(pendingRecipeAdd.add)) {
+                    setShowPeopleInput(false);
+                    return;
+                }
+
+                const ingredientText = pendingRecipeAdd.add
+                    .map(item => `${item.n}${item.q ? ` (${item.q})` : ''}${item.c ? ` [${item.c}]` : ''}`)
+                    .join('\n');
+
+                const systemText = `Sei un assistente di cucina. Ricalcola gli ingredienti per ${target} persone. Rispondi SOLO in JSON: {"add": [{"n": "nome", "q": "quantita", "c": "CATEGORIA"}]}.`;
+                const userText = `Ingredienti attuali:\n${ingredientText}\n\nRicalcola gli ingredienti per ${target} persone.`;
+
+                setIsLoading(true);
+                try {
+                    const response = await fetch(
+                        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+                        {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                contents: [
+                                    { role: "user", parts: [{ text: systemText }] },
+                                    { role: "user", parts: [{ text: userText }] }
+                                ],
+                                generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+                            })
+                        }
+                    );
+
+                    const json = await response.json();
+                    let recalculated = null;
+                    try {
+                        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        recalculated = text ? JSON.parse(text) : null;
+                    } catch (e) {
+                        console.error('Recalc parse error', e, json);
+                    }
+
+                    if (recalculated && Array.isArray(recalculated.add) && recalculated.add.length > 0) {
+                        setPendingRecipeAdd(prev => ({
+                            ...prev,
+                            add: recalculated.add
+                        }));
+                        setExcludedIngredientIndices([]);
+                        setShowRecipeUpdatedToast(true);
+                        setTimeout(() => setShowRecipeUpdatedToast(false), 1200);
+                    }
+                } catch (e) {
+                    console.error('Recalc people error', e);
+                } finally {
+                    setIsLoading(false);
+                    setShowPeopleInput(false);
+                }
+            };
+
+            const recalcIngredientsForSubstitution = async () => {
+                if (!pendingRecipeAdd || !Array.isArray(pendingRecipeAdd.add)) {
+                    return;
+                }
+                if (selectedIngredientIndex === null || selectedIngredientIndex === undefined) {
+                    return;
+                }
+                const replacement = altIngredientName.trim();
+                if (!replacement) return;
+
+                if (!apiKey) {
+                    setShowSettings(true);
+                    return;
+                }
+
+                const selected = pendingRecipeAdd.add[selectedIngredientIndex];
+                const selectedName = selected?.n || '';
+                if (!selectedName) return;
+
+                const ingredientText = pendingRecipeAdd.add
+                    .map(item => `${item.n}${item.q ? ` (${item.q})` : ''}${item.c ? ` [${item.c}]` : ''}`)
+                    .join('\n');
+                const recipeText = pendingRecipeAdd.recipes?.[0]?.full_text || '';
+
+                const systemText = `Sei un assistente di cucina. Riformula la ricetta nel suo complesso sostituendo l'ingrediente "${selectedName}" con "${replacement}". Aggiorna sia il procedimento che la lista ingredienti. Rispondi SOLO in JSON: {"add": [{"n": "nome", "q": "quantita", "c": "CATEGORIA"}], "full_text": "procedimento aggiornato"}.`;
+                const userText = `Procedimento attuale:\n${recipeText}\n\nIngredienti attuali:\n${ingredientText}\n\nSostituzione richiesta: ${replacement} al posto di ${selectedName}. Riformula la ricetta completa.`;
+
+                setIsLoading(true);
+                try {
+                    const response = await fetch(
+                        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+                        {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                contents: [
+                                    { role: "user", parts: [{ text: systemText }] },
+                                    { role: "user", parts: [{ text: userText }] }
+                                ],
+                                generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+                            })
+                        }
+                    );
+
+                    const json = await response.json();
+                    let recalculated = null;
+                    try {
+                        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        recalculated = text ? JSON.parse(text) : null;
+                    } catch (e) {
+                        console.error('Recalc substitute parse error', e, json);
+                    }
+
+                    if (recalculated && Array.isArray(recalculated.add) && recalculated.add.length > 0) {
+                        setPendingRecipeAdd(prev => {
+                            const next = { ...prev };
+                            const updatedText = (recalculated.full_text || '').trim();
+
+                            if (recalculated.add.length > 1 || !Array.isArray(prev?.add)) {
+                                next.add = recalculated.add;
+                            } else {
+                                const replacementItem = recalculated.add[0];
+                                next.add = prev.add.map((item, idx) =>
+                                    idx === selectedIngredientIndex
+                                        ? {
+                                            ...item,
+                                            n: replacementItem.n || replacement,
+                                            q: replacementItem.q || item.q,
+                                            c: replacementItem.c || item.c
+                                        }
+                                        : item
+                                );
+                            }
+
+                            if (updatedText && Array.isArray(prev?.recipes) && prev.recipes[0]) {
+                                next.recipes = prev.recipes.map((r, idx) => (
+                                    idx === 0 ? { ...r, full_text: updatedText } : r
+                                ));
+                            }
+                            return next;
+                        });
+                        setAltIngredientName('');
+                        setShowIngredientSelect(false);
+                        setSelectedIngredientIndex(null);
+                        setExcludedIngredientIndices([]);
+                        setTimeout(() => {
+                            if (recipeModalContentRef.current) {
+                                recipeModalContentRef.current.scrollTop = 0;
+                            }
+                        }, 0);
+                        setShowRecipeUpdatedToast(true);
+                        setTimeout(() => setShowRecipeUpdatedToast(false), 1200);
+                    }
+                } catch (e) {
+                    console.error('Recalc substitute error', e);
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            const recalcIngredientsForQuantity = async () => {
+                if (!pendingRecipeAdd || !Array.isArray(pendingRecipeAdd.add)) {
+                    return;
+                }
+                if (selectedQuantityIndex === null || selectedQuantityIndex === undefined) {
+                    return;
+                }
+
+                const newValue = quantityValue.trim();
+                if (!newValue) return;
+
+                if (!apiKey) {
+                    setShowSettings(true);
+                    return;
+                }
+
+                const selected = pendingRecipeAdd.add[selectedQuantityIndex];
+                const selectedName = selected?.n || '';
+                if (!selectedName) return;
+
+                const unit = (quantityUnit || '').trim();
+                const newQuantity = unit ? `${newValue} ${unit}` : newValue;
+
+                const ingredientText = pendingRecipeAdd.add
+                    .map(item => `${item.n}${item.q ? ` (${item.q})` : ''}${item.c ? ` [${item.c}]` : ''}`)
+                    .join('\n');
+                const recipeText = pendingRecipeAdd.recipes?.[0]?.full_text || '';
+
+                const systemText = `Sei un assistente di cucina. Ricalcola la ricetta in proporzione alla quantita modificata per l'ingrediente "${selectedName}". Nuova quantita: "${newQuantity}". Aggiorna procedimento e lista ingredienti. Rispondi SOLO in JSON: {"add": [{"n": "nome", "q": "quantita", "c": "CATEGORIA"}], "full_text": "procedimento aggiornato"}.`;
+                const userText = `Procedimento attuale:\n${recipeText}\n\nIngredienti attuali:\n${ingredientText}\n\nQuantita modificata: ${selectedName} = ${newQuantity}. Ricalcola proporzionalmente.`;
+
+                setIsLoading(true);
+                try {
+                    const response = await fetch(
+                        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+                        {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                contents: [
+                                    { role: "user", parts: [{ text: systemText }] },
+                                    { role: "user", parts: [{ text: userText }] }
+                                ],
+                                generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+                            })
+                        }
+                    );
+
+                    const json = await response.json();
+                    let recalculated = null;
+                    try {
+                        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        recalculated = text ? JSON.parse(text) : null;
+                    } catch (e) {
+                        console.error('Recalc quantity parse error', e, json);
+                    }
+
+                    if (recalculated && Array.isArray(recalculated.add) && recalculated.add.length > 0) {
+                        setPendingRecipeAdd(prev => {
+                            const next = { ...prev };
+                            const updatedText = (recalculated.full_text || '').trim();
+
+                            if (recalculated.add.length > 1 || !Array.isArray(prev?.add)) {
+                                next.add = recalculated.add;
+                            } else {
+                                const replacementItem = recalculated.add[0];
+                                next.add = prev.add.map((item, idx) =>
+                                    idx === selectedQuantityIndex
+                                        ? {
+                                            ...item,
+                                            q: replacementItem.q || newQuantity
+                                        }
+                                        : item
+                                );
+                            }
+
+                            if (updatedText && Array.isArray(prev?.recipes) && prev.recipes[0]) {
+                                next.recipes = prev.recipes.map((r, idx) => (
+                                    idx === 0 ? { ...r, full_text: updatedText } : r
+                                ));
+                            }
+                            return next;
+                        });
+                        setShowRecipeUpdatedToast(true);
+                        setTimeout(() => setShowRecipeUpdatedToast(false), 1200);
+                        setShowQuantitySelect(false);
+                        setSelectedQuantityIndex(null);
+                        setQuantityValue('');
+                        setQuantityUnit('');
+                        setExcludedIngredientIndices([]);
+                        setTimeout(() => {
+                            if (recipeModalContentRef.current) {
+                                recipeModalContentRef.current.scrollTop = 0;
+                            }
+                        }, 0);
+                    }
+                } catch (e) {
+                    console.error('Recalc quantity error', e);
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            const getRecipeKey = (r) => (r && (r.query || r.title || r.full_text || '')).trim().toLowerCase();
+
+            const confirmRecipeAdd = () => {
+                if (!pendingRecipeAdd || !Array.isArray(pendingRecipeAdd.add)) {
+                    closeRecipeConfirmModal();
+                    return;
+                }
+
+                const baseRecipe = pendingRecipeAdd.recipes && pendingRecipeAdd.recipes[0];
+                const baseRecipeKey = getRecipeKey(baseRecipe);
+                const existingRecipe = baseRecipeKey
+                    ? aiRecipes.find(r => getRecipeKey(r) === baseRecipeKey)
+                    : null;
+
+                const toAdd = [];
+                const toMarkBought = new Set();
+                const recipeRefsByName = {};
+                const flashIds = [];
+                const now = Date.now();
+                const recipeRefId = existingRecipe ? existingRecipe.id : (baseRecipeKey ? (now + Math.random()) : null);
+                pendingRecipeAdd.add.forEach((newItem, idx) => {
+                    const isExcluded = excludedIngredientIndices.includes(idx);
+                    let name = (newItem.n || '').trim();
+                    if (!name) return;
+
+                    const parsed = extractExplicitQuantity(newItem.q, name, true);
+                    name = parsed.name;
+                    const q = parsed.q;
+
+                    const norm = name.toLowerCase();
+                    const exists = items.some(i => i.name.toLowerCase().trim() === norm);
+                    if (!exists) {
+                        const id = now + Math.random();
+                        toAdd.push({
+                            id,
+                            name,
+                            q: q || '',
+                            category: newItem.c || 'Altro',
+                            bought: isExcluded,
+                            recipeRefIds: recipeRefId ? [recipeRefId] : undefined
+                        });
+                        if (isExcluded) {
+                            flashIds.push(id);
+                        }
+                    } else {
+                        if (recipeRefId) {
+                            if (!recipeRefsByName[norm]) recipeRefsByName[norm] = new Set();
+                            recipeRefsByName[norm].add(recipeRefId);
+                        }
+                        if (isExcluded) {
+                            toMarkBought.add(norm);
+                        }
+                    }
+                });
+
+                if (toMarkBought.size > 0) {
+                    items.forEach(i => {
+                        const norm = i.name.toLowerCase().trim();
+                        if (toMarkBought.has(norm) && !i.bought) {
+                            flashIds.push(i.id);
+                        }
+                    });
+                }
+
+                if (toAdd.length > 0 || toMarkBought.size > 0 || Object.keys(recipeRefsByName).length > 0) {
+                    setItems(prev => {
+                        const updated = prev.map(i => {
+                            const norm = i.name.toLowerCase().trim();
+                            const refs = recipeRefsByName[norm];
+                            const existingRefs = Array.isArray(i.recipeRefIds)
+                                ? i.recipeRefIds
+                                : (i.recipeRefId ? [i.recipeRefId] : []);
+                            const nextRefs = refs
+                                ? Array.from(new Set([...existingRefs, ...refs]))
+                                : existingRefs;
+                            const boughtUpdate = toMarkBought.has(norm) ? { ...i, bought: true } : i;
+
+                            if (refs) {
+                                return { ...boughtUpdate, recipeRefIds: nextRefs };
+                            }
+                            return boughtUpdate;
+                        });
+                        return [...updated, ...toAdd];
+                    });
+                    setCategoryMap(prev => {
+                        const copy = { ...prev };
+                        toAdd.forEach(it => { copy[it.name.toLowerCase()] = it.category; });
+                        localStorage.setItem('chef_category_map', JSON.stringify(copy));
+                        return copy;
+                    });
+                }
+
+                if (flashIds.length > 0) {
+                    setFlashBoughtIds(flashIds);
+                    setTimeout(() => setFlashBoughtIds([]), 1200);
+                }
+
+                if (pendingRecipeAdd.recipes && pendingRecipeAdd.recipes.length > 0) {
+                    setAiRecipes(prev => {
+                        const existingKeys = new Set(
+                            prev.map(r => (r.query || r.title || r.full_text || '').trim().toLowerCase()).filter(Boolean)
+                        );
+                        const deduped = pendingRecipeAdd.recipes.filter(r => {
+                            const key = (r.query || r.title || r.full_text || '').trim().toLowerCase();
+                            if (!key || existingKeys.has(key)) return false;
+                            existingKeys.add(key);
+                            return true;
+                        });
+                        const recipesWithId = deduped.map((r, idx) => {
+                            const key = (r.query || r.title || r.full_text || '').trim().toLowerCase();
+                            const id = (idx === 0 && recipeRefId && key === baseRecipeKey) ? recipeRefId : (Date.now() + Math.random());
+                            return { ...r, id };
+                        });
+                        return [...recipesWithId, ...prev];
+                    });
+                }
+
+                closeRecipeConfirmModal();
+            };
+
+            return (
+                                <div className="max-w-md mx-auto min-h-screen px-4 pt-6 main-container">
+                                {/* Modale conferma ingredienti ricetta */}
+                                {showRecipeConfirmModal && pendingRecipeAdd && (
+                                    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[120] flex items-center justify-center p-6">
+                                        <div className="bg-white rounded-[1.75rem] w-full max-w-sm p-4 shadow-2xl flex flex-col max-h-[80vh]">
+                                            <h3 className="text-sm font-black uppercase mb-2 flex items-center gap-2 italic">
+                                                <span className="text-lg">👨‍🍳</span> Ingredienti Ricetta
+                                            </h3>
+                                            {peopleCount && (
+                                                <div className="text-[9px] font-black text-slate-400 uppercase mb-2">
+                                                    Ricetta per {peopleCount} persone
+                                                </div>
+                                            )}
+
+                                            <div className="flex-1 overflow-y-auto pr-1" ref={recipeModalContentRef}>
+                                                {/* Testo ricetta */}
+                                                {pendingRecipeAdd.recipes?.[0]?.full_text && (
+                                                    <div className="mb-3">
+                                                        <div className="text-[9px] font-black text-slate-500 uppercase mb-1">Ricetta:</div>
+                                                        <div className="text-[11px] text-slate-600 leading-relaxed font-medium whitespace-pre-wrap">
+                                                            {pendingRecipeAdd.recipes[0].full_text}
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                <div className="mb-3">
+                                                    <div className="text-[9px] font-black text-slate-500 uppercase mb-1">Ingredienti:</div>
+                                                    <ul className="space-y-1">
+                                                        {pendingRecipeAdd.add.map((ing, idx) => (
+                                                            <li
+                                                                key={idx}
+                                                                className={`px-1 py-0.5 text-[10px] font-bold flex items-center gap-2 rounded ${((showIngredientSelect && selectedIngredientIndex === idx) || (showQuantitySelect && selectedQuantityIndex === idx)) ? 'text-slate-900 bg-blue-50' : 'text-slate-700'} ${showExcludeSelect && excludedIngredientIndices.includes(idx) ? 'line-through text-slate-400' : ''}`}
+                                                            >
+                                                                {showExcludeSelect ? (
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        className="accent-blue-600"
+                                                                        checked={excludedIngredientIndices.includes(idx)}
+                                                                        onChange={() => {
+                                                                            setExcludedIngredientIndices(prev =>
+                                                                                prev.includes(idx)
+                                                                                    ? prev.filter(i => i !== idx)
+                                                                                    : [...prev, idx]
+                                                                            );
+                                                                        }}
+                                                                    />
+                                                                ) : (showIngredientSelect || showQuantitySelect) && (
+                                                                    <input
+                                                                        type="radio"
+                                                                        name={showIngredientSelect ? 'recipe-ingredient' : 'recipe-quantity'}
+                                                                        className="accent-blue-600"
+                                                                        checked={showIngredientSelect ? selectedIngredientIndex === idx : selectedQuantityIndex === idx}
+                                                                        onChange={() => {
+                                                                            if (showIngredientSelect) {
+                                                                                setSelectedIngredientIndex(idx);
+                                                                            } else {
+                                                                                setSelectedQuantityIndex(idx);
+                                                                                const parts = parseQuantityParts(ing.q, ing.n);
+                                                                                setQuantityValue(parts.value);
+                                                                                setQuantityUnit(parts.unit);
+                                                                            }
+                                                                        }}
+                                                                    />
+                                                                )}
+                                                                <span>
+                                                                    {ing.n} {ing.q && <span className="text-blue-500 ml-1 opacity-70">({ing.q})</span>} <span className="text-slate-400 ml-2">[{ing.c || 'Altro'}]</span>
+                                                                </span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+
+                                                {/* Link social */}
+                                                {pendingRecipeAdd.recipes && pendingRecipeAdd.recipes.length > 0 && (
+                                                    <div className="mb-3">
+                                                        <div className="text-[9px] font-black text-slate-500 uppercase mb-1">Social:</div>
+                                                        <div className="flex flex-nowrap gap-2 overflow-x-auto scrollbar-hide">
+                                                            {pendingRecipeAdd.recipes.map((r, i) => (
+                                                                <a
+                                                                    key={i}
+                                                                    href={`https://www.youtube.com/results?search_query=${r.query}`}
+                                                                    target="_blank"
+                                                                    className="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[9px] font-black uppercase whitespace-nowrap"
+                                                                >
+                                                                    {r.platform || 'YouTube'}
+                                                                </a>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div className="pt-3 mt-1 flex items-center justify-between gap-2 border-t border-slate-100">
+                                                <button
+                                                    onClick={closeRecipeConfirmModal}
+                                                    className="flex-1 py-2 rounded-xl text-[11px] font-black uppercase text-slate-500 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] transition"
+                                                >
+                                                    Annulla
+                                                </button>
+                                                <button
+                                                    onClick={confirmRecipeAdd}
+                                                    className="flex-1 py-2 rounded-xl text-[11px] font-black uppercase text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition"
+                                                >
+                                                    Aggiungi ingredienti
+                                                </button>
+                                            </div>
+
+                                            <div className="mt-2 flex items-center justify-between gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={toggleIngredientSelect}
+                                                    disabled={selectionMode && selectionMode !== 'ingredient'}
+                                                    className={`has-tooltip flex-1 py-1 rounded-lg text-[8px] font-black uppercase active:scale-[0.99] transition flex items-center justify-center gap-1 ${showIngredientSelect ? 'text-white bg-blue-600 hover:bg-blue-700' : 'text-slate-500 bg-slate-100 hover:bg-slate-200'} ${selectionMode && selectionMode !== 'ingredient' ? 'opacity-40 cursor-not-allowed hover:bg-slate-100 hover:text-slate-500' : ''}`}
+                                                >
+                                                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2">
+                                                        <path d="M12 20h9"/>
+                                                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+                                                    </svg>
+                                                    Ingrediente
+                                                    <span className="tooltip">Sostituisci un ingrediente</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={toggleQuantitySelect}
+                                                    disabled={selectionMode && selectionMode !== 'quantity'}
+                                                    className={`has-tooltip flex-1 py-1 rounded-lg text-[8px] font-black uppercase active:scale-[0.99] transition flex items-center justify-center gap-1 ${showQuantitySelect ? 'text-white bg-blue-600 hover:bg-blue-700' : 'text-slate-500 bg-slate-100 hover:bg-slate-200'} ${selectionMode && selectionMode !== 'quantity' ? 'opacity-40 cursor-not-allowed hover:bg-slate-100 hover:text-slate-500' : ''}`}
+                                                >
+                                                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2">
+                                                        <path d="M3 7h18"/>
+                                                        <path d="M3 17h18"/>
+                                                        <path d="M7 7v10"/>
+                                                    </svg>
+                                                    Quantita
+                                                    <span className="tooltip">Modifica una quantita</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={togglePeopleInput}
+                                                    disabled={selectionMode && selectionMode !== 'people'}
+                                                    className={`has-tooltip flex-1 py-1 rounded-lg text-[8px] font-black uppercase active:scale-[0.99] transition flex items-center justify-center gap-1 ${showPeopleInput ? 'text-white bg-blue-600 hover:bg-blue-700' : 'text-slate-500 bg-slate-100 hover:bg-slate-200'} ${selectionMode && selectionMode !== 'people' ? 'opacity-40 cursor-not-allowed hover:bg-slate-100 hover:text-slate-500' : ''}`}
+                                                >
+                                                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2">
+                                                        <circle cx="8" cy="8" r="3"/>
+                                                        <circle cx="16" cy="9" r="3"/>
+                                                        <path d="M3 20c0-3 2.5-5 5-5"/>
+                                                        <path d="M13 20c0-3 2.5-5 5-5"/>
+                                                    </svg>
+                                                    Persone
+                                                    <span className="tooltip">Ricalcola per persone</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={toggleExcludeSelect}
+                                                    disabled={selectionMode && selectionMode !== 'exclude'}
+                                                    className={`has-tooltip flex-1 py-1 rounded-lg text-[8px] font-black uppercase active:scale-[0.99] transition flex items-center justify-center gap-1 ${showExcludeSelect ? 'text-white bg-blue-600 hover:bg-blue-700' : 'text-slate-500 bg-slate-100 hover:bg-slate-200'} ${selectionMode && selectionMode !== 'exclude' ? 'opacity-40 cursor-not-allowed hover:bg-slate-100 hover:text-slate-500' : ''}`}
+                                                >
+                                                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2">
+                                                        <circle cx="12" cy="12" r="9"/>
+                                                        <line x1="8" y1="12" x2="16" y2="12"/>
+                                                    </svg>
+                                                    Escludi
+                                                    <span className="tooltip">Segna da comprare gia preso</span>
+                                                </button>
+                                            </div>
+
+                                            {showIngredientSelect && selectedIngredientIndex !== null && (
+                                                <div className="mt-2 p-2 rounded-lg bg-slate-50 border border-slate-100">
+                                                    <div className="text-[9px] font-black text-slate-500 uppercase mb-1">
+                                                        Sostituisci ingrediente
+                                                    </div>
+                                                    <input
+                                                        type="text"
+                                                        value={altIngredientName}
+                                                        onChange={(e) => setAltIngredientName(e.target.value)}
+                                                        placeholder="Alternativa (es. olio)"
+                                                        className="w-full bg-white border border-slate-200 rounded-md px-2 py-1 text-[10px] font-bold text-slate-700 focus:outline-none focus:border-blue-500"
+                                                    />
+                                                    <div className="mt-2 flex items-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setAltIngredientName('')}
+                                                            className="flex-1 py-1 rounded-md text-[9px] font-black uppercase text-slate-500 bg-slate-100 hover:bg-slate-200"
+                                                        >
+                                                            Annulla
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={recalcIngredientsForSubstitution}
+                                                            className="flex-1 py-1 rounded-md text-[9px] font-black uppercase text-white bg-blue-600 hover:bg-blue-700"
+                                                        >
+                                                            Conferma
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {showQuantitySelect && selectedQuantityIndex !== null && (
+                                                <div className="mt-2 p-2 rounded-lg bg-slate-50 border border-slate-100">
+                                                    <div className="text-[9px] font-black text-slate-500 uppercase mb-1">
+                                                        Nuova quantita{quantityUnit ? ` (${quantityUnit})` : ''}
+                                                    </div>
+                                                    <input
+                                                        type="text"
+                                                        value={quantityValue}
+                                                        onChange={(e) => setQuantityValue(e.target.value)}
+                                                        placeholder="Quantita"
+                                                        className="w-full bg-white border border-slate-200 rounded-md px-2 py-1 text-[10px] font-bold text-slate-700 focus:outline-none focus:border-blue-500"
+                                                    />
+                                                    <div className="mt-2 flex items-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setQuantityValue('');
+                                                                setShowQuantitySelect(false);
+                                                                setSelectedQuantityIndex(null);
+                                                                setQuantityUnit('');
+                                                            }}
+                                                            className="flex-1 py-1 rounded-md text-[9px] font-black uppercase text-slate-500 bg-slate-100 hover:bg-slate-200"
+                                                        >
+                                                            Annulla
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={recalcIngredientsForQuantity}
+                                                            className="flex-1 py-1 rounded-md text-[9px] font-black uppercase text-white bg-blue-600 hover:bg-blue-700"
+                                                        >
+                                                            Conferma
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {showPeopleInput && (
+                                                <div className="mt-2 p-2 rounded-lg bg-slate-50 border border-slate-100">
+                                                    <div className="text-[9px] font-black text-slate-500 uppercase mb-1">Ricetta per persone</div>
+                                                    <input
+                                                        type="number"
+                                                        min="1"
+                                                        value={peopleCount}
+                                                        onChange={(e) => setPeopleCount(e.target.value)}
+                                                        placeholder="Numero"
+                                                        className="w-full bg-white border border-slate-200 rounded-md px-2 py-1 text-[10px] font-bold text-slate-700 focus:outline-none focus:border-blue-500"
+                                                    />
+                                                    <div className="mt-2 flex items-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setPeopleCount('');
+                                                                setShowPeopleInput(false);
+                                                            }}
+                                                            className="flex-1 py-1 rounded-md text-[9px] font-black uppercase text-slate-500 bg-slate-100 hover:bg-slate-200"
+                                                        >
+                                                            Annulla
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={recalcIngredientsForPeople}
+                                                            className="flex-1 py-1 rounded-md text-[9px] font-black uppercase text-white bg-blue-600 hover:bg-blue-700"
+                                                        >
+                                                            Conferma
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                                
                 {/* Splash iniziale con favicon e stato IA */}
                 {showSplash && (
                   <div className="fixed inset-0 z-[200] flex items-center justify-center bg-white">
                     <div className="flex flex-col items-center">
                       {/* Logo che cresce */}
-                                            <div
-                                                className="w-24 h-24 mb-4 rounded-3xl bg-gray-100 flex items-center justify-center shadow-2xl shadow-slate-300/40 animate-splash-scale"
-                                            >
+                      <div
+                        className="w-24 h-24 mb-4 rounded-3xl bg-gray-100 flex items-center justify-center shadow-2xl shadow-slate-300/40 animate-splash-scale"
+                      >
                         {faviconHref ? (
                           <img
                             src={faviconHref}
@@ -923,10 +1732,15 @@ const addPendingItemWithCategory = (cat) => {
                         )}
                       </div>
                 
-                      {/* Stato IA (attiva/disattiva) */}
-                                            <div className="px-4 py-2 rounded-full bg-gray-100/80 border border-gray-300 text-[10px] font-black uppercase tracking-[.2em] text-slate-700 animate-splash-fade">
-                                                IA {aiEnabled ? 'attiva' : 'disattivata'}
-                                            </div>
+                      {/* Stato IA */}
+                      <div className="px-4 py-2 rounded-full bg-gray-100/80 border border-gray-300 text-[10px] font-black uppercase tracking-[.2em] text-slate-700 animate-splash-fade">
+                        IA {aiEnabled ? 'attiva' : 'disattivata'}
+                      </div>
+
+                      {/* Versione */}
+                      <div className="mt-2 text-[10px] font-black uppercase tracking-widest text-slate-400 animate-splash-fade">
+                        {VERSIONE_CHEF_SPESA}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -940,10 +1754,18 @@ const addPendingItemWithCategory = (cat) => {
                                     </div>
                                 )}
 
+                                {showRecipeUpdatedToast && (
+                                    <div className="fixed inset-0 z-[210] flex items-center justify-center pointer-events-none">
+                                        <div className="pointer-events-auto bg-emerald-600 text-white px-6 py-3 rounded-xl shadow-lg text-sm font-black">
+                                            RICETTA MODIFICATA
+                                        </div>
+                                    </div>
+                                )}
+
                     
-                    {/* Header Azioni principali (filtri, impostazioni, IA, pulizia) */}
+                    {/* Header Azioni */}
                     <div className="flex justify-between items-center mb-6">
-                        {/* Logo + titolo applicazione */}
+                        {/* Logo + titolo */}
                         <div className="flex items-center gap-2">
                             <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center shadow-md">
                                 {faviconHref ? (
@@ -961,7 +1783,7 @@ const addPendingItemWithCategory = (cat) => {
 
                         {/* Pulsanti azioni */}
                         <div className="flex items-center bg-white p-1 rounded-xl border border-slate-200 shadow-sm gap-0.5">
-                            {/* Nascondi/mostra prodotti acquistati */}
+                            {/* Nascondi/mostra presi */}
                             <button
                                 onClick={() => setHideBought(!hideBought)}
                                 className={`has-tooltip p-2 ${hideBought ? 'text-red-500 hover:text-red-600' : 'text-green-500 hover:text-green-600'} active:scale-90 transition-all`}
@@ -982,7 +1804,7 @@ const addPendingItemWithCategory = (cat) => {
                                 </span>
                             </button>
 
-                            {/* Collassa/espandi tutte le categorie */}
+                            {/* Collassa/espandi categorie */}
                             <button
                                 onClick={toggleGlobalCollapse}
                                 className={`has-tooltip p-2 ${areAllCollapsed ? 'text-red-500 hover:text-red-600' : 'text-green-500 hover:text-green-600'} active:scale-90 transition-all`}
@@ -1005,7 +1827,7 @@ const addPendingItemWithCategory = (cat) => {
 
                             <div className="w-[1px] h-4 bg-slate-200 mx-1"></div>
 
-                            {/* Pulisci solo prodotti acquistati */}
+                            {/* Pulisci solo presi */}
                             <button
                                 onClick={() => setShowConfirmClearBought(true)}
                                 className="has-tooltip p-2 text-slate-400 hover:text-orange-500 active:scale-90 transition-all"
@@ -1018,7 +1840,7 @@ const addPendingItemWithCategory = (cat) => {
                                 <span className="tooltip">Pulisci presi</span>
                             </button>                                
 
-                            {/* Svuota tutta la lista */}
+                            {/* Svuota lista */}
                             <button
                                 onClick={() => setShowConfirmReset(true)}
                                 className="has-tooltip p-2 text-slate-400 hover:text-red-500 active:scale-90 transition-all"
@@ -1036,7 +1858,7 @@ const addPendingItemWithCategory = (cat) => {
 
                       
 
-                            {/* Attiva/disattiva IA */}
+                            {/* Toggle IA */}
                             <button
                                 onClick={() => setAiEnabled(!aiEnabled)}
                                 className={`has-tooltip p-2 ${aiEnabled ? 'text-green-500 hover:text-green-600' : 'text-red-500 hover:text-red-600'} active:scale-90 transition-all`}
@@ -1053,7 +1875,7 @@ const addPendingItemWithCategory = (cat) => {
                                 <span className="tooltip">{aiEnabled ? 'Disattiva IA' : 'Attiva IA'}</span>
                             </button>
 
-                            {/* Apri impostazioni */}
+                            {/* Impostazioni */}
                             <button
                                 onClick={() => setShowSettings(true)}
                                 className="has-tooltip p-2 text-slate-400 hover:text-slate-600 active:scale-90 transition-all"
@@ -1067,7 +1889,7 @@ const addPendingItemWithCategory = (cat) => {
                         </div>
                     </div>
 
-                    {/* Lista prodotti raggruppati per categoria */}
+                    {/* Liste per categoria */}
                     <div className="space-y-4">
                         {Object.entries(groupedItems).sort().map(([cat, list]) => (
                             <div key={cat} className="mb-2">
@@ -1095,23 +1917,44 @@ const addPendingItemWithCategory = (cat) => {
                                     </span>
                                 </button>
 
-                                {/* Lista prodotti della categoria */}
+                                {collapsedCats[cat] && list.length > 0 && (
+                                    <div className="px-1 mb-2 text-[10px] font-bold text-slate-400">
+                                        {list.map((item, idx) => (
+                                            <span key={item.id}>
+                                                {item.name}{item.q ? ` (${item.q})` : ''}{idx < list.length - 1 ? ', ' : ''}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {/* Lista articoli */}
                                 {!collapsedCats[cat] && (
-                                    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden divide-y divide-slate-50"
+                                    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-visible divide-y divide-slate-50"
                                            onDrop={(e) => onDropCategory(e, cat)}
                                             onDragOver={onDragOverCategory}>
-                                        {list.map(item => (
-                                            <div
-                                                key={item.id}
-                                                className="flex items-center p-3.5"
-                                                draggable="true"
-                                                onDragStart={(e) => onDragStartItem(e, item.id)}
-                                                onClick={(e) => {
-                                                          // evita che il click dopo il drop dia fastidio
-                                                          if (e.defaultPrevented) return;
-                                                          setItems(items.map(i => i.id === item.id ? { ...i, bought: !i.bought } : i));
-                                                        }}
-                                            >
+                                        {list.map(item => {
+                                            const recipeRefs = Array.isArray(item.recipeRefIds)
+                                                ? item.recipeRefIds
+                                                : (item.recipeRefId ? [item.recipeRefId] : []);
+                                            const recipeItems = recipeRefs
+                                                .map(refId => ({
+                                                    refId,
+                                                    index: recipeIndexMap[refId],
+                                                    title: recipeTitleMap[refId] || ''
+                                                }))
+                                                .filter(r => r.index);
+                                            return (
+                                                <div
+                                                    key={item.id}
+                                                    className={`flex items-center p-3.5 ${flashBoughtIds.includes(item.id) ? 'flash-bought' : ''}`}
+                                                    draggable="true"
+                                                    onDragStart={(e) => onDragStartItem(e, item.id)}
+                                                    onClick={(e) => {
+                                                              // evita che il click dopo il drop dia fastidio
+                                                              if (e.defaultPrevented) return;
+                                                              setItems(items.map(i => i.id === item.id ? { ...i, bought: !i.bought } : i));
+                                                            }}
+                                                >
                                                 <div
                                                     className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center mr-3 ${
                                                         item.bought ? 'bg-green-500 border-green-500' : 'border-slate-200'
@@ -1124,11 +1967,36 @@ const addPendingItemWithCategory = (cat) => {
                                                     )}
                                                 </div>
 
-                                                <span className={`flex-1 text-sm font-bold ${item.bought ? 'line-through text-slate-300' : 'text-slate-700'}`}>
-                                                    {item.name} {item.q && <span className="text-blue-500 ml-1 opacity-70">({item.q})</span>}
+                                                <span className={`flex-1 text-sm font-bold ${item.bought ? 'line-through text-slate-300' : (recipeItems.length > 0 ? 'text-emerald-700' : 'text-slate-700')}`}>
+                                                    {item.name}
+                                                    {recipeItems.length > 0 && (
+                                                        <span className="ml-1 inline-flex gap-1">
+                                                            {recipeItems.map(({ refId, index, title }) => (
+                                                                showSocial ? (
+                                                                    <a
+                                                                        key={refId}
+                                                                        href={`#recipe-social-${refId}`}
+                                                                        className="has-tooltip text-[8px] leading-none font-black text-emerald-600 align-super"
+                                                                    >
+                                                                        {index}
+                                                                        {title && <span className="tooltip">{title}</span>}
+                                                                    </a>
+                                                                ) : (
+                                                                    <span
+                                                                        key={refId}
+                                                                        className="has-tooltip text-[8px] leading-none font-black text-emerald-600 align-super"
+                                                                    >
+                                                                        {index}
+                                                                        {title && <span className="tooltip">{title}</span>}
+                                                                    </span>
+                                                                )
+                                                            ))}
+                                                        </span>
+                                                    )}
+                                                    {item.q && <span className="text-blue-500 ml-1 opacity-70">({item.q})</span>}
                                                 </span>
 
-                                                {/* Pulsante per "dimenticare" la categoria memorizzata */}
+                                                {/* NUOVO: pulsante per “dimenticare” il reparto memorizzato */}
                                                 <button
                                                   onClick={(e) => {
                                                     e.stopPropagation();
@@ -1160,7 +2028,6 @@ const addPendingItemWithCategory = (cat) => {
 
 
                                                 
-                                                {/* Pulsante elimina prodotto */}
                                                 <button
                                                     onClick={(e) => {
                                                         e.stopPropagation();
@@ -1174,17 +2041,18 @@ const addPendingItemWithCategory = (cat) => {
                                                     </svg>
                                                 </button>
                                             </div>
-                                        ))}
+                                            );
+                                        })}
                                     </div>
                                 )}
                             </div>
                         ))}
                     </div>
 
-                    {/* Linea di divisione tra lista e suggerimenti ricette */}
+                    {/* Linea di divisione */}
                     {(aiRecipes.length > 0) && <div className="mx-4 my-6 border-t border-slate-200/60" />}
                     
-                    {/* Sezione Ricette e Proposte AI */}
+                    {/* Sezione Ricette e Proposte */}
                     {showSocial && aiRecipes.length > 0 && (
                         <div className="mt-4 mb-6 px-2">
                             <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 px-1 flex justify-between">
@@ -1192,20 +2060,41 @@ const addPendingItemWithCategory = (cat) => {
                                 <span>{aiRecipes.length} suggerimenti</span>
                             </h3>
                             
-                            <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide">
-                                {aiRecipes.map((recipe, index) => (
-                                    <div key={index} className="relative min-w-[140px] max-w-[140px]">
-                                        {/* Pulsante elimina suggerimento ricetta */}
+                            <div className="relative">
+                                <div className="flex flex-nowrap gap-3 overflow-x-auto pb-4" ref={socialScrollRef}>
+                                    {aiRecipes.map((recipe, index) => (
+                                        <div key={index} id={`recipe-social-${recipe.id}`} className="relative min-w-[140px] max-w-[140px] shrink-0">
+                                        {/* Tasto elimina piccolo */}
                                         <button
-                                            onClick={() => setAiRecipes(prev => prev.filter((_, i) => i !== index))}
+                                            onClick={() => {
+                                                const removableNames = items
+                                                    .filter(item => {
+                                                        const refs = Array.isArray(item.recipeRefIds)
+                                                            ? item.recipeRefIds
+                                                            : (item.recipeRefId ? [item.recipeRefId] : []);
+                                                        return refs.includes(recipe.id) && refs.length === 1;
+                                                    })
+                                                    .map(item => `${item.name}${item.q ? ` (${item.q})` : ''}`);
+
+                                                setSocialDeleteData({
+                                                    id: recipe.id,
+                                                    title: recipe.title || recipe.query || 'Suggerimento',
+                                                    removableNames
+                                                });
+                                                setShowSocialDeleteModal(true);
+                                            }}
                                             className="absolute -top-1 -right-1 z-10 bg-white text-slate-400 shadow-sm rounded-full w-5 h-5 flex items-center justify-center border border-slate-100"
                                         >
                                             <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                                         </button>
+
+                                        <div className="absolute -bottom-2 left-1 z-20 w-5 h-5 rounded-full bg-emerald-600 text-white text-[9px] font-black flex items-center justify-center shadow-md">
+                                            {index + 1}
+                                        </div>
                     
-                                        {/* Card compatta ricetta AI */}
+                                        {/* Card Compatta */}
                                         <div className="flex flex-col gap-2">
-                                            {/* Bottone per aprire testo ricetta IA */}
+                                            {/* Bottone Testo IA */}
                                             <button 
                                                 onClick={() => setSelectedAiRecipe(recipe)}
                                                 className="bg-blue-600 p-2 rounded-xl shadow-sm active:scale-95 transition-all text-left"
@@ -1218,7 +2107,7 @@ const addPendingItemWithCategory = (cat) => {
                                                 </p>
                                             </button>
                     
-                                            {/* Bottone per aprire video YouTube */}
+                                            {/* Bottone Video YouTube */}
                                             <a 
                                                 href={`https://www.youtube.com/results?search_query=${recipe.query}`} 
                                                 target="_blank"
@@ -1230,8 +2119,15 @@ const addPendingItemWithCategory = (cat) => {
                                                 <p className="text-[8px] font-bold text-slate-500 uppercase text-center">Video Video</p>
                                             </a>
                                         </div>
-                                    </div>
-                                ))}
+                                        </div>
+                                    ))}
+                                </div>
+                                {showSocialFade && (
+                                    <div className="pointer-events-none absolute inset-y-0 left-0 z-0 w-6 bg-gradient-to-r from-slate-100 to-transparent" />
+                                )}
+                                {showSocialFade && (
+                                    <div className="pointer-events-none absolute inset-y-0 right-0 z-0 w-6 bg-gradient-to-l from-slate-100 to-transparent" />
+                                )}
                             </div>
                         </div>
                     )}
@@ -1296,7 +2192,7 @@ const addPendingItemWithCategory = (cat) => {
                         </div>
                     </div>
 
-                    {/* Modale impostazioni applicazione */}
+                    {/* Modale impostazioni */}
                     {showSettings && (
                         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-6">
                             <div className="relative bg-white rounded-[2.5rem] w-full max-w-sm p-6 shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
@@ -1324,7 +2220,7 @@ const addPendingItemWithCategory = (cat) => {
                                 </h3>
                                 <div className="space-y-2 mb-3 overflow-y-hidden overflow-x-hidden max-h-[calc(92vh-140px)] pr-2">
                                     
-                                    {/* Attiva/disattiva IA */}
+                                    {/* IA Attiva */}
                                     <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
                                         <span className="text-[9px] font-black uppercase">IA Attiva</span>
                                         <label className="toggle-switch">
@@ -1337,50 +2233,50 @@ const addPendingItemWithCategory = (cat) => {
                                         </label>
                                     </div>
 
-                                    {/* Campo API KEY per Gemini */}
-                                    <div>
-                                      <div className="flex items-center justify-between mb-1 px-1">
-                                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
-                                          Gemini API Key
-                                        </label>
-                                        <button
-                                          type="button"
-                                          onClick={() => { window.location.href = 'apikey.html'; }}
-                                          className="has-tooltip text-[9px] font-black uppercase tracking-widest text-blue-500 hover:text-blue-600 flex items-center gap-1"
-                                        >
-                                          <span>Info</span>
-                                          <span className="tooltip">Apri guida configurazione API</span>
-                                        </button>
-                                      </div>
-                                    
-                                      <input
-                                        type="password"
-                                        id="key_field"
-                                        defaultValue={apiKey}
-                                        placeholder="Inserisci chiave..."
-                                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-3 py-2 text-xs font-bold focus:border-blue-500 outline-none"
-                                      />
-                                    </div>
-                                    
-                                    {/* Mostra/nascondi suggerimenti ricette (solo se IA attiva) */}
+                                    {/* API KEY */}
+                                                                        <div>
+                                                                            <div className="flex items-center justify-between mb-1 px-1">
+                                                                                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                                                                                    Gemini API Key
+                                                                                </label>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    onClick={() => { window.location.href = 'apikey.html'; }}
+                                                                                    className="has-tooltip text-[9px] font-black uppercase tracking-widest text-blue-500 hover:text-blue-600 flex items-center gap-1"
+                                                                                >
+                                                                                    <span>Info</span>
+                                                                                    <span className="tooltip">Apri guida configurazione API</span>
+                                                                                </button>
+                                                                            </div>
 
-                                      <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
-                                        <span className="text-[9px] font-black text-slate-700 uppercase tracking-tight">
-                                          Mostra Ricette
-                                        </span>
-                                        <label className="toggle-switch">
-                                            <input
-                                              type="checkbox"
-                                              checked={aiEnabled && showSocial}
-                                              onChange={() => setShowSocial(!showSocial)}
-                                              disabled={!aiEnabled}
-                                            />
-                                          <span className="slider"></span>
-                                        </label>
-                                      </div>
+                                                                            <input
+                                                                                type="password"
+                                                                                id="key_field"
+                                                                                defaultValue={apiKey}
+                                                                                placeholder="Inserisci chiave..."
+                                                                                className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-3 py-2 text-xs font-bold focus:border-blue-500 outline-none"
+                                                                            />
+                                                                        </div>
+
+                                                                        {/* Mostra Ricette (solo se IA attiva) */}
+
+                                                                            <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                                                                <span className="text-[9px] font-black text-slate-700 uppercase tracking-tight">
+                                                                                    Mostra Ricette
+                                                                                </span>
+                                                                                <label className="toggle-switch">
+                                                                                        <input
+                                                                                            type="checkbox"
+                                                                                            checked={aiEnabled && showSocial}
+                                                                                            onChange={() => setShowSocial(!showSocial)}
+                                                                                            disabled={!aiEnabled}
+                                                                                        />
+                                                                                    <span className="slider"></span>
+                                                                                </label>
+                                                                            </div>
 
 
-                                    {/* Attiva/disattiva auto-salvataggio */}
+                                    {/* Auto-Salvataggio */}
                                     <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
                                         <span className="text-[9px] font-black text-slate-700 uppercase tracking-tight">
                                             Auto-Salvataggio
@@ -1395,7 +2291,7 @@ const addPendingItemWithCategory = (cat) => {
                                         </label>
                                     </div>
 
-                                    {/* Pulsanti: Gestione reparti, cronologia, help */}
+                                    {/* Gestione Reparti, Cronologia, Help su una riga */}
                                     <div className="mt-3 pt-3 border-t border-slate-100">
                                         <div className="grid grid-cols-3 gap-2">
                                             <button 
@@ -1424,7 +2320,7 @@ const addPendingItemWithCategory = (cat) => {
                                         </div>
                                     </div>
                                 </div>
-                                {/* Pulsante Salva e Chiudi impostazioni */}
+                                {/* Pulsante Salva e Chiudi (nella maschera di Configurazione) */}
                                 <button
                                     onClick={() => {
                                         const val = document.getElementById('key_field').value.trim();
@@ -1439,7 +2335,6 @@ const addPendingItemWithCategory = (cat) => {
                                 </>
                                 ) : (
                                 <>
-                                {/* Cronologia richieste utente */}
                                 <div className="flex items-center justify-between mb-3 pr-8">
                                     <h3 className="text-lg font-black uppercase">Cronologia</h3>
                                 </div>
@@ -1475,7 +2370,7 @@ const addPendingItemWithCategory = (cat) => {
                         </div>
                     )}
 
-                    {/* Wizard per assegnare manualmente la categoria ai prodotti non riconosciuti */}
+                    {/* Wizard categoria manuale */}
                     {categoryWizardOpen && (
                       <>
                         {/* Ordina le categorie mettendo Altro sempre in cima */}
@@ -1507,7 +2402,7 @@ const addPendingItemWithCategory = (cat) => {
                       </>
                     )}
 
-                    {/* Modale conferma svuota lista */}
+                    {/* Conferma svuota lista */}
                     {showConfirmReset && (
                         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[60] flex items-center justify-center p-6">
                             <div className="bg-white rounded-[2.5rem] w-full max-w-xs p-8 text-center shadow-2xl">
@@ -1535,7 +2430,7 @@ const addPendingItemWithCategory = (cat) => {
                         </div>
                     )}
 
-                    {/* Modale conferma pulizia prodotti acquistati */}
+                    {/* Conferma pulisci presi */}
                     {showConfirmClearBought && (
                         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[70] flex items-center justify-center p-6">
                             <div className="bg-white rounded-[2.5rem] w-full max-w-xs p-8 text-center shadow-2xl">
@@ -1564,7 +2459,7 @@ const addPendingItemWithCategory = (cat) => {
                         </div>
                     )}
 
-                    {/* Modale di riepilogo eliminazione prodotti */}
+                    {/* Modale di riepilogo eliminazione */}
                     {showDeleteModal && (
                         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[70] flex items-center justify-center p-6">
                             <div className="bg-white rounded-[2.5rem] w-full max-w-sm p-8 shadow-2xl max-h-[80vh] overflow-y-auto">
@@ -1606,7 +2501,59 @@ const addPendingItemWithCategory = (cat) => {
                         </div>
                     )}
 
-                    {/* Modale per leggere la ricetta dell'IA */}
+                    {/* Conferma eliminazione suggerimento social */}
+                    {showSocialDeleteModal && socialDeleteData && (
+                        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[90] flex items-center justify-center p-6">
+                            <div className="bg-white rounded-[2.5rem] w-full max-w-sm p-8 text-center shadow-2xl">
+                                <h3 className="text-xl font-black mb-2 uppercase">Eliminare suggerimento?</h3>
+                                <p className="text-[11px] text-slate-500 font-bold uppercase mb-6">
+                                    {socialDeleteData.title}
+                                </p>
+                                <p className="text-[10px] text-slate-400 font-bold uppercase mb-4">
+                                    Gli ingredienti collegati ad altre ricette resteranno.
+                                </p>
+                                <div className="mb-6 text-left">
+                                    <div className="text-[10px] font-black text-slate-500 uppercase mb-2">
+                                        Ingredienti che verranno rimossi ({socialDeleteData.removableNames?.length || 0})
+                                    </div>
+                                    {socialDeleteData.removableNames && socialDeleteData.removableNames.length > 0 ? (
+                                        <div className="max-h-28 overflow-y-auto rounded-xl border border-slate-100 bg-slate-50 p-3 text-[11px] font-bold text-slate-600">
+                                            {socialDeleteData.removableNames.join(', ')}
+                                        </div>
+                                    ) : (
+                                        <div className="text-[11px] font-bold text-slate-400">
+                                            Nessuno
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="flex flex-col gap-3">
+                                    <button
+                                        onClick={() => confirmDeleteSocialSuggestion(false)}
+                                        className="bg-slate-900 text-white rounded-2xl py-3 text-[10px] font-black uppercase"
+                                    >
+                                        Solo suggerimento
+                                    </button>
+                                    <button
+                                        onClick={() => confirmDeleteSocialSuggestion(true)}
+                                        className="bg-red-500 text-white rounded-2xl py-3 text-[10px] font-black uppercase"
+                                    >
+                                        Suggerimento + ingredienti
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            setShowSocialDeleteModal(false);
+                                            setSocialDeleteData(null);
+                                        }}
+                                        className="bg-slate-100 text-slate-500 rounded-2xl py-3 text-[10px] font-black uppercase"
+                                    >
+                                        Annulla
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Modale per leggere la ricetta dell'IA (Versione corretta) */}
                     {selectedAiRecipe && (
                         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[110] flex items-center justify-center p-6">
                             <div className="bg-white rounded-[2.5rem] w-full max-w-sm p-8 shadow-2xl flex flex-col max-h-[80vh]">
@@ -1626,7 +2573,7 @@ const addPendingItemWithCategory = (cat) => {
                         </div>
                     )}
 
-                {/* Modale gestione reparti (categorie) */}
+                {/* MODALE GESTIONE REPARTI (LIVELLO 2) */}
                 {showCategoryManager && (
                     <div className="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[120] flex items-center justify-center p-6">
                         <div className="bg-white rounded-[2.5rem] w-full max-w-sm p-8 shadow-2xl flex flex-col max-h-[85vh]">
@@ -1726,7 +2673,7 @@ const addPendingItemWithCategory = (cat) => {
                 )}
 
                     
-                    {/* Modale errore generico */}
+                    {/* Modale errore */}
                     {errorModal.show && (
                         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
                             <div className="bg-white rounded-[2.5rem] w-full max-w-xs p-8 text-center error-shake shadow-2xl">
@@ -1765,14 +2712,6 @@ const addPendingItemWithCategory = (cat) => {
 
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
-        </script>
-        <script>
-            // Registra il service worker per la PWA
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                    navigator.serviceWorker.register('service-worker.js');
-                });
-            }
-        </script>
+    </script>
 </body>
 </html>
