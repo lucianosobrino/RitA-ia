@@ -1,0 +1,39 @@
+# Invito al Testing – LiSA App v260413a
+
+Ciao! Sei stato invitato a testare la nuova versione dell’app LiSA (Lista Spesa Assistita) per Android.
+
+---
+
+## Cosa fa l’app
+- Gestione avanzata della lista della spesa, con suggerimenti intelligenti e cronologia acquisti.
+- Salvataggio e ripristino dati personali (carte fedeltà, preferenze, scontrini, reparti, ecc.).
+- Supporto a più dispositivi e backup locale.
+- Modalità offline e sincronizzazione sicura.
+- Interfaccia ottimizzata per uso con una mano e su dispositivi mobili.
+
+## Come accedere
+1. Scarica il file AAB fornito: 
+   `android/app/build/outputs/bundle/release/app-release.aab`
+2. Installa l’app tramite Play Store Console (se abilitato come tester) oppure con strumenti come APKMirror Installer o equivalenti che supportano AAB.
+3. Concedi i permessi richiesti (fotocamera, memoria, notifiche se richieste).
+4. Se richiesto, abilita la BIOMETRICA (BIOK) per l’accesso sicuro: segui le istruzioni a schermo per attivare l’autenticazione biometrica (impronta digitale/volto).
+
+## Punti critici installazione
+- **BIOK**: Se il dispositivo non supporta biometria, alcune funzioni avanzate di sicurezza non saranno disponibili.
+- **Permessi**: Negare i permessi può limitare alcune funzionalità (es. scanner scontrini, backup, notifiche).
+- **Backup**: Per testare il backup/ripristino, verifica che i dati vengano effettivamente salvati e ripristinati dopo reinstallazione.
+
+---
+
+## Memorandum per i tester
+- **Test generale**: Prova tutte le funzioni principali (aggiunta/modifica prodotti, gestione carte, backup/ripristino, suggerimenti, ecc.).
+- **Segnalazione bug**: Invia screenshot, descrizione dettagliata e, se possibile, i passaggi per riprodurre il problema.
+- **Consigli e richieste**: Ogni suggerimento per migliorare l’usabilità o aggiungere funzioni è benvenuto!
+- **Performance**: Segnala eventuali rallentamenti, crash o comportamenti anomali.
+- **Compatibilità**: Se hai più dispositivi, prova l’app su diversi modelli/versioni Android.
+
+---
+
+Grazie per il tuo contributo! Ogni feedback è prezioso per migliorare LiSA prima della pubblicazione ufficiale.
+
+Per dubbi o problemi, scrivimi direttamente su WhatsApp.

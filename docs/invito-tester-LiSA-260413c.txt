@@ -1,0 +1,20 @@
+Invito ai tester LiSA - versione 260413c
+
+Ciao!
+
+È disponibile una nuova versione dell'app LiSA per il test:
+
+- Versione: 260413c
+- Data: 13 aprile 2026
+- Novità: 
+  • Correzione sincronizzazione versione tra bundle e app
+  • Aggiornamenti e fix vari
+
+ISTRUZIONI:
+1. Disinstalla eventuali versioni precedenti di LiSA dal dispositivo.
+2. Installa il nuovo file .aab fornito (tramite Play Console o link diretto se abilitato).
+3. Segnala eventuali anomalie o comportamenti inattesi.
+
+Grazie per la collaborazione!
+
+— Team LiSA

@@ -1,0 +1,18 @@
+
+Compilazione:
+npm run build
+npm run sync:embedded-version
+npx cap sync android
+
+Creazione APK
+cd android
+.\gradlew.bat assembleDebug
+
+Pacchetto Android:
+cd android
+.\gradlew.bat bundleRelease
+
+Installazione sul telefono:
+.\gradlew.bat installDebug
+
+
