@@ -1,0 +1,7 @@
+{
+    "liveServer.settings.port": 5501,
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "files.associations": {
+        "**/output.css": "plaintext"
+    }
+}

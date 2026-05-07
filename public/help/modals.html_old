@@ -1,0 +1,71 @@
+﻿<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indice Manuali Modali LiSA</title>
+  <style>
+:root{
+  --lisa-accent-50:#eff6ff;
+  --lisa-accent-100:#dbeafe;
+  --lisa-accent-500:#3b82f6;
+  --lisa-accent-600:#2563eb;
+  --lisa-accent-700:#1d4ed8;
+  --lisa-ink:#0f172a;
+  --lisa-muted:#475569;
+  --lisa-border:#dbe2ea;
+  --lisa-card:#ffffff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Segoe UI,Tahoma,sans-serif;max-width:980px;margin:0 auto;padding:18px 14px 24px;line-height:1.5;background:linear-gradient(180deg,var(--lisa-accent-50) 0%, #f8fafc 40%, #f8fafc 100%);color:var(--lisa-ink)}
+h1{margin:0 0 12px;font-size:clamp(1.2rem,2.6vw,1.55rem);font-weight:900;letter-spacing:.02em;color:var(--lisa-accent-700)}
+h2{margin:0 0 8px;font-size:clamp(.92rem,2.1vw,1.02rem);font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:var(--lisa-accent-700)}
+p{margin:0;color:var(--lisa-muted);font-size:.92rem}
+section{background:var(--lisa-card);border:1px solid var(--lisa-border);border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 6px 20px rgba(15,23,42,.06)}
+ul{margin:8px 0 0 18px;padding:0}
+li{margin:4px 0;color:var(--lisa-muted);font-size:.9rem}
+strong{color:var(--lisa-ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+a{display:block;text-decoration:none;color:var(--lisa-ink);background:#fff;border:1px solid var(--lisa-border);border-radius:12px;padding:12px;font-size:.9rem;font-weight:800;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
+a:hover{transform:translateY(-1px);border-color:var(--lisa-accent-500);box-shadow:0 8px 18px rgba(37,99,235,.14)}
+.ss-block{display:flex;gap:12px;margin:10px 0;flex-wrap:wrap}
+.ss-block>div{flex:1 1 220px}
+.ss-slot{flex:1;border:2px dashed #bfd1ec;border-radius:10px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f8fbff;overflow:hidden}
+.ss-slot img{width:100%;border-radius:6px;display:block}
+.ss-label{font-size:10px;color:#64748b;text-transform:uppercase;font-weight:800;letter-spacing:.06em;padding:4px 0 6px;text-align:center}
+.ss-slot.empty::after{content:"screenshot";font-size:11px;color:#94a3b8;font-weight:700}
+.callout-list{list-style:none;margin:8px 0 0;padding:0}
+.callout-list li{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13px}
+.num{min-width:22px;height:22px;border-radius:50%;background:var(--lisa-accent-600);color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.badge{display:inline-block;background:var(--lisa-accent-100);color:var(--lisa-accent-700);border-radius:8px;padding:1px 7px;font-size:11px;font-weight:800}
+</style>
+</head>
+<body>
+  <h1>Indice Manuali Modali LiSA</h1>
+  <p>Ogni modale ha ora un file manuale dedicato, pronto per espansioni con screenshot, procedure avanzate e note operative.</p>
+  <div class="grid">
+    <a href="presentation-modal.html">Presentazione</a>
+    <a href="active-cards-modal.html">Tessere attive</a>
+    <a href="shopping-store-modal.html">Selezione negozio</a>
+    <a href="changelog-modal.html">Novita</a>
+    <a href="internal-help-modal.html">Istruzioni integrate</a>
+    <a href="product-manager-modal.html">Gestione prodotti</a>
+    <a href="store-manager-modal.html">Gestione negozi</a>
+    <a href="register-loyalty-modal.html">Registra carta fedelta</a>
+    <a href="logo-crop-modal.html">Ritaglio logo</a>
+    <a href="economico-modal.html">Gestione economica</a>
+    <a href="economico-workflow-modal.html">Workflow scontrino</a>
+    <a href="product-price-modal.html">Storico prezzi</a>
+    <a href="channels-modal.html">Canali ricette</a>
+    <a href="add-channel-modal.html">Aggiungi canale</a>
+    <a href="archive-modal.html">Archivio personale</a>
+    <a href="departments-modal.html">Gestione reparti</a>
+    <a href="history-modal.html">Cronologia</a>
+    <a href="appearance-modal.html">Aspetto e tema</a>
+  </div>
+</body>
+</html>
+
+
+

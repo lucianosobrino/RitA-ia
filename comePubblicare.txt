@@ -1,0 +1,33 @@
+
+1. Eseguire `npx cap copy` per aggiornare il codice web nella cartella android.
+2. Eseguire `./gradlew assembleDebug` dalla cartella android.
+3. L'APK aggiornato si trova in `android/app/build/outputs/apk/debug/app-debug.apk`.
+4. Inviare il nuovo APK su WhatsApp e reinstallarlo sul telefono.
+
+
+Associazione:
+C:\AndroidSDK\platform-tools\adb.exe pair [IP]:[PORTA_DEL_POPUP]
+
+
+Connessione e pubblicazione rapida:
+PC: C:\AndroidSDK\platform-tools\adb.exe connect [IP]:[PORTA_PRINCIPALE]
+Telefono: Opzioni/Sistema/Opzioni di sviluppo/Debu WiFi (per IP e pairing)
+Terminale:
+cd android; ./gradlew assembleDebug; cd .. ; npx cap sync android; cd android; ./gradlew installDebug
+
+
+Verifica devices collegati e installazione:
+C:\AndroidSDK\platform-tools\adb.exe devices
+./gradlew installDebug
+
+
+
+cd android
+.\gradlew.bat clean assembleDebug
+npx cap sync android
+.\gradlew.bat installDebug
+
+Comando utile per i prossimi rilasci rapid
+adb devices
+if (Test-Path "android/app/src/main/assets/public") { Remove-Item "android/app/src/main/assets/public" -Recurse -Force }
+cd android; .\gradlew.bat :app:assembleDebug :app:installDebug

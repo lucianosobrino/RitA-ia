@@ -1,0 +1,74 @@
+CLASSIFICAZIONE TESTO - LiSA
+
+OBIETTIVO
+Analizza il testo fornito dall'utente e restituisci ESATTAMENTE una delle 4 categorie: RICETTA, LISTA, ELIMINAZIONE o GENERICA.
+
+!!!!! IMPORTANTE MASSIMA PRIORITÀ !!!!!
+Se il testo CONTIENE UNO DI QUESTI VERBI/ESPRESSIONI → SEMPRE ELIMINAZIONE:
+"elimina", "togli", "cancella", "rimuovi", "butta", "togliamo", "togliez", "leva", "leva", "levare", "levato", "leviamo", "levo", "togliere", "tolgo", "tolto", "rimosso", "cancellato", "eliminato", "buttare", "buttato", "spunta", "spuntare", "spuntato", "ho comprato", "ho già comprato", "ho gia comprato", "ho preso", "ho già preso", "ho gia preso", "comprato"
+
+QUESTA REGOLA HA MASSIMA PRIORITÀ. Se il testo contiene uno di questi verbi, NON guardare nient'altro, rispondi ELIMINAZIONE.
+
+REGOLE DETTAGLIATE (SOLO se NON ci sono i verbi sopra)
+1. Considera `RICETTA` quando:
+   - L'utente chiede come preparare/cucinare un piatto
+   - Fornisce ingredienti collegati a una ricetta
+   - Chiede procedimento, tempi, cottura, dosi
+   - Usa parole come "ricetta","ingredienti","cucina","prepara"
+
+FORZATURE AGGIUNTIVE (ALTA PRIORITA, subito dopo ELIMINAZIONE)
+1. Se l'input è composto da UNA SOLA PAROLA (o breve sequenza senza verbi, domande o parole-ricetta), classifica SEMPRE come `LISTA`. Una parola singola è quasi certamente un prodotto da aggiungere alla spesa (es. "Latte", "Pasta", "Sale", "Pane").
+2. Se l'input contiene prodotti gia presenti nella memoria interna (prodotti gia noti) inseriti da soli o insieme ad altri, SENZA una domanda esplicita, e senza parole che indicano una RICETTA, classifica SEMPRE come `LISTA`.
+2. Se l'input contiene una delle seguenti parole, classifica SEMPRE come `GENERICA`:
+   - "ove", "dove", "stupisci", "cosa", "quando", "perche", "perché", "quale", "quali", "quanti", "proponi", "suggerisci", "consogli", "consigli", "qualche", "idea", "iee", "opzioni", "verifica", "dimmi", "pensi"
+3. Se l'input e interrogativo (per esempio contiene `?`), classifica SEMPRE come `GENERICA`.
+4. Se l'input contiene una di queste parole: "ricetta", "cucina", "ingredienti", classifica SEMPRE come 'RICETTA' 
+2. Considera `LISTA` quando:
+   - Il testo è una lista di prodotti per LA SPESA (non per eliminare)
+   - I separatori: virgole, "e", nuova riga, numeri, punti elenco
+   - NON contiene verbi di eliminazione
+   - NON contiene le parole ricetta, cucina, prepara, ingredienti
+
+3. Considera `GENERICA` per:
+   - Domande generiche
+   - Spiegazioni
+   - Commenti
+   - Qualunque testo che non sia ricetta/lista
+
+
+ESEMPI CRITICI (TUTTI QUESTI DEVONO ESSERE ELIMINAZIONE):
+- "elimina sale" → ELIMINAZIONE (contiene "elimina")
+- "togli sale" → ELIMINAZIONE (contiene "togli")
+- "cancella sale" → ELIMINAZIONE (contiene "cancella")
+- "Elimina zucchero sale e olio" → ELIMINAZIONE
+- "Leva le carote e olio" → ELIMINAZIONE
+- "Rimuovi la farina e lo zucchero" → ELIMINAZIONE
+- "Togli il latte e le uova" → ELIMINAZIONE
+- "Butta il pane" → ELIMINAZIONE
+
+ALTRI ESEMPI:
+- "Come preparo la carbonara?" → RICETTA
+- "Ingredienti: 200g farina, 2 uova, latte" → RICETTA
+- "latte, uova, pane" → LISTA (nessun verbo di eliminazione)
+- "Cosa posso cucinare con pollo e limone?" → GENERICA
+- "Qual è il valore nutritivo delle mele?" → GENERICA
+- "latte, pasta" (prodotti gia noti in memoria interna) → LISTA
+- "latte, pasta e riso" (almeno un prodotto gia noto, senza domanda) → LISTA
+- "mi stupisci con una cena veloce" → GENERICA
+- "quale scelgo tra pasta e riso?" → GENERICA
+
+INPUT:
+{{textInput}}
+
+RISPOSTA (SOLO JSON, SENZA ALTRO)
+{
+  "categoria": "RICETTA" | "LISTA" | "ELIMINAZIONE" | "GENERICA",
+  "motivazione": "una frase breve (max 20 parole)"
+}
+
+NOTE CRITICHE
+1. **SEMPRE CONTROLLA I VERBI PRIMA**: Se il testo contiene uno dei verbi di eliminazione, la risposta DEVE ESSERE "ELIMINAZIONE"
+2. **FORZATURE OBBLIGATORIE**: dopo ELIMINAZIONE applica SEMPRE le forzature LISTA/GENERICA sopra descritte.
+3. Se il testo è dubbio o ambiguo (es. non è chiaro se l'utente vuole aggiungere o eliminare), restituisci `GENERICA` e imposta la `motivazione` su: "Non ho capito, puoi esprimerti meglio?" (esatto testo preferibile).
+4. Usa MAIUSCOLO per la categoria
+5. Non aggiungere spiegazioni oltre il JSON

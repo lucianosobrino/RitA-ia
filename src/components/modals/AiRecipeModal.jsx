@@ -1,0 +1,60 @@
+import React from 'react';
+
+const AiRecipeModal = ({
+  selectedAiRecipe,
+  setSelectedAiRecipe
+}) => {
+  if (!selectedAiRecipe) return null;
+
+  const handleShare = () => {
+    const text = selectedAiRecipe.full_text || "";
+    if (!text) return;
+    
+    // Capacitor Share plugin (Android/iOS native)
+    if (
+      window.Capacitor &&
+      window.Capacitor.Plugins &&
+      window.Capacitor.Plugins.Share
+    ) {
+      window.Capacitor.Plugins.Share.share({
+        title: "Ricetta",
+        text: text,
+        dialogTitle: "Condividi ricetta",
+      });
+    } else if (navigator.share) {
+      navigator.share({ title: "Ricetta", text });
+    } else {
+      navigator.clipboard.writeText(text);
+      // alert("Ricetta copiata negli appunti!");
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[110] flex items-center justify-center p-6">
+      <div className="bg-white rounded-[2.5rem] w-full max-w-sm p-8 shadow-2xl flex flex-col max-h-[80vh]">
+        <h3 className="text-lg font-black uppercase mb-4 flex items-center gap-2 italic">
+          <span className="text-2xl">👨‍🍳</span> {selectedAiRecipe.title}
+        </h3>
+        <div className="flex-1 overflow-y-auto text-[13px] text-slate-600 leading-relaxed font-medium whitespace-pre-wrap pr-2">
+          {selectedAiRecipe.full_text}
+        </div>
+        <div className="mt-6 flex flex-col gap-2 w-full">
+          <button
+            onClick={handleShare}
+            className="w-full bg-emerald-600 text-white rounded-2xl py-4 text-xs font-black uppercase tracking-widest"
+          >
+            Esporta / Condividi
+          </button>
+          <button
+            onClick={() => setSelectedAiRecipe(null)}
+            className="w-full bg-slate-900 text-white rounded-2xl py-4 text-xs font-black uppercase tracking-widest"
+          >
+            Chiudi
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AiRecipeModal;

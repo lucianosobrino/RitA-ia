@@ -1,0 +1,22 @@
+A&O|a&o.jpg
+Agora|agora.jpg
+Carrefour|carrefour.png
+Conad|conad.jpg
+Coop|coop.jpg
+Crai|crai.png
+Esselunga|esselunga.jpg
+Eurospar|eurospar.jpg
+Eurospin|eurospin.jpg
+Famila|famila.png
+Interspar|interspar.png
+Lidl|lidl.jpg
+MD|md.png
+Oasi|oasi.png
+Pam|pam.jpg
+Panorama|panorama.png
+Pewex|pewex.jpg
+Pim|pim.png
+Tigre|tigre.png
+Todis|todis.jpg
+Tuodi|tuodi.png
+Nessuna Carta|no_card.jpeg

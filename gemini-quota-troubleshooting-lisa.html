@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guida rapida quota Gemini - LiSA</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; line-height: 1.55; color: #1f2937; }
+    h1, h2 { color: #0f172a; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 6px; }
+    .meta { color: #475569; font-size: 14px; }
+    .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; }
+    a { color: #1d4ed8; }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Guida rapida: errore quota Gemini (quota exceeded)</h1>
+  <p class="meta"><strong>Ultimo aggiornamento:</strong> 10 aprile 2026</p>
+
+  <div class="box">
+    <p>
+      Questa guida aiuta a risolvere l errore <strong>quota exceeded</strong> quando la chiave Gemini e gia stata creata,
+      ma l app continua a mostrare limite <code>0</code> o blocchi di richiesta.
+    </p>
+  </div>
+
+  <h2>1) Controllo rapido (5 minuti)</h2>
+  <ol>
+    <li>Apri AI Studio: <a href="https://aistudio.google.com/app/apikey">https://aistudio.google.com/app/apikey</a></li>
+    <li>Verifica che la chiave usata in app appartenga al progetto corretto.</li>
+    <li>Apri la dashboard limiti: <a href="https://ai.google.dev/gemini-api/docs/rate-limits">https://ai.google.dev/gemini-api/docs/rate-limits</a></li>
+    <li>Controlla usage live: <a href="https://ai.dev/rate-limit">https://ai.dev/rate-limit</a></li>
+    <li>Attendi la propagazione iniziale della chiave: da pochi minuti fino a 24 ore in alcuni casi.</li>
+  </ol>
+
+  <h2>2) Se dopo 24 ore e ancora bloccato</h2>
+  <ol>
+    <li>Apri Google Cloud Console del progetto collegato alla chiave.</li>
+    <li>Verifica che API e progetto siano attivi e non sospesi.</li>
+    <li>Controlla che non ci siano quote personalizzate a zero sul modello usato (gemini-2.0-flash).</li>
+    <li>Se necessario, abilita la fatturazione sul progetto.</li>
+  </ol>
+
+  <h2>3) Configurare fatturazione in sicurezza</h2>
+  <p>
+    La fatturazione riduce i casi di blocco per quota zero, ma va configurata con limiti prudenti.
+  </p>
+  <ol>
+    <li>Abilita billing solo sul progetto dedicato alla review/test (non sul progetto principale).</li>
+    <li>Imposta un budget molto basso e alert email multipli (es. 50%, 90%, 100%).</li>
+    <li>Usa quote giornaliere basse su richieste/token per limitare i costi.</li>
+  </ol>
+
+  <h2>4) Valori consigliati (review Google Play)</h2>
+  <ul>
+    <li>Richieste al giorno: 100-200.</li>
+    <li>Token/giorno: valore basso coerente con 1-2 sessioni di test.</li>
+    <li>Budget: molto basso (es. 1 EUR/mese) con alert attivi.</li>
+  </ul>
+  <p>
+    Nota su <strong>0,04 EUR</strong>: puo essere troppo stretto e causare blocchi immediati. Meglio budget basso ma praticabile
+    (es. 1 EUR) + quote giornaliere limitate.
+  </p>
+
+  <h2>5) Best practice operative</h2>
+  <ul>
+    <li>Usa una chiave separata per review/test e revocala dopo approvazione.</li>
+    <li>Non riutilizzare la chiave personale o di produzione.</li>
+    <li>Monitora usage durante i test e riduci quota se noti traffico anomalo.</li>
+    <li>Conserva un fallback in app: messaggio chiaro + retry guidato.</li>
+  </ul>
+
+  <h2>6) Checklist finale</h2>
+  <ol>
+    <li>Chiave corretta salvata in app.</li>
+    <li>Progetto corretto in AI Studio/Cloud.</li>
+    <li>Quota non a zero per modello usato.</li>
+    <li>Billing attivo se necessario.</li>
+    <li>Budget/alert/quote configurati.</li>
+    <li>Test reale da dispositivo completato.</li>
+  </ol>
+
+  <h2>7) Link utili</h2>
+  <ul>
+    <li>AI Studio (chiavi): <a href="https://aistudio.google.com/app/apikey">https://aistudio.google.com/app/apikey</a></li>
+    <li>Gemini rate limits: <a href="https://ai.google.dev/gemini-api/docs/rate-limits">https://ai.google.dev/gemini-api/docs/rate-limits</a></li>
+    <li>Usage dashboard: <a href="https://ai.dev/rate-limit">https://ai.dev/rate-limit</a></li>
+    <li>Privacy LiSA: <a href="https://www.sobrino.it/LiSA/docs/privacy-policy-lisa.html">https://www.sobrino.it/LiSA/docs/privacy-policy-lisa.html</a></li>
+  </ul>
+</body>
+</html>

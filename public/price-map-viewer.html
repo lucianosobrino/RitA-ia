@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mappa prezzi LiSA</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbe2ea;
+      --best: #10b981;
+      --mid: #f59e0b;
+      --worst: #ef4444;
+    }
+    body {
+      margin: 0;
+      font-family: Segoe UI, Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .top {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 12px;
+      box-shadow: 0 2px 10px rgba(2, 6, 23, 0.25);
+    }
+    .title {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .subtitle {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .close-btn {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #map {
+      height: clamp(180px, 38vh, 320px);
+      min-height: 180px;
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      background: #e2e8f0;
+    }
+    .legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      background: #fff;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .dot.best { background: var(--best); }
+    .dot.mid { background: var(--mid); }
+    .dot.worst { background: var(--worst); }
+    .list {
+      padding: 10px 12px 14px;
+      overflow: auto;
+      flex: 1;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .badge.best { background: var(--best); }
+    .badge.mid { background: var(--mid); }
+    .badge.worst { background: var(--worst); }
+    .store {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .addr {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+    .geo-status {
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    .geo-status.address { color: #1d4ed8; }
+    .geo-status.coordinates { color: #166534; }
+    .geo-status.not-found { color: #b91c1c; }
+    .price {
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .leaflet-div-icon {
+      background: transparent;
+      border: 0;
+    }
+    .marker {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      color: #fff;
+      font-weight: 900;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .marker.best { background: var(--best); }
+    .marker.mid { background: var(--mid); }
+    .marker.worst { background: var(--worst); }
+    .empty {
+      padding: 18px 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="top-row">
+      <div class="title">Mappa prezzi LiSA</div>
+      <button type="button" id="closeBtn" class="close-btn">Chiudi</button>
+    </div>
+    <div id="subtitle" class="subtitle">Caricamento...</div>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="legend">
+    <span class="chip"><span class="dot best"></span> Migliore</span>
+    <span class="chip"><span class="dot mid"></span> Intermedio</span>
+    <span class="chip"><span class="dot worst"></span> Peggiore</span>
+  </div>
+
+  <div id="list" class="list"></div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const isEmbedded = params.get("embedded") === "1";
+
+    function euro(value) {
+      return Number.isFinite(Number(value)) ? "EUR " + Number(value).toFixed(2) : "-";
+    }
+
+    function esc(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeCoordinate(value) {
+      if (value === null || value === undefined) return null;
+      const raw = String(value).trim();
+      if (!raw) return null;
+      const parsed = Number.parseFloat(raw.replace(/,/g, "."));
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    function normalizeGeoPair(latitude, longitude) {
+      const parsedLatitude = normalizeCoordinate(latitude);
+      const parsedLongitude = normalizeCoordinate(longitude);
+      if (!Number.isFinite(parsedLatitude) || !Number.isFinite(parsedLongitude)) {
+        return null;
+      }
+
+      const isLatValid = Math.abs(parsedLatitude) <= 90;
+      const isLonValid = Math.abs(parsedLongitude) <= 180;
+      if (isLatValid && isLonValid) {
+        return [parsedLatitude, parsedLongitude];
+      }
+
+      const swappedLatValid = Math.abs(parsedLongitude) <= 90;
+      const swappedLonValid = Math.abs(parsedLatitude) <= 180;
+      if (swappedLatValid && swappedLonValid) {
+        return [parsedLongitude, parsedLatitude];
+      }
+
+      return null;
+    }
+
+    function isLikelyItalyCoordinate(lat, lon) {
+      const nLat = Number(lat);
+      const nLon = Number(lon);
+      if (!Number.isFinite(nLat) || !Number.isFinite(nLon)) return false;
+      return nLat >= 35 && nLat <= 48.9 && nLon >= 6 && nLon <= 19.5;
+    }
+
+    function buildGeocodeQueryVariants(locationText) {
+      var base = String(locationText || "").trim();
+      if (!base) return [];
+
+      var variants = [base];
+      variants.push(base.replace(/\bCAP\b[:\s-]*/gi, " ").replace(/\s+/g, " ").trim());
+      variants.push(base.replace(/[()]/g, " ").replace(/\s+/g, " ").trim());
+
+      var withCountry = [];
+      variants.forEach(function (value) {
+        var trimmed = String(value || "").trim();
+        if (!trimmed) return;
+        withCountry.push(trimmed);
+        withCountry.push(trimmed + ", Italia");
+      });
+
+      var unique = [];
+      var seen = new Set();
+      withCountry.forEach(function (value) {
+        var trimmed = String(value || "").trim();
+        var key = trimmed.toLowerCase();
+        if (!trimmed || seen.has(key)) return;
+        seen.add(key);
+        unique.push(trimmed);
+      });
+      return unique;
+    }
+
+    async function geocodeLocation(locationText) {
+      var queryVariants = buildGeocodeQueryVariants(locationText);
+      if (queryVariants.length === 0) return null;
+      var googleApiKey = getGoogleMapsApiKey();
+
+      for (var i = 0; i < queryVariants.length; i += 1) {
+        var query = queryVariants[i];
+
+        var googleUrl = "https://maps.googleapis.com/maps/api/geocode/json?address=" + encodeURIComponent(query) + (googleApiKey ? "&key=" + encodeURIComponent(googleApiKey) : "");
+        try {
+          var googleResponse = await fetch(googleUrl);
+          if (googleResponse.ok) {
+            var googlePayload = await googleResponse.json();
+            var googleResults = Array.isArray(googlePayload && googlePayload.results) ? googlePayload.results : [];
+            if (googleResults.length > 0) {
+              var firstGoogleResult = googleResults[0] || {};
+              var googleLocation = firstGoogleResult && firstGoogleResult.geometry ? firstGoogleResult.geometry.location : null;
+              var gLat = normalizeCoordinate(googleLocation && googleLocation.lat);
+              var gLon = normalizeCoordinate(googleLocation && googleLocation.lng);
+              if (Number.isFinite(gLat) && Number.isFinite(gLon)) {
+                return [gLat, gLon];
+              }
+            }
+          }
+        } catch (_googleError) {
+          // Continue with fallback providers.
+        }
+
+        var urls = [
+          "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=it&q=" + encodeURIComponent(query),
+          "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(query),
+          "https://geocode.maps.co/search?q=" + encodeURIComponent(query),
+        ];
+
+        for (var u = 0; u < urls.length; u += 1) {
+          try {
+            var response = await fetch(urls[u]);
+            if (!response.ok) continue;
+            var rows = await response.json();
+            if (!Array.isArray(rows) || rows.length === 0) continue;
+            var first = rows[0] || {};
+            var lat = normalizeCoordinate(first.lat);
+            var lon = normalizeCoordinate(first.lon);
+            if (Number.isFinite(lat) && Number.isFinite(lon)) {
+              return [lat, lon];
+            }
+          } catch (_error) {
+            // Try next endpoint/query variant.
+          }
+        }
+      }
+
+      return null;
+    }
+
+    const mapKey = params.get("mapKey") || "";
+    const mapData = params.get("mapData") || "";
+    const mapsApiKey = params.get("mapsApiKey") || "";
+    const subtitle = document.getElementById("subtitle");
+    const list = document.getElementById("list");
+    const closeBtn = document.getElementById("closeBtn");
+
+    function getGoogleMapsApiKey() {
+      if (String(mapsApiKey || "").trim()) return String(mapsApiKey || "").trim();
+      try {
+        const localMapsKey = String(localStorage.getItem("chef_google_maps_api_key") || "").trim();
+        if (localMapsKey) return localMapsKey;
+      } catch (_error) {}
+      try {
+        const legacyMapsKey = String(localStorage.getItem("chef_maps_api_key") || "").trim();
+        if (legacyMapsKey) return legacyMapsKey;
+      } catch (_error) {}
+      return "";
+    }
+
+    function closeViewer() {
+      if (isEmbedded) {
+        try {
+          window.parent.postMessage({ type: "lisa-close-price-map" }, "*");
+          return;
+        } catch (_error) {
+          // Fall back to standard close below.
+        }
+      }
+      try {
+        window.close();
+      } catch (_error) {}
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", closeViewer);
+    }
+
+    let payload = null;
+    try {
+      if (mapData) {
+        const jsonFromQuery = decodeURIComponent(escape(atob(decodeURIComponent(mapData))));
+        payload = JSON.parse(jsonFromQuery);
+      }
+    } catch (_e) {
+      payload = null;
+    }
+
+    if (!payload) {
+      try {
+        const raw = mapKey ? localStorage.getItem(mapKey) : null;
+        payload = raw ? JSON.parse(raw) : null;
+      } catch (_e) {
+        payload = null;
+      }
+    }
+
+    async function renderViewer() {
+      if (!payload || !Array.isArray(payload.points) || payload.points.length === 0) {
+        subtitle.textContent = "Nessun punto disponibile";
+        list.innerHTML = '<div class="empty">Nessun dato mappa disponibile.</div>';
+        document.getElementById("map").innerHTML = '<div class="empty">Impossibile mostrare la mappa.</div>';
+        return;
+      }
+
+      subtitle.textContent = (payload.productName || "Prodotto") + " - " + payload.points.length + " punti";
+
+      const map = L.map("map", {
+        zoomControl: true,
+        scrollWheelZoom: true,
+      });
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors",
+      }).addTo(map);
+
+      const resolvedPoints = [];
+      for (let i = 0; i < payload.points.length; i += 1) {
+        const point = payload.points[i] || {};
+        const rawQueries = Array.isArray(point.geocodeQuery) ? point.geocodeQuery : [];
+        const baseQueries = rawQueries.length > 0 ? rawQueries : [point.location || ""];
+        const attempts = [];
+        baseQueries.forEach(function (query) {
+          const trimmed = String(query || "").trim();
+          if (!trimmed) return;
+          attempts.push(trimmed);
+          attempts.push(trimmed + ", Italia");
+        });
+
+        const normalizedAttempts = [];
+        const seen = new Set();
+        attempts.forEach(function (attempt) {
+          const key = String(attempt || "").trim().toLowerCase();
+          if (!key || seen.has(key)) return;
+          seen.add(key);
+          normalizedAttempts.push(attempt);
+        });
+
+        let geoByAddress = null;
+        for (let q = 0; q < normalizedAttempts.length; q += 1) {
+          const candidateGeo = await geocodeLocation(normalizedAttempts[q]);
+          if (candidateGeo && isLikelyItalyCoordinate(candidateGeo[0], candidateGeo[1])) {
+            geoByAddress = candidateGeo;
+            break;
+          }
+        }
+
+        if (geoByAddress) {
+          resolvedPoints.push({ point: point, geo: geoByAddress, source: "address" });
+        } else {
+          resolvedPoints.push({ point: point, geo: null, source: "not-found" });
+        }
+      }
+
+      const pointsWithGeo = resolvedPoints.filter(function (item) {
+        return Array.isArray(item.geo);
+      });
+
+      if (pointsWithGeo.length === 0) {
+        map.setView([41.9028, 12.4964], 5);
+      }
+
+      const bounds = [];
+      resolvedPoints.forEach(function (resolved) {
+        const point = resolved.point || {};
+        const level = point.level === "best" || point.level === "worst" ? point.level : "mid";
+        const label = esc(point.label || "?");
+        const pointGeo = resolved;
+        const hasGeo = Boolean(pointGeo && Array.isArray(pointGeo.geo));
+        const source = hasGeo ? String(pointGeo.source || "address") : "not-found";
+        const sourceLabel = source === "address"
+          ? "geolocalizzato da indirizzo"
+          : source === "coordinates"
+            ? "geolocalizzato da coordinate"
+            : "non trovato";
+
+        if (hasGeo) {
+          const lat = Number(pointGeo.geo[0]);
+          const lon = Number(pointGeo.geo[1]);
+          const icon = L.divIcon({
+            className: "",
+            html: '<div class="marker ' + level + '">' + label + '</div>',
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
+          });
+
+          const marker = L.marker([lat, lon], { icon: icon }).addTo(map);
+          const popup =
+            '<div style="font-family:Segoe UI,Tahoma,sans-serif;min-width:180px">' +
+            '<div style="font-weight:800;font-size:12px;">' + esc(point.storeName || point.location || "Punto") + '</div>' +
+            '<div style="font-size:11px;color:#64748b;margin-top:3px">' + esc(point.location || "-") + '</div>' +
+            '<div style="font-size:10px;font-weight:800;margin-top:4px;color:#334155">' + esc(sourceLabel) + '</div>' +
+            '<div style="font-size:12px;font-weight:900;margin-top:6px">' + esc(euro(point.totalPrice)) + '</div>' +
+            '</div>';
+          marker.bindPopup(popup);
+          bounds.push([lat, lon]);
+        }
+
+        list.insertAdjacentHTML(
+          "beforeend",
+          '<div class="row">' +
+            '<span class="badge ' + level + '">' + label + '</span>' +
+            '<div>' +
+              '<div class="store">' + esc(point.storeName || point.location || "Punto") + '</div>' +
+              '<div class="addr">' + esc(point.location || (hasGeo ? (String(pointGeo.geo[0]) + ", " + String(pointGeo.geo[1])) : "Nessun indirizzo")) + '</div>' +
+              '<div class="geo-status ' + esc(source) + '">' + esc(sourceLabel) + '</div>' +
+            '</div>' +
+            '<div class="price">' + esc(euro(point.totalPrice)) + '</div>' +
+          '</div>'
+        );
+      });
+
+      if (bounds.length === 1) {
+        map.setView(bounds[0], 14);
+      } else if (bounds.length > 1) {
+        map.fitBounds(bounds, { padding: [24, 24] });
+      }
+
+      if (mapKey) {
+        setTimeout(function () {
+          try {
+            localStorage.removeItem(mapKey);
+          } catch (_e) {}
+        }, 15000);
+      }
+    }
+
+    renderViewer();
+  </script>
+</body>
+</html>

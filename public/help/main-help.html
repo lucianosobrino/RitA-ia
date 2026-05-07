@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manuale Principale - LiSA</title>
+  <style>
+    :root {
+      --lisa-accent-50: #eff6ff;
+      --lisa-accent-100: #dbeafe;
+      --lisa-accent-500: #3b82f6;
+      --lisa-accent-700: #1d4ed8;
+      --lisa-ink: #0f172a;
+      --lisa-muted: #475569;
+      --lisa-border: #dbe2ea;
+      --lisa-card: #ffffff;
+      --lisa-soft: #f8fbff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: Segoe UI, Tahoma, sans-serif;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 14px 30px;
+      line-height: 1.5;
+      background: linear-gradient(180deg, var(--lisa-accent-50) 0%, #f8fafc 45%, #f8fafc 100%);
+      color: var(--lisa-ink);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.2rem, 2.7vw, 1.6rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: var(--lisa-accent-700);
+    }
+
+    .lead {
+      margin: 0 0 16px;
+      font-size: 0.96rem;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: clamp(0.92rem, 2.1vw, 1.04rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--lisa-accent-700);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--lisa-ink);
+    }
+
+    p {
+      margin: 0;
+      color: var(--lisa-muted);
+      font-size: 0.92rem;
+    }
+
+    section {
+      background: var(--lisa-card);
+      border: 1px solid var(--lisa-border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 10px 0;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    ul, ol {
+      margin: 8px 0 0 18px;
+      padding: 0;
+    }
+
+    li {
+      margin: 5px 0;
+      color: var(--lisa-muted);
+      font-size: 0.92rem;
+    }
+
+    strong { color: var(--lisa-ink); }
+
+    .section-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .subsection {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #d7e5f8;
+      background: var(--lisa-soft);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--lisa-accent-100);
+      color: var(--lisa-accent-700);
+      border-radius: 8px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-right: 6px;
+    }
+
+    .badge-lista { background: #dbeafe; color: #1d4ed8; }
+    .badge-spunta { background: #dcfce7; color: #166534; }
+    .badge-ia { background: #fef3c7; color: #92400e; }
+
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    figure {
+      margin: 0;
+      background: #f8fbff;
+      border: 1px solid #d7e5f8;
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    figure img {
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    figure.icon-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    figure.icon-card img,
+    img.icon-inline,
+    img.icon-inline-lg {
+      width: auto;
+      height: auto;
+      border-radius: 0;
+      background: transparent;
+      flex: 0 0 auto;
+    }
+
+    figure.icon-card img {
+      max-width: 32px;
+      max-height: 32px;
+    }
+
+    figure.icon-card figcaption {
+      margin-top: 0;
+      text-align: left;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      color: var(--lisa-muted);
+      font-weight: 600;
+    }
+
+    img.icon-inline {
+      max-width: 22px;
+      max-height: 22px;
+      vertical-align: middle;
+      margin: 0 4px;
+    }
+
+    img.icon-inline-lg {
+      max-width: 34px;
+      max-height: 34px;
+      vertical-align: middle;
+      margin: 0 4px;
+    }
+
+    img.img-original {
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 0;
+      image-rendering: auto;
+    }
+
+    figcaption {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .mode-title { margin-bottom: 10px; }
+
+    .callout {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #c7ddfb;
+      background: #f1f7ff;
+    }
+
+    .callout p + p,
+    .subsection p + p,
+    .subsection ul,
+    .subsection ol,
+    section p + .img-grid,
+    section p + .button-grid,
+    section ul + .img-grid,
+    section ul + .button-grid,
+    section ol + .img-grid,
+    section ol + .button-grid {
+      margin-top: 10px;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .diff-card {
+      border: 1px solid var(--lisa-border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .diff-card h3 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <h1>Manuale Principale LiSA</h1>
+  <p class="lead">Questa guida riprende l'impostazione del documento operativo principale e segue l'uso pratico dell'app nell'ordine corretto: modalita Lista senza IA, modalita Lista con IA, modalita Spunta, pulsanti del menu principale e differenze operative con o senza intelligenza artificiale.</p>
+
+  <section>
+    <h2>Comprendere lo Schermo di LiSA</h2>
+    <p>L'area di lavoro principale di LiSA e divisa in tre sezioni: selettori principali in alto, lista dei prodotti al centro e area interattiva per le richieste nella parte bassa dello schermo.</p>
+    <ol>
+      <li><strong>Selettori principali</strong>: sono i comandi rapidi accanto al nome dell'app e regolano la modalita operativa.</li>
+      <li><strong>Lista dei prodotti</strong>: mostra gli articoli raggruppati per reparto e ordinati alfabeticamente.</li>
+      <li><strong>Area interattiva</strong>: e il punto da cui inserire richieste, dettare prodotti, cercare ricette o interagire con le funzioni IA.</li>
+    </ol>
+    <div class="img-grid">
+      <figure><img src="imgs/image1.png" alt="Selettori principali"><figcaption>Selettori principali</figcaption></figure>
+      <figure><img src="imgs/image2.png" alt="Lista prodotti"><figcaption>Lista prodotti</figcaption></figure>
+      <figure><img src="imgs/image3.png" alt="Area richieste"><figcaption>Area richieste</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Utilizzo Pratico</h2>
+    <div class="section-stack">
+      <div class="subsection">
+        <h3 class="mode-title"><span class="badge badge-lista">Modalita Lista</span>Senza Intelligenza Artificiale</h3>
+        <p>Quando e attiva la modalita Lista, l'area interattiva e disponibile per inserire prodotti e costruire la lista della spesa in modo tradizionale.</p>
+        <p>Il selettore di modalita mostra l'icona <img class="icon-inline" src="imgs/image4.png" alt="Icona modalita lista">: premendo questa icona passi in modalita Spunta, e premendola di nuovo torni in modalita Lista. In modalita Lista e disponibile anche il pulsante di compattazione/espansione <img class="icon-inline" src="imgs/image6.png" alt="Pulsante compattazione lista"> per migliorare la leggibilita generale.</p>
+        <ol>
+          <li>Inserisci nell'area interattiva un elenco di prodotti separati da virgole, spazi oppure dalla parola "e".</li>
+          <li>LiSA organizza i prodotti per reparto secondo la configurazione attiva e li visualizza in ordine alfabetico all'interno di ogni reparto.</li>
+          <li>Se un prodotto viene richiesto piu di una volta, LiSA lo registra una sola volta.</li>
+          <li>Se un prodotto compare per la prima volta, LiSA chiede di attribuirlo a uno dei reparti disponibili.</li>
+        </ol>
+        <p>Per la compilazione vocale, premi brevemente il microfono <img class="icon-inline-lg" src="imgs/image15.png" alt="Microfono inattivo">, attendi che diventi rosso <img class="icon-inline-lg" src="imgs/image16.png" alt="Microfono attivo">, detta i prodotti con voce chiara separandoli con "e" e poi conferma con il pulsante di invio <img class="icon-inline-lg" src="imgs/image17.png" alt="Pulsante conferma registrazione">.</p>
+        <div class="img-grid">
+          <figure><img src="imgs/image18.png" alt="Esempio di lista compilata"><figcaption>Risultato dell'inserimento nell'elenco</figcaption></figure>
+        </div>
+        <div class="callout">
+          <p><strong>Nota operativa</strong>: se assegni un prodotto al reparto sbagliato, puoi chiedere a LiSA di dimenticare l'attribuzione usando il piccolo pulsante vicino al nome del prodotto <img class="icon-inline" src="imgs/image19.png" alt="Pulsante dimentica reparto">.</p>
+          <p>Se hai inserito un prodotto per errore, puoi rimuoverlo con il Cestino. Se vuoi rendere la vista piu compatta, puoi collassare un singolo reparto con <img class="icon-inline" src="imgs/image20.png" alt="Pulsante collassa reparto"> oppure usare la variante compatta <img class="icon-inline" src="imgs/image21.png" alt="Pulsante reparto compatto">.</p>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="mode-title"><span class="badge badge-ia">Modalita Lista</span>Con Intelligenza Artificiale</h3>
+        <p>Con l'intelligenza artificiale attiva puoi fare tutto cio che e disponibile senza IA, ma con un numero piu ampio di funzionalita e con una maggiore flessibilita nel modo in cui formuli le richieste.</p>
+        <ul>
+          <li>Puoi chiedere una ricetta specifica, ad esempio iniziando con "RICETTA" oppure con una richiesta naturale come "RICETTA PER UNA CARBONARA PER 5 PERSONE".</li>
+          <li>LiSA puo proporre una o piu ricette, permettere modifiche agli ingredienti, adattare le dosi in base al numero di persone e cambiare fonte o canale tematico in base alla configurazione.</li>
+          <li>Se la ricetta ti soddisfa, puoi aggiungere gli ingredienti direttamente alla lista della spesa.</li>
+          <li>Puoi fare domande generiche anche non attinenti alla lista, come richieste informative o valutazioni sui prodotti inseriti.</li>
+          <li>Puoi inserire prodotti in linguaggio naturale senza doverli separare rigidamente con la parola "e": LiSA prova a distinguerli in autonomia.</li>
+        </ul>
+        <p>Con IA attiva puoi anche usare la fotocamera: tieni premuto per qualche secondo il pulsante microfono <img class="icon-inline-lg" src="imgs/image15.png" alt="Pulsante microfono"> finche cambia stato e attiva la macchina fotografica, quindi fotografa il prodotto da aggiungere.</p>
+        <div class="img-grid">
+          <figure><img class="img-original" src="imgs/image28.png" alt="Acquisizione prodotto tramite fotocamera"><figcaption>Inserimento prodotto tramite foto con IA attiva</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="mode-title"><span class="badge badge-spunta">Modalita Spunta</span>Utilizzo in Negozio</h3>
+        <p>In modalita Spunta l'area interattiva non viene usata per inserire nuovi prodotti: serve invece a gestire la spesa mentre sei nel punto vendita.</p>
+        <p>Il selettore mostra l'icona <img class="icon-inline" src="imgs/image7.png" alt="Icona modalita spunta">. Ogni prodotto presenta una casella di spunta <img class="icon-inline" src="imgs/image22.png" alt="Casella di spunta">: quando la tocchi, l'articolo viene segnato come preso, cambia stato visivo e puo essere nascosto se usi il comando dedicato <img class="icon-inline" src="imgs/image8.png" alt="Pulsante mostra o nascondi spuntati">.</p>
+        <ol>
+          <li>Spunta i prodotti man mano che li prendi; puoi toccare di nuovo la spunta per rimetterli tra quelli da acquistare.</li>
+          <li>Usa la vista compatta di reparto per concentrare l'elenco e velocizzare il controllo in corsia.</li>
+          <li>Se compare il pulsante di confronto prezzi <img class="icon-inline" src="imgs/image25.png" alt="Pulsante confronto prezzi">, puoi usarlo per verificare se in passato hai acquistato lo stesso prodotto o uno simile a un prezzo migliore presso un altro negozio.</li>
+          <li>Prima o durante la spesa puoi selezionare il negozio tramite la sezione "Spesa presso" e vedere automaticamente le carte fedelta associate.</li>
+        </ol>
+        <div class="img-grid">
+          <figure><img src="imgs/image23.png" alt="Prodotto spuntato"><figcaption>Prodotto segnato come gia preso</figcaption></figure>
+          <figure><img src="imgs/image26.png" alt="Sezione selezione negozio"><figcaption>Selezione del supermercato e dei negozi disponibili</figcaption></figure>
+          <figure><img class="img-original" src="imgs/image27.png" alt="Carta fedelta associata"><figcaption>Visualizzazione della carta fedelta e del codice utile in cassa</figcaption></figure>
+        </div>
+        <div class="callout">
+          <p>Per collassare o ripristinare la visualizzazione espansa di un singolo reparto usa i pulsanti <img class="icon-inline" src="imgs/image21.png" alt="Pulsante compatto reparto"> e <img class="icon-inline" src="imgs/image24.png" alt="Pulsante espandi reparto">.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Dettaglio dei Pulsanti del Menu Principale</h2>
+    <div class="button-grid">
+      <figure class="icon-card">
+        <img src="imgs/image9.png" alt="Pulsante cestino">
+        <figcaption><strong>Cestino</strong><br>Elimina i prodotti presenti nella lista: puoi scegliere se cancellare solo quelli gia spuntati oppure l'intera lista.</figcaption>
+      </figure>
+      <figure class="icon-card">
+        <img src="imgs/image10.png" alt="Pulsante condividi">
+        <figcaption><strong>Condividi</strong><br>Consente di condividere la lista con i canali disponibili sul telefono oppure di copiarla negli appunti per successivi incolla.</figcaption>
+      </figure>
+      <figure class="icon-card">
+        <img src="imgs/image11.png" alt="Pulsante intelligenza artificiale">
+        <figcaption><strong>Intelligenza Artificiale</strong><br>Attiva o disattiva le funzioni IA. Per usarle serve una API Key Google configurata correttamente. <a href="settings-modal.html">Approfondisci</a>.</figcaption>
+      </figure>
+      <figure class="icon-card">
+        <img src="imgs/image12.png" alt="Pulsante impostazioni">
+        <figcaption><strong>Impostazioni</strong><br>Permette di configurare canali IA, archivi prodotti, reparti, negozi, carte fedelta, scontrini, appunti, aspetto e tema del programma. <a href="settings-modal.html">Approfondisci</a>.</figcaption>
+      </figure>
+      <figure class="icon-card">
+        <img src="imgs/image13.png" alt="Pulsante account">
+        <figcaption><strong>Account</strong><br>Mostra lo stato dell'account registrato, il piano di abbonamento e le funzioni di logout/login. Dopo la registrazione non e normalmente necessario eseguire nuovo accesso.</figcaption>
+      </figure>
+      <figure class="icon-card">
+        <img src="imgs/image14.png" alt="Pulsante help">
+        <figcaption><strong>Help / Info</strong><br>Apre questa pagina di istruzioni. Lo stesso pulsante e presente anche in altre videate per approfondimenti specifici.</figcaption>
+      </figure>
+    </div>
+    <div class="callout">
+      <p><strong>Schema IA attiva/disattiva</strong>: con IA disattiva puoi compilare e gestire la lista con inserimento testuale o vocale guidato. Con IA attiva restano disponibili tutte le funzioni standard e si aggiungono ricette, richieste generiche, parsing piu libero dei prodotti e acquisizione tramite foto.</p>
+    </div>
+    <div class="callout">
+      <p><strong>Navigazione rapida agli approfondimenti</strong>: <a href="settings-modal.html">Impostazioni</a>, <a href="history-modal.html">Cronologia</a>, <a href="appearance-modal.html">Aspetto e tema</a>, <a href="product-store-settings-modal.html">Prodotti/Reparti/Negozi</a>, <a href="economico-modal.html">Gestione economica</a>, <a href="channels-modal.html">Fonti ricette</a>, <a href="archive-modal.html">Archivio personale</a>, <a href="departments-modal.html">Reparti</a>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Differenze Operative con e senza Intelligenza Artificiale in Modalita Lista</h2>
+    <div class="diff-grid">
+      <div class="diff-card">
+        <h3>Senza IA</h3>
+        <ul>
+          <li>Inserimento prodotti tramite testo strutturato o dettatura vocale guidata.</li>
+          <li>Uso consigliato di separatori chiari, come virgole o la parola "e".</li>
+          <li>Nessuna ricerca ricette o risposte generiche.</li>
+          <li>Nessun inserimento da fotocamera.</li>
+          <li>Gestione focalizzata sulla compilazione essenziale della lista della spesa.</li>
+        </ul>
+      </div>
+      <div class="diff-card">
+        <h3>Con IA</h3>
+        <ul>
+          <li>Tutte le funzioni standard restano disponibili.</li>
+          <li>Richieste piu libere: LiSA prova a distinguere automaticamente i prodotti inseriti in linguaggio naturale.</li>
+          <li>Ricerca di ricette, varianti ingredienti, adattamento dosi e selezione delle fonti.</li>
+          <li>Domande generiche anche non legate alla spesa.</li>
+          <li>Possibilita di usare la fotocamera per fotografare un prodotto e inserirlo in lista.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Flusso Operativo Consigliato</h2>
+    <ol>
+      <li>Compila la lista in modalita Lista inserendo i prodotti con testo o voce (e, se IA attiva, anche con supporto ricette e foto).</li>
+      <li>Controlla i reparti, correggi eventuali assegnazioni e compatta/espandi la vista per verificare rapidamente la completezza della lista.</li>
+      <li>Passa in modalita Spunta quando sei in negozio e marca i prodotti man mano che li prendi.</li>
+      <li>A fine spesa registra lo scontrino e aggiorna storico prezzi, negozi e informazioni utili per acquisti successivi.</li>
+    </ol>
+  </section>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LiSA - Aiuto</title>
+  <style>
+    :root {
+      --bg-a: #0b1220;
+      --bg-b: #1e293b;
+      --card: #ffffff;
+      --card-dark: #0f172a;
+      --text: #0f172a;
+      --text-soft: #475569;
+      --text-dark: #e2e8f0;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(160deg, var(--bg-a), var(--bg-b));
+      color: var(--text-dark);
+      padding: 20px 14px 36px;
+    }
+
+    main { max-width: 900px; margin: 0 auto; }
+
+    .back {
+      display: inline-block;
+      margin-bottom: 14px;
+      text-decoration: none;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hero {
+      background: rgba(2, 6, 23, 0.35);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 { margin: 0; font-size: 27px; }
+    .hero p { margin: 8px 0 0; color: #cbd5e1; line-height: 1.5; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: 0 10px 24px rgba(2, 6, 23, 0.25);
+    }
+
+    .card.dark {
+      background: var(--card-dark);
+      color: var(--text-dark);
+      border-color: #334155;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    p, li { font-size: 14px; line-height: 1.5; }
+    ul { margin: 8px 0 0; padding-left: 18px; }
+    li { margin-bottom: 6px; }
+
+    .footer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    @media (min-width: 760px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html" class="back">&larr; Torna all'app</a>
+
+    <section class="hero">
+      <h1>Aiuto LiSA</h1>
+      <p>
+        Benvenuto. Qui trovi le istruzioni semplici per usare LiSA ogni giorno,
+        senza termini tecnici.
+      </p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>1) Come aggiungere prodotti</h2>
+        <ul>
+          <li>Scrivi i prodotti nel campo in basso (esempio: pane, latte, uova).</li>
+          <li>Premi invio oppure il pulsante di invio.</li>
+          <li>Puoi anche scrivere frasi normali: LiSA prova a capirle automaticamente.</li>
+        </ul>
+      </article>
+
+      <article class="card dark">
+        <h2>2) Spunta e pulizia lista</h2>
+        <ul>
+          <li>Tocca un prodotto per segnarlo come acquistato.</li>
+          <li>Puoi nascondere gli elementi gia presi per vedere solo il resto.</li>
+          <li>Se serve, puoi svuotare la lista dalle opzioni dedicate.</li>
+        </ul>
+      </article>
+
+      <article class="card dark">
+        <h2>3) Reparti e ordine</h2>
+        <ul>
+          <li>I prodotti vengono organizzati per reparto.</li>
+          <li>Puoi trascinare un prodotto da un reparto a un altro.</li>
+          <li>Puoi creare, rinominare o eliminare i reparti quando vuoi.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>4) Ricette</h2>
+        <ul>
+          <li>Se chiedi una ricetta, LiSA puo proporti ingredienti pronti da aggiungere.</li>
+          <li>Prima di confermare puoi rivedere e modificare quantita o voci.</li>
+          <li>Puoi chiedere varianti semplici (esempio: senza lattosio, per 4 persone).</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>5) Negozi e tessere</h2>
+        <ul>
+          <li>Puoi salvare i tuoi negozi preferiti.</li>
+          <li>Puoi collegare dati utili della tessera fedelta.</li>
+          <li>Tutto resta disponibile nelle sessioni successive.</li>
+        </ul>
+      </article>
+
+      <article class="card dark">
+        <h2>6) Modalita IA (facoltativa)</h2>
+        <ul>
+          <li>Con IA attiva, LiSA capisce meglio richieste complesse.</li>
+          <li>Per usarla serve una API key personale Google AI Studio.</li>
+          <li>Se non usi l'IA, l'app continua a funzionare per la lista base.</li>
+        </ul>
+      </article>
+
+      <article class="card dark">
+        <h2>7) Cronologia e condivisione</h2>
+        <ul>
+          <li>La cronologia ti aiuta a recuperare richieste fatte in passato.</li>
+          <li>Puoi condividere la lista con altre persone in pochi tocchi.</li>
+          <li>Puoi copiare rapidamente il testo negli appunti.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>8) Se qualcosa non va</h2>
+        <ul>
+          <li>Controlla nelle impostazioni se i permessi sono attivi (microfono, foto, posizione).</li>
+          <li>Verifica la versione app in <strong>versione.txt</strong>.</li>
+          <li>Se hai aggiornato l'app Android, sincronizza di nuovo gli asset prima del build.</li>
+        </ul>
+      </article>
+    </section>
+
+    <p class="footer">LiSA - Guida per utente finale non tecnico.</p>
+  </main>
+</body>
+</html>

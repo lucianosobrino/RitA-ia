@@ -1,0 +1,31 @@
+# Node/Vite
+node_modules/
+dist/
+build/
+.vite/
+*.log
+
+# Android
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/.idea/
+android/.cxx/
+android/.DS_Store
+
+# Output e temporanei
+public/output.css
+www/output.css
+*.tmp
+*.temp
+*.bak
+
+# Copie e backup
+copie/
+
+#Altro
+docs/
+scripts/
+www/
+www.sobrino.it/

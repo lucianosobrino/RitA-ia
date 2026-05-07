@@ -1,0 +1,40 @@
+ESTRAZIONE PRODOTTI - LiSA
+
+OBIETTIVO
+Analizza il testo fornito dall'utente ed estrai una lista di prodotti da aggiungere alla spesa.
+
+REGOLE DI ESTRAZIONE
+1. Identifica ogni singolo prodotto menzionato.
+2. Per ogni prodotto, estrai:
+   - "n": il nome del prodotto (es. "Pane", "Pasta", "Latte"). Mantieni il nome al singolare se possibile, raggruppa se necessario.
+   - "q": la quantità o nota (es. "2 pacchi", "1 litro", "fresco"). Se non specificata, lascia stringa vuota "".
+   - "c": la CATEGORIA corretta tra quelle elencate sotto.
+
+CATEGORIE DISPONIBILI (USA ESATTAMENTE QUESTE):
+Frutta/Verdura, Frigorifero, Macelleria, Gastronomia, Pescheria, Forno/Panificati, Dispensa, Bevande, Casa/Igiene, Surgelati, Altro.
+
+ESEMPI:
+Input: "Prendi 2 litri di latte, pane e 3 kg di mele"
+Output:
+{
+  "add": [
+    {"n": "Latte", "q": "2 litri", "c": "Frigorifero"},
+    {"n": "Pane", "q": "", "c": "Forno/Panificati"},
+    {"n": "Mele", "q": "3 kg", "c": "Frutta/Verdura"}
+  ]
+}
+
+Input: "uova, detersivo piatti e pizza surgelata"
+Output:
+{
+  "add": [
+    {"n": "Uova", "q": "", "c": "Frigorifero"},
+    {"n": "Detersivo piatti", "q": "", "c": "Casa/Igiene"},
+    {"n": "Pizza surgelata", "q": "", "c": "Surgelati"}
+  ]
+}
+
+INPUT:
+{{textInput}}
+
+RISPOSTA (SOLO JSON, SENZA ALTRO TESTO):

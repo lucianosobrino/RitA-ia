@@ -1,0 +1,24 @@
+{
+  "appId": "it.sobrino.LiSA",
+  "appName": "LiSA",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "capacitor"
+  },
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": true
+    },
+    "SpeechRecognition": {
+      "language": "it-IT",
+      "maxResults": 1
+    }
+  }
+}
