@@ -29,7 +29,7 @@ const LicenseStatusModal = ({
       onClick={() => setShowLicenseStatusModal(false)}
     >
       <div 
-        className="relative bg-white rounded-[2.5rem] w-full max-w-sm max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-white/20"
+        className="relative lisa-surface rounded-[2.5rem] w-full max-w-sm max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-white/10"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-4 right-4 z-10">
@@ -37,18 +37,18 @@ const LicenseStatusModal = ({
         </div>
 
         <div className="p-6 flex flex-col h-full overflow-hidden">
-          <div className="text-[11px] font-black uppercase tracking-widest text-slate-800">
+          <div className="text-[11px] font-black uppercase tracking-widest text-inherit">
             Stato piano
           </div>
           <div className="mt-1 text-[10px] font-bold text-slate-500 truncate mb-6">{authSession.user.email}</div>
 
           <div className="flex-1 overflow-y-auto pr-1">
             <div className="space-y-4">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
-                <div className="text-sm font-black uppercase text-slate-800 italic mb-2 tracking-tight">
+              <div className="rounded-2xl border border-slate-200/10 bg-slate-500/5 p-4 shadow-sm">
+                <div className="text-sm font-black uppercase text-inherit italic mb-2 tracking-tight">
                   {buildLicensePlanDisplayLabel(licenseStatus)}
                 </div>
-                <div className="space-y-1.5 text-[11px] font-bold text-slate-600 uppercase tracking-tight">
+                <div className="space-y-1.5 text-[11px] font-bold text-inherit opacity-80 uppercase tracking-tight">
                   <div className="flex justify-between">
                     <span>{isTrial ? "Trial attivo:" : "Licenza attiva:"}</span>
                     <span className={isTrial ? "text-emerald-600" : "text-blue-600"}>

@@ -14,10 +14,10 @@ const ListItemEditModal = ({
 
   return (
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[83] flex items-center justify-center p-6">
-      <div className="relative bg-white rounded-[2.5rem] w-full max-w-md p-6 shadow-2xl flex flex-col">
+      <div className="relative lisa-surface rounded-[2.5rem] w-full max-w-md p-6 shadow-2xl flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <div className="w-8 h-8 shrink-0" aria-hidden="true" />
-          <h3 className="flex-1 text-center text-lg font-black uppercase italic tracking-tight text-slate-900">
+          <h3 className="flex-1 text-center text-lg font-black uppercase italic tracking-tight text-inherit">
             Modifica prodotto
           </h3>
           {renderModalCloseButton(closeListItemEditModal, "Chiudi modifica prodotto")}
@@ -32,7 +32,7 @@ const ListItemEditModal = ({
               type="text"
               value={listItemEditNameDraft}
               onChange={(e) => setListItemEditNameDraft(e.target.value)}
-              className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-3 py-3 text-sm font-bold lisa-focus-accent outline-none"
+              className="w-full lisa-input-box border-2 border-slate-100/10 rounded-xl px-3 py-3 text-sm font-bold lisa-focus-accent outline-none"
               placeholder="Es. Pane"
               title="Nome prodotto"
               aria-label="Nome prodotto"
@@ -46,7 +46,7 @@ const ListItemEditModal = ({
             <textarea
               value={listItemEditNoteDraft}
               onChange={(e) => setListItemEditNoteDraft(e.target.value)}
-              className="w-full min-h-[110px] bg-slate-50 border-2 border-slate-100 rounded-xl px-3 py-3 text-sm font-bold lisa-focus-accent outline-none resize-none"
+              className="w-full min-h-[110px] lisa-input-box border-2 border-slate-100/10 rounded-xl px-3 py-3 text-sm font-bold lisa-focus-accent outline-none resize-none"
               placeholder="Es. integrale, senza lattosio, formato grande"
               title="Note prodotto"
               aria-label="Note prodotto"

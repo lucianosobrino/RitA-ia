@@ -31,11 +31,11 @@ const AiRecipeModal = ({
 
   return (
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[110] flex items-center justify-center p-6">
-      <div className="bg-white rounded-[2.5rem] w-full max-w-sm p-8 shadow-2xl flex flex-col max-h-[80vh]">
-        <h3 className="text-lg font-black uppercase mb-4 flex items-center gap-2 italic">
+      <div className="lisa-surface rounded-[2.5rem] w-full max-w-sm p-8 shadow-2xl flex flex-col max-h-[80vh]">
+        <h3 className="text-lg font-black uppercase mb-4 flex items-center gap-2 italic text-inherit">
           <span className="text-2xl">👨‍🍳</span> {selectedAiRecipe.title}
         </h3>
-        <div className="flex-1 overflow-y-auto text-[13px] text-slate-600 leading-relaxed font-medium whitespace-pre-wrap pr-2">
+        <div className="flex-1 overflow-y-auto text-[13px] text-inherit opacity-90 leading-relaxed font-medium whitespace-pre-wrap pr-2">
           {selectedAiRecipe.full_text}
         </div>
         <div className="mt-6 flex flex-col gap-2 w-full">

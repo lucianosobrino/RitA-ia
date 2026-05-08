@@ -95,16 +95,16 @@ const EconomicoWorkflowModal = ({
     >
       <div className="absolute inset-0 bg-slate-900/45" onClick={closeEconomicoWorkflow} />
       <div
-        className="relative w-full max-w-2xl overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-2xl flex flex-col"
+        className="relative w-full max-w-2xl overflow-hidden rounded-[1.75rem] border border-slate-200/10 lisa-surface shadow-2xl flex flex-col"
         style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - env(safe-area-inset-bottom, 0px) - 1rem)" }}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200/10 bg-slate-500/10">
           {renderModalHelpButton("economico-workflow-modal", "Aiuto: Workflow scontrino")}
           <div className="flex-1 text-center">
-            <div className="text-[10px] font-black uppercase tracking-wide text-emerald-700">
+            <div className="text-[10px] font-black uppercase tracking-wide text-emerald-500">
                 {economicoWorkflowMode === 'create' ? 'Aggiungi scontrino' : 'Dettaglio scontrino'}
             </div>
-            <div className="text-sm font-black text-slate-800">
+            <div className="text-sm font-black text-inherit">
               {economicoWorkflowStep === 1 ? "1/2 Foto e analisi" : "2/2 Revisione e conferma"}
             </div>
           </div>
@@ -119,16 +119,16 @@ const EconomicoWorkflowModal = ({
                 <div className="relative">
                   <button
                     onClick={() => setShowEconomicoStoreDropdown(!showEconomicoStoreDropdown)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 text-left flex items-center justify-between"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-500/5 px-3 py-2 text-sm text-inherit text-left flex items-center justify-between"
                   >
                     <span>{economicoSelectedStore || "-- rilevamento automatico --"}</span>
                     <span className="text-slate-400 text-xs">{showEconomicoStoreDropdown ? "▲" : "▼"}</span>
                   </button>
                   {showEconomicoStoreDropdown && (
-                    <div className="absolute left-0 right-0 mt-1 z-20 bg-white border border-slate-200 rounded-xl shadow-xl max-h-52 overflow-y-auto">
+                    <div className="absolute left-0 right-0 mt-1 z-20 lisa-list-surface border border-slate-200/10 shadow-xl max-h-52 overflow-y-auto">
                       <button
                         onClick={() => { setEconomicoSelectedStore(""); setShowEconomicoStoreDropdown(false); }}
-                        className="w-full text-left px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                        className="w-full text-left px-3 py-2 text-sm font-bold text-inherit hover:bg-slate-500/10 transition-colors"
                       >
                         -- rilevamento automatico --
                       </button>
@@ -136,7 +136,7 @@ const EconomicoWorkflowModal = ({
                         <button
                           key={s.name}
                           onClick={() => { setEconomicoSelectedStore(s.name); setShowEconomicoStoreDropdown(false); }}
-                          className="w-full text-left px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                          className="w-full text-left px-3 py-2 text-sm font-bold text-inherit hover:bg-slate-500/10 transition-colors"
                         >
                           {s.name}
                         </button>
@@ -226,19 +226,19 @@ const EconomicoWorkflowModal = ({
                       )}
 
                       {!economicoCurrentResults.store && (
-                        <div className="bg-yellow-50 border border-yellow-300 rounded-xl p-3">
-                          <div className="text-[10px] font-black text-yellow-800 mb-1.5 uppercase tracking-wide">Supermercato non rilevato:</div>
+                        <div className="bg-amber-600/10 border border-amber-500/20 text-inherit opacity-90 transition-all">
+                          <div className="text-[10px] font-black text-amber-500 mb-1.5 uppercase tracking-wide">Supermercato non rilevato:</div>
                           <div className="relative">
                             <button
                               type="button"
                               onClick={() => setShowEconomicoMissingStoreDropdown((prev) => !prev)}
-                              className="w-full rounded-xl border border-yellow-300 bg-white px-3 py-2 text-sm text-slate-800 text-left flex items-center justify-between"
+                              className="w-full rounded-xl border border-amber-500/30 lisa-input-box px-3 py-2 text-sm text-inherit text-left flex items-center justify-between"
                             >
                               <span>-- Seleziona supermercato --</span>
                               <span className="text-slate-400 text-xs">{showEconomicoMissingStoreDropdown ? "▲" : "▼"}</span>
                             </button>
                             {showEconomicoMissingStoreDropdown && (
-                              <div className="absolute left-0 right-0 mt-1 z-20 bg-white border border-yellow-300 rounded-xl shadow-xl max-h-52 overflow-y-auto">
+                              <div className="absolute left-0 right-0 mt-1 z-20 bg-white border border-amber-500/30 rounded-xl shadow-xl max-h-52 overflow-y-auto">
                                 {receiptStoreOptions.map((storeEntry) => (
                                   <button
                                     key={`economico-missing-store-${storeEntry.name}`}
@@ -247,7 +247,7 @@ const EconomicoWorkflowModal = ({
                                       assignEconomicoStore(storeEntry);
                                       setShowEconomicoMissingStoreDropdown(false);
                                     }}
-                                    className="w-full text-left px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                                    className="w-full text-left px-3 py-2 text-sm font-bold text-inherit hover:bg-slate-500/10 transition-colors"
                                   >
                                     {storeEntry.name}
                                   </button>
@@ -269,14 +269,14 @@ const EconomicoWorkflowModal = ({
                                   <img src={logoSrc} alt={economicoCurrentResults.store || "negozio"} className="h-8 w-auto object-contain rounded shrink-0" />
                                 )}
                                 <div className="min-w-0">
-                                  <div className="text-[12px] font-black text-slate-700 truncate uppercase">{economicoCurrentResults.store || "Supermercato da selezionare"}</div>
+                                  <div className="text-[12px] font-black text-inherit truncate uppercase">{economicoCurrentResults.store || "Supermercato da selezionare"}</div>
                                   <div className="text-[10px] text-slate-500">{economicoCurrentResults.date}</div>
                                 </div>
                               </>
                             );
                           })()}
                         </div>
-                        <div className="text-[10px] text-emerald-700 font-bold text-right shrink-0">{economicoCurrentResults.items.length} prodotti</div>
+                        <div className="text-[10px] text-emerald-500 font-bold text-right shrink-0">{economicoCurrentResults.items.length} prodotti</div>
                       </div>
 
                       <div className="text-[9px] font-black uppercase text-slate-400 mb-2">Compila quantità e unità per ogni prodotto commerciale</div>
@@ -317,17 +317,17 @@ const EconomicoWorkflowModal = ({
                             <div key={item.receiptRowId || repIdx} className={`rounded-2xl p-4 border ${cardClass} relative overflow-hidden transition-all shadow-sm`}>
                               <div className="flex items-start justify-between gap-2 mb-2">
                                 <div className="flex-1 min-w-0">
-                                  <div className="font-black text-slate-800 truncate text-[11px] uppercase tracking-tight leading-tight">{item.descrizione}</div>
+                                  <div className="font-black text-inherit truncate text-[11px] uppercase tracking-tight leading-tight">{item.descrizione}</div>
                                   {item.categoriaSemplice && (
                                     <div className="text-[9px] font-bold text-blue-600 mt-0.5">- {item.categoriaSemplice}</div>
                                   )}
                                   <div className="flex items-center gap-1.5 mt-1">
                                     <span className="text-[8px] bg-slate-200/50 text-slate-500 px-1.5 py-0.5 rounded font-black uppercase">{rowLabel}</span>
-                                    {isLinked && <span className="text-[8px] text-emerald-700 font-black uppercase">→ Linked</span>}
+                                    {isLinked && <span className="text-[8px] text-emerald-500 font-black uppercase">→ Linked</span>}
                                   </div>
                                 </div>
                                 <div className="text-right shrink-0 flex flex-col items-end gap-1">
-                                  <div className="font-black text-[12px] text-slate-800 px-2 py-0.5 rounded-lg bg-white/60 border border-slate-200/50">
+                                  <div className="font-black text-[12px] text-inherit px-2 py-0.5 rounded-lg bg-white/60 border border-slate-200/50">
                                     {groupTotalPrice > 0 ? `€${groupTotalPrice.toFixed(2).replace('.', ',')}` : "-"}
                                   </div>
                                   {isSaved && (
@@ -351,7 +351,7 @@ const EconomicoWorkflowModal = ({
                                         step="0.001"
                                         value={item.qtyNumber ?? ""}
                                         onChange={(e) => updateEconomicoDraftItem(item.receiptRowId, { qtyNumber: e.target.value })}
-                                        className="w-full rounded-xl border border-slate-300 bg-white/80 px-2 py-1.5 text-[11px] font-black text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none"
+                                        className="w-full rounded-xl border border-slate-200/20 lisa-input-box px-2 py-1.5 text-[11px] font-black text-inherit outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
                                         disabled={isSaved}
                                       />
                                     </div>
@@ -361,7 +361,7 @@ const EconomicoWorkflowModal = ({
                                         value={item.altDescription || ""}
                                         onChange={(e) => updateEconomicoDraftItem(item.receiptRowId, { altDescription: e.target.value })}
                                         placeholder="Note / Nome alternativo"
-                                        className="w-full rounded-xl border border-slate-300 bg-white/80 px-3 py-1.5 text-[11px] font-bold text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none"
+                                        className="w-full rounded-xl border border-slate-200/20 lisa-input-box px-3 py-1.5 text-[11px] font-bold text-inherit outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
                                         disabled={isSaved}
                                       />
                                     </div>
@@ -410,7 +410,7 @@ const EconomicoWorkflowModal = ({
 
                                   <div className="bg-slate-900/5 px-2.5 py-1.5 rounded-xl flex items-center justify-between text-[9px] font-bold">
                                     <div className="text-slate-500">Costo unitario:</div>
-                                    <div className="text-slate-800 font-black">
+                                    <div className="text-inherit font-black">
                                       {(() => {
                                         const paid = groupTotalPrice;
                                         const qty = Number(item.qtyNumber);
@@ -475,7 +475,7 @@ const EconomicoWorkflowModal = ({
                       <div className="pt-4 border-t border-slate-200">
                         <div className="flex items-center justify-between mb-4">
                           <span className="text-xs font-black uppercase text-slate-500">Totale Scontrino</span>
-                          <span className="text-xl font-black text-slate-800">
+                          <span className="text-xl font-black text-inherit">
                             {formatEuroAmount(economicoCurrentResults.totalAmount)}
                           </span>
                         </div>

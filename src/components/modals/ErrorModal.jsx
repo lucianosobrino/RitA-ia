@@ -10,9 +10,9 @@ const ErrorModal = ({
 
   return (
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
-      <div className="bg-white rounded-[2.5rem] w-full max-w-xs p-8 text-center error-shake shadow-2xl">
-        <h3 className="text-xl font-black mb-2 uppercase italic">{errorModal.title}</h3>
-        <p className="text-slate-500 text-[11px] font-bold mb-8 whitespace-pre-line text-left">
+      <div className="lisa-surface rounded-[2.5rem] w-full max-w-xs p-8 text-center error-shake shadow-2xl">
+        <h3 className="text-xl font-black mb-2 uppercase italic text-inherit">{errorModal.title}</h3>
+        <p className="text-inherit opacity-70 text-[11px] font-bold mb-8 whitespace-pre-line text-left">
           {errorModal.message}
         </p>
         <div className="flex flex-col gap-2">

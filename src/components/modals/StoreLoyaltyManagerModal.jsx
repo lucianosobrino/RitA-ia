@@ -65,7 +65,7 @@ const StoreLoyaltyManagerModal = ({
   return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[9995] flex items-center justify-center p-3 sm:p-4">
       <div
-        className="relative bg-white rounded-[2rem] w-full max-w-md p-4 sm:p-5 shadow-2xl flex flex-col"
+        className="relative lisa-surface rounded-[2rem] w-full max-w-md p-4 sm:p-5 shadow-2xl flex flex-col"
         style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - var(--lisa-safe-bottom, 0px) - 1.5rem)" }}
       >
         <div className="flex items-center justify-between mb-3">
@@ -74,7 +74,7 @@ const StoreLoyaltyManagerModal = ({
             showStoreManager ? "Aiuto: Gestione Negozi" : "Aiuto: Carte Fedeltà"
           )}
           <div className="flex-1 flex flex-col items-center min-w-0 px-2">
-            <h3 className="text-center text-[13px] sm:text-base font-black text-slate-800 uppercase italic leading-tight">
+            <h3 className="text-center text-[13px] sm:text-base font-black text-inherit uppercase italic leading-tight">
               {isSelectionMode 
                 ? "Assegna carta al negozio:" 
                 : (showStoreManager ? "Gestione Negozi" : "Gestione Carte Fedeltà")}
@@ -93,16 +93,16 @@ const StoreLoyaltyManagerModal = ({
 
         {showStoreManager ? (
           <>
-            <div className="flex bg-slate-100 p-1 rounded-2xl mb-3">
+            <div className="flex lisa-input-box p-1 rounded-2xl mb-3 border border-slate-100/10">
               <button
                 onClick={() => setStoreViewMode("saved")}
-                className={`flex-1 py-2 text-xs font-black uppercase rounded-xl transition-all ${storeViewMode === "saved" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}
+                className={`flex-1 py-2 text-xs font-black uppercase rounded-xl transition-all ${storeViewMode === "saved" ? "bg-white text-slate-800 shadow-sm" : "text-inherit opacity-60"}`}
               >
                 Salvati ({stores.length})
               </button>
               <button
                 onClick={() => setStoreViewMode("search")}
-                className={`flex-1 py-2 text-xs font-black uppercase rounded-xl transition-all ${storeViewMode === "search" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}
+                className={`flex-1 py-2 text-xs font-black uppercase rounded-xl transition-all ${storeViewMode === "search" ? "bg-white text-slate-800 shadow-sm" : "text-inherit opacity-60"}`}
               >
                 Cerca Vicini
               </button>
@@ -116,7 +116,7 @@ const StoreLoyaltyManagerModal = ({
                     value={tempStoreName}
                     onChange={(e) => setTempStoreName(e.target.value)}
                     placeholder="Nuovo negozio manuale..."
-                    className="flex-1 bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2 text-sm font-bold lisa-focus-accent outline-none"
+                    className="flex-1 lisa-input-box border-2 border-slate-100/10 rounded-xl px-4 py-2 text-sm font-bold lisa-focus-accent outline-none"
                   />
                   <button
                     onClick={handleAddStore}
@@ -139,11 +139,11 @@ const StoreLoyaltyManagerModal = ({
                     stores.map((s) => {
                       const loyaltyLogo = findLoyaltyLogo(s);
                       return (
-                        <div key={s.id || s.name} className="relative flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100 overflow-hidden group">
+                        <div key={s.id || s.name} className="relative flex items-center justify-between p-3 lisa-list-surface rounded-xl border border-slate-100/10 overflow-hidden group">
                           <StoreLogoBackground logoUrl={loyaltyLogo} />
                           <div className="flex flex-col min-w-0 flex-1 relative z-10">
-                            <span className="font-bold text-slate-700 text-sm uppercase truncate">{s.name}</span>
-                            {s.address && <span className="text-[10px] text-slate-500 truncate">{s.address}</span>}
+                            <span className="font-bold lisa-list-title text-sm uppercase truncate">{s.name}</span>
+                            {s.address && <span className="text-[10px] lisa-list-muted truncate">{s.address}</span>}
                           </div>
                           <button
                             onClick={() => handleRemoveStore(s.id || s.name)}
@@ -163,7 +163,7 @@ const StoreLoyaltyManagerModal = ({
               </>
             ) : (
               <div className="flex-1 flex flex-col min-h-0">
-                <div className="mb-3 flex flex-wrap items-center gap-1 rounded-xl border border-slate-100 bg-slate-50 p-1">
+                <div className="mb-3 flex flex-wrap items-center gap-1 rounded-xl border border-slate-100/10 lisa-input-box p-1">
                   <button
                     onClick={async () => {
                       setShoppingStoreRadiusMeters(500);
@@ -185,7 +185,7 @@ const StoreLoyaltyManagerModal = ({
                         setShoppingStoreRadiusMeters(radius);
                         await loadShoppingNearbyStores(radius);
                       }}
-                      className={`px-2 py-1.5 rounded-lg text-[9px] font-black uppercase transition-all ${shoppingStoreRadiusMeters === radius ? "bg-blue-600 text-white shadow-sm" : "text-slate-500 hover:bg-slate-200"}`}
+                      className={`px-2 py-1.5 rounded-lg text-[9px] font-black uppercase transition-all ${shoppingStoreRadiusMeters === radius ? "bg-blue-600 text-white shadow-sm" : "lisa-list-muted hover:bg-slate-200/20"}`}
                       type="button"
                       disabled={isLoadingShoppingStoreOptions}
                     >
@@ -214,12 +214,12 @@ const StoreLoyaltyManagerModal = ({
                       return (
                         <div
                           key={`nearby-mgr-${store.name}-${store.latitude}-${store.longitude}`}
-                          className="relative flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100 group transition-all overflow-hidden"
+                          className="relative flex items-center justify-between p-3 lisa-list-surface rounded-xl border border-slate-100/10 group transition-all overflow-hidden"
                         >
                           <StoreLogoBackground logoUrl={loyaltyLogo} />
                           <div className="flex flex-col min-w-0 flex-1 relative z-10">
-                            <span className="font-bold text-slate-700 text-sm uppercase truncate">{store.name}</span>
-                            <span className="text-[10px] text-slate-500 truncate">{store.address}</span>
+                            <span className="font-bold lisa-list-title text-sm uppercase truncate">{store.name}</span>
+                            <span className="text-[10px] lisa-list-muted truncate">{store.address}</span>
                             {Number.isFinite(store.distanceKm) && store.distanceKm > 0 && (
                               <span className="text-[9px] font-black text-blue-500 uppercase">
                                 {Math.round(store.distanceKm * 1000)} metri
@@ -282,7 +282,7 @@ const StoreLoyaltyManagerModal = ({
                             ? "border-blue-500 bg-blue-50 shadow-md scale-[1.01]" 
                             : isNoCardOption
                               ? "border-amber-300 bg-amber-50 shadow-sm"
-                              : "border-slate-200 bg-slate-50"
+                              : "lisa-list-surface"
                         }`}
                       >
                         {!isNoCardOption && <StoreLogoBackground logoUrl={store.logoUrl} opacity="opacity-[0.1]" />}
@@ -297,11 +297,11 @@ const StoreLoyaltyManagerModal = ({
                           className="flex items-center gap-2 min-w-0 text-left flex-1 relative z-10"
                         >
                           <div className="min-w-0">
-                            <div className="text-xs font-black text-slate-700 truncate uppercase tracking-tight">
+                            <div className="text-xs font-black lisa-list-title truncate uppercase tracking-tight">
                               {store.name}
                             </div>
                             {!isNoCardOption && (
-                              <div className="text-[10px] text-slate-600 truncate font-mono bg-white/50 px-1 rounded inline-block">
+                              <div className="text-[10px] lisa-list-muted truncate font-mono bg-white/10 px-1 rounded inline-block">
                                 {store.barcode || "-"}
                               </div>
                             )}
@@ -310,7 +310,7 @@ const StoreLoyaltyManagerModal = ({
                                 Card predefinita (Nessuna)
                               </div>
                             )}
-                            <div className="text-[9px] text-slate-500 font-bold uppercase mt-0.5">
+                            <div className="text-[9px] lisa-list-muted font-bold uppercase mt-0.5">
                               usata da {getLoyaltyCardUsageCount(store)}{" "}
                               {getLoyaltyCardUsageCount(store) === 1
                                 ? "negozio"

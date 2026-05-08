@@ -961,13 +961,14 @@ const Header = memo(
                           {aiEnabled ? "IA Attiva" : "IA Disattiva"}
                         </span>
                       </div>
-                      <div
-                        className={`w-7 h-4 rounded-full relative transition-colors ${aiEnabled ? "bg-blue-500" : "bg-slate-300"}`}
-                      >
-                        <div
-                          className={`absolute top-1 w-2 h-2 bg-white rounded-full transition-all ${aiEnabled ? "right-1" : "left-1"}`}
+                      <label className="toggle-switch pointer-events-none scale-75 origin-right">
+                        <input
+                          type="checkbox"
+                          checked={aiEnabled}
+                          readOnly
                         />
-                      </div>
+                        <span className="slider"></span>
+                      </label>
                     </button>
 
                     <button

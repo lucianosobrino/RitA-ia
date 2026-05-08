@@ -20,6 +20,7 @@ const ReceiptManager = ({
   setShowSettings,
   rememberProducts,
   deleteProductEverywhere,
+  deleteReceiptRecord,
   receiptPhotoCacheByRecordId,
   setReceiptPhotoCacheByRecordId,
   deleteReceiptPhotoFromDb,
@@ -64,7 +65,8 @@ const ReceiptManager = ({
     isReceiptItemReadyForSave,
     updateEconomicoDraftItem,
     analyzeReceiptPhoto,
-    deleteReceiptRecord,
+    handleReceiptPhotoPicked,
+    deleteReceiptRecord: deleteReceiptRecordHook,
     resetEconomicoDraft,
     unsaveReceiptItem,
     productPriceHistoryIndex,
@@ -101,6 +103,30 @@ const ReceiptManager = ({
 
   return (
     <>
+      <input
+        ref={economicoReceiptCameraRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="hidden"
+        onChange={async (event) => {
+          const file = event.target?.files?.[0];
+          if (file) await handleReceiptPhotoPicked(file);
+          if (event.target) event.target.value = "";
+        }}
+      />
+      <input
+        ref={economicoReceiptGalleryRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={async (event) => {
+          const file = event.target?.files?.[0];
+          if (file) await handleReceiptPhotoPicked(file);
+          if (event.target) event.target.value = "";
+        }}
+      />
+
       <EconomicoModal
         showEconomicoModal={showEconomicoModal}
         closeEconomicoModal={closeEconomicoModal}

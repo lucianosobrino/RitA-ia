@@ -38,7 +38,7 @@ const ActiveCardsModal = ({
   return (
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[146] flex items-center justify-center p-3 sm:p-4">
       <div
-        className="relative bg-white rounded-[2rem] w-full max-w-md p-4 shadow-2xl flex flex-col"
+        className="relative lisa-surface rounded-[2rem] w-full max-w-md p-4 shadow-2xl flex flex-col"
         style={{
           maxHeight:
             "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - var(--lisa-safe-bottom, 0px) - 1.5rem)",
@@ -46,12 +46,12 @@ const ActiveCardsModal = ({
       >
         <div className="flex items-center justify-between mb-2 shrink-0">
           {typeof renderModalHelpButton === 'function' && renderModalHelpButton("active-cards-modal", "Aiuto: Tessere attive")}
-          <h4 className="flex-1 text-center text-sm font-black uppercase tracking-wide">Tessere attive</h4>
+          <h4 className="flex-1 text-center text-sm font-black uppercase tracking-wide text-inherit">Tessere attive</h4>
           {typeof renderModalCloseButton === 'function' && renderModalCloseButton(() => { typeof setExpandedActiveBarcode === 'function' && setExpandedActiveBarcode(null); setShowActiveCardsModal(false); }, "Chiudi tessere attive")}
         </div>
 
         <div className="flex-1 overflow-y-auto pr-1">
-          <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 mb-3">
+          <div className="bg-slate-500/5 rounded-xl p-3 border border-slate-100/10 mb-3">
             <div className="text-[10px] font-black uppercase text-slate-500 mb-2 text-center tracking-widest">
               Carta Fedeltà Selezionata
             </div>
@@ -63,7 +63,7 @@ const ActiveCardsModal = ({
                 <>
                   <button
                     onClick={() => setDropdownOpen(!dropdownOpen)}
-                    className="w-full flex items-center justify-between px-3 py-2.5 bg-white border border-slate-200 rounded-xl shadow-sm text-left active:bg-slate-50 transition-colors"
+                    className="w-full flex items-center justify-between px-3 py-2.5 lisa-input-box border border-slate-200/10 rounded-xl shadow-sm text-left active:bg-slate-500/10 transition-colors"
                   >
                     <div className="flex items-center gap-3 overflow-hidden">
                       {selectedLoyaltyStore?.logoUrl && !/no_card\.(jpg|jpeg)$/i.test(selectedLoyaltyStore.logoUrl) ? (
@@ -76,7 +76,7 @@ const ActiveCardsModal = ({
                           </svg>
                         </div>
                       )}
-                      <span className="text-[11px] font-black uppercase truncate">
+                      <span className="text-[11px] font-black uppercase truncate text-inherit">
                         {selectedLoyaltyStoreLabel || "Seleziona una carta..."}
                       </span>
                     </div>
@@ -94,7 +94,7 @@ const ActiveCardsModal = ({
                   </button>
 
                   {dropdownOpen && (
-                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto p-1 animate-in fade-in slide-in-from-top-1">
+                    <div className="absolute top-full left-0 right-0 mt-1 lisa-list-surface border border-slate-200/10 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto p-1 animate-in fade-in slide-in-from-top-1">
                       {sortedCards.map((store) => (
                         <button
                           key={`dropdown-card-${store.name}`}
@@ -102,7 +102,7 @@ const ActiveCardsModal = ({
                             setManualActiveCardName(store.name);
                             setDropdownOpen(false);
                           }}
-                          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors ${manualActiveCardName === store.name ? "bg-blue-50 text-blue-700" : "hover:bg-slate-50 text-slate-700"}`}
+                          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors ${manualActiveCardName === store.name ? "bg-blue-600/10 text-blue-500" : "hover:bg-slate-500/10 text-inherit"}`}
                         >
                           {store.logoUrl && (
                             <img src={store.logoUrl} className="w-5 h-5 object-contain shrink-0 bg-white p-0.5 rounded border border-slate-100" alt="" />
@@ -126,7 +126,7 @@ const ActiveCardsModal = ({
             {hasSelectedLoyaltyCard && (
               <div className="mt-2">
                 {selectedLoyaltyStore.logoUrl && (
-                  <div className="mb-2 p-2 bg-white rounded-lg border border-slate-200">
+                  <div className="mb-2 p-2 bg-white rounded-lg border border-slate-200/10">
                     <img
                       src={selectedLoyaltyStore.logoUrl}
                       alt="Logo carta fedelta"
@@ -138,7 +138,7 @@ const ActiveCardsModal = ({
                   </div>
                 )}
                 {selectedLoyaltyStore.barcode && !isNoLoyaltyCardSelected && (
-                  <div className="mt-2 p-2 bg-white rounded-lg border border-slate-200">
+                  <div className="mt-2 p-2 bg-white rounded-lg border border-slate-200/10">
                     <img
                       src={codePreviewSrcByFormat(
                         selectedLoyaltyStore.barcode,
@@ -190,7 +190,7 @@ const ActiveCardsModal = ({
                   </div>
                 )}
                 {!selectedLoyaltyStore.barcode && !isNoLoyaltyCardSelected && (
-                  <div className="text-xs text-slate-600 break-all mt-1 text-center font-bold">
+                  <div className="text-xs text-slate-500 break-all mt-1 text-center font-bold">
                     Codice non disponibile
                   </div>
                 )}
@@ -200,16 +200,16 @@ const ActiveCardsModal = ({
 
           {/* Lotteria scontrini - Mostra solo se inserito */}
           {(lotteryNumber || "").trim() && (
-            <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 mb-3">
+            <div className="bg-slate-500/5 rounded-xl p-3 border border-slate-100/10 mb-3">
               <div className="flex items-center gap-2 mb-2">
                 <div className="text-[10px] font-black uppercase text-slate-500 tracking-wider">
                   Lotteria scontrini:
                 </div>
-                <div className="text-xs font-black text-slate-800 font-mono tracking-wider">
+                <div className="text-xs font-black text-inherit font-mono tracking-wider">
                   {lotteryNumber}
                 </div>
               </div>
-              <div className="p-2 bg-white rounded-lg border border-slate-200">
+              <div className="p-2 bg-white rounded-lg border border-slate-200/10">
                 <img
                   src={barcodeToSvgDataUrl(lotteryNumber)}
                   alt="Barcode lotteria scontrini"
@@ -276,14 +276,14 @@ const ActiveCardsModal = ({
                   Doppio tap per barcode
                 </div>
               </div>
-              <div className="mt-1 text-sm font-black text-slate-800 font-mono tracking-widest text-center py-1">
+              <div className="mt-1 text-sm font-black text-inherit font-mono tracking-widest text-center py-1">
                 {taxCode}
               </div>
             </div>
           )}
 
           <div className="mt-4 text-center">
-            <div className="inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[9px] font-black uppercase tracking-widest text-slate-400 shadow-sm">
+            <div className="inline-flex rounded-full border border-slate-200/10 bg-slate-500/5 px-3 py-1.5 text-[9px] font-black uppercase tracking-widest text-slate-400 shadow-sm">
               Doppio tap: ingrandisci / rimpicciolisci
             </div>
           </div>

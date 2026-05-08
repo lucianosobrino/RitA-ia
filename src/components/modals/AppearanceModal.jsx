@@ -49,7 +49,7 @@ const AppearanceModal = ({
         <div className="flex items-center justify-between mb-4">
           {renderModalHelpButton &&
             renderModalHelpButton("appearance-modal", "Aiuto: Aspetto e tema")}
-          <h3 className="flex-1 text-left ml-4 text-lg font-black text-slate-800 uppercase italic">
+          <h3 className="flex-1 text-left ml-4 text-lg font-black text-inherit uppercase italic">
             Aspetto e temi
           </h3>
           <div className="w-8 h-8 shrink-0" aria-hidden="true" />
@@ -57,12 +57,12 @@ const AppearanceModal = ({
         <div className="space-y-3 overflow-y-auto overflow-x-hidden max-h-[calc(var(--lisa-vh,100vh)-var(--lisa-safe-top,0px)-210px)] pr-2">
           <div className="grid grid-cols-1 gap-2">
             {/* Font size */}
-            <div className="flex flex-col gap-2 p-3 bg-slate-50 rounded-xl">
+            <div className="flex flex-col gap-2 p-3 bg-slate-500/5 rounded-xl">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[9px] font-black uppercase">
+                <span className="text-[9px] font-black uppercase text-inherit">
                   Carattere
                 </span>
-                <span className="text-xs font-bold w-10 text-right">
+                <span className="text-xs font-bold w-10 text-right text-inherit">
                   {fontSize}px
                 </span>
               </div>
@@ -79,12 +79,12 @@ const AppearanceModal = ({
               />
             </div>
             {/* Watermark intensity */}
-            <div className="flex flex-col gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <div className="flex flex-col gap-2 p-3 bg-slate-500/5 rounded-xl border border-slate-200/10">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[9px] font-black uppercase">
+                <span className="text-[9px] font-black uppercase text-inherit">
                   Intensita sfondo
                 </span>
-                <span className="text-xs font-bold w-10 text-right">
+                <span className="text-xs font-bold w-10 text-right text-inherit">
                   {watermarkIntensity}%
                 </span>
               </div>
@@ -101,15 +101,15 @@ const AppearanceModal = ({
                 title="Intensita sfondo"
                 aria-label="Intensita sfondo"
               />
-              <div className="text-[10px] text-slate-500 leading-tight">
+              <div className="text-[10px] text-inherit opacity-60 leading-tight">
                 Valori bassi attenuano la filigrana, valori alti aumentano
                 contrasto e presenza.
               </div>
             </div>
           </div>
           {/* Theme mode */}
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-            <div className="text-[9px] font-semibold text-slate-500 mb-2 uppercase tracking-widest">
+          <div className="p-3 bg-slate-500/5 rounded-xl border border-slate-200/10">
+            <div className="text-[9px] font-semibold text-inherit opacity-60 mb-2 uppercase tracking-widest">
               Tema
             </div>
             <div className="flex gap-1">
@@ -129,7 +129,7 @@ const AppearanceModal = ({
                         }
                       : {}
                   }
-                  className={`flex-1 py-2 rounded-xl text-[9px] font-black uppercase transition-all ${themeMode === key ? "" : "bg-white text-slate-600 border border-slate-200"}`}
+                  className={`flex-1 py-2 rounded-xl text-[9px] font-black uppercase transition-all ${themeMode === key ? "shadow-lg" : "lisa-input-box text-inherit opacity-60 border border-slate-200/10"}`}
                 >
                   {label}
                 </button>
@@ -137,8 +137,8 @@ const AppearanceModal = ({
             </div>
           </div>
           {/* Accent color */}
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-            <div className="text-[9px] font-semibold text-slate-500 mb-3 uppercase tracking-widest">
+          <div className="p-3 bg-slate-500/5 rounded-xl border border-slate-200/10">
+            <div className="text-[9px] font-semibold text-inherit opacity-60 mb-3 uppercase tracking-widest">
               Colore principale
             </div>
             <div className="flex gap-4 items-center justify-center">

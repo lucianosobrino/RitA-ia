@@ -413,6 +413,38 @@ const App = () => {
     registerProduct
   });
 
+  const handleDeleteProductCompletely = (productName) => {
+    const norm = (productName || "").toLowerCase().trim();
+    setConfirmConfig({
+      show: true,
+      title: "Elimina Prodotto",
+      message: `Sei sicuro di voler eliminare "${productName.toUpperCase()}"? Verrà rimosso anche dalla lista della spesa e verranno eliminate tutte le cronologie dei prezzi associate.`,
+      danger: true,
+      onConfirm: () => {
+        handleRemoveProduct(productName);
+        setItems(prev => prev.filter(i => i.name.toLowerCase().trim() !== norm));
+        setPriceRecords(prev => prev.filter(r => r.name.toLowerCase().trim() !== norm));
+        setConfirmConfig(prev => ({ ...prev, show: false }));
+      }
+    });
+  };
+
+  const handleDeleteReceiptWithConfirmation = (record) => {
+    if (!record) return;
+    setConfirmConfig({
+      show: true,
+      title: "Elimina Scontrino",
+      message: `Sei sicuro di voler eliminare lo scontrino di "${record.store || 'Sconosciuto'}" del ${record.date}? Questa azione cancellerà anche tutti i prezzi assegnati ai prodotti registrati in questo scontrino.`,
+      danger: true,
+      onConfirm: () => {
+        if (economico?.deleteReceiptRecord) {
+          economico.deleteReceiptRecord(record.id);
+        }
+        setConfirmConfig(prev => ({ ...prev, show: false }));
+      }
+    });
+  };
+
   const auth = useAuth();
   const {
     authMode,
@@ -657,35 +689,6 @@ const App = () => {
     loadPhotos();
   }, []); // Solo all'avvio
 
-  const economico = useReceipts({
-    userStores,
-    priceRecords,
-    setPriceRecords,
-    aiEnabled,
-    apiKey: effectiveApiKey,
-    formatEuroAmount: formatting.formatEuroAmount,
-    showApiKeyGuideModal: () => setShowApiKeyGuide(true),
-    setShowSettings: () => setSettingsOpen(true),
-    rememberProducts,
-    deleteProductEverywhere: deleteProductFromLibrary,
-    setReceiptPhotoCacheByRecordId,
-    deleteReceiptPhotoFromDb,
-    setCopiedProducts,
-    selectedProductPriceName,
-    selectedProductPriceMatchMode,
-    requestGeminiContent,
-    appendAiDiagnosticEntry,
-    activeShoppingStore
-  });
-
-  const {
-    productPriceHistoryIndex,
-    findStoreByName,
-    selectedProductPriceRows,
-    selectedProductPriceLevelByRowId
-  } = economico;
-  // --- END ECONOMIC STATES ---
-
   const [isLoading, setIsLoading] = useState(false);
   const [history, setHistory] = useState(() => {
     try {
@@ -758,70 +761,6 @@ const App = () => {
     return Array.from(new Set([...sys, ...user])).sort();
   }, [userCategories, effectiveSystemCategories]);
 
-  const [tempCategoryName, setTempCategoryName] = useState("");
-  const [tempCategoryIcon, setTempCategoryIcon] = useState("");
-  const [editingCategory, setEditingCategory] = useState(null);
-  const [iconWasManuallyEdited, setIconWasManuallyEdited] = useState(false);
-  const categoryIconDebounceRef = useRef(null);
-
-  const { identifyProductFromPhoto, processWithAI, suggestCategoryIcon, reassignProducts } = useAiProcessor({
-    isLoading,
-    setIsLoading,
-    setHistory,
-    aiEnabled,
-    apiKey: effectiveApiKey,
-    categoryMap,
-    items,
-    copiedProducts,
-    setItems,
-    addItem,
-    rememberProducts,
-    setPendingCategoryItems,
-    setCurrentPendingIndex,
-    setCategoryWizardOpen,
-    setTextInput,
-    showApiKeyGuideModal,
-    setShowSettings: (val) => setSettingsOpen(val),
-    requestGeminiContent,
-    handleGeminiUiFailure,
-    showEmptyResponseBadge,
-    callGenericFallback,
-    setClassificationLabel,
-    setShowClassifyToast,
-    recipeChannels,
-    recipeMode,
-    setPendingRecipeAdd,
-    setShowRecipeConfirmModal,
-    setTempRecipeData,
-    setRecipeTitle,
-    setDeleteModalData,
-    setShowDeleteModal,
-    setErrorModal,
-    categoryOptions,
-    toggleItemBought,
-    economicoSelectedStore: economico.economicoSelectedStore,
-    saveProductPriceFromPhoto: economico.saveProductPriceFromPhoto,
-    autoCheckPhoto
-  });
-
-  useEffect(() => {
-    if (!tempCategoryName.trim() || !aiEnabled) return;
-    
-    if (categoryIconDebounceRef.current) clearTimeout(categoryIconDebounceRef.current);
-    
-    categoryIconDebounceRef.current = setTimeout(async () => {
-      if (!tempCategoryIcon.trim() || tempCategoryIcon === "📁" || !iconWasManuallyEdited) {
-        const suggested = await suggestCategoryIcon(tempCategoryName);
-        if (suggested) setTempCategoryIcon(suggested);
-      }
-    }, 1200);
-
-    return () => {
-      if (categoryIconDebounceRef.current) clearTimeout(categoryIconDebounceRef.current);
-    };
-  }, [tempCategoryName, aiEnabled, suggestCategoryIcon, iconWasManuallyEdited]);
-
-
   useViewport(showSplash);
 
   const { onDragStartItem, onDropCategory, onDragOverCategory } =
@@ -852,7 +791,19 @@ const App = () => {
   const [showPresentationModal, setShowPresentationModal] = useState(false);
   const [presentationMessage, setPresentationMessage] = useState("");
   const [shoppingListViewMode, setShoppingListViewMode] = useState("list");
-  const [hideBought, setHideBought] = useState(false);
+  const [hideBought, setHideBought] = useState(() => {
+    try {
+      const saved = localStorage.getItem("lisa_hide_bought");
+      return saved === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem("lisa_hide_bought", hideBought);
+  }, [hideBought]);
+
   const [clearMode, setClearMode] = useState(null);
   const [showAuthMenu, setShowAuthMenu] = useState(false);
   const [showLicenseStatusModal, setShowLicenseStatusModal] = useState(false);
@@ -1256,6 +1207,100 @@ const App = () => {
     return String(selectedLoyaltyStore.name || "Carta fedelta").trim() || "Carta fedelta";
   }, [selectedLoyaltyStore, storesWithoutStandaloneLoyalty]);
 
+  const economico = useReceipts({
+    userStores,
+    priceRecords,
+    setPriceRecords,
+    aiEnabled,
+    apiKey: effectiveApiKey,
+    formatEuroAmount: formatting.formatEuroAmount,
+    showApiKeyGuideModal: () => setShowApiKeyGuide(true),
+    setShowSettings: () => setSettingsOpen(true),
+    rememberProducts,
+    deleteProductEverywhere: deleteProductFromLibrary,
+    setReceiptPhotoCacheByRecordId,
+    deleteReceiptPhotoFromDb,
+    setCopiedProducts,
+    selectedProductPriceName,
+    selectedProductPriceMatchMode,
+    requestGeminiContent,
+    appendAiDiagnosticEntry,
+    activeShoppingStore,
+    selectedLoyaltyStore
+  });
+
+  const {
+    productPriceHistoryIndex,
+    findStoreByName,
+    selectedProductPriceRows,
+    selectedProductPriceLevelByRowId
+  } = economico;
+  // --- END ECONOMIC STATES ---
+
+  const [tempCategoryName, setTempCategoryName] = useState("");
+  const [tempCategoryIcon, setTempCategoryIcon] = useState("");
+  const [editingCategory, setEditingCategory] = useState(null);
+  const [iconWasManuallyEdited, setIconWasManuallyEdited] = useState(false);
+  const categoryIconDebounceRef = useRef(null);
+
+  const { identifyProductFromPhoto, processWithAI, suggestCategoryIcon, reassignProducts } = useAiProcessor({
+    isLoading,
+    setIsLoading,
+    setHistory,
+    aiEnabled,
+    apiKey: effectiveApiKey,
+    categoryMap,
+    items,
+    copiedProducts,
+    setItems,
+    addItem,
+    rememberProducts,
+    setPendingCategoryItems,
+    setCurrentPendingIndex,
+    setCategoryWizardOpen,
+    setTextInput,
+    showApiKeyGuideModal,
+    setShowSettings: (val) => setSettingsOpen(val),
+    requestGeminiContent,
+    handleGeminiUiFailure,
+    showEmptyResponseBadge,
+    callGenericFallback,
+    setClassificationLabel,
+    setShowClassifyToast,
+    recipeChannels,
+    recipeMode,
+    setPendingRecipeAdd,
+    setShowRecipeConfirmModal,
+    setTempRecipeData,
+    setRecipeTitle,
+    setDeleteModalData,
+    setShowDeleteModal,
+    setErrorModal,
+    categoryOptions,
+    toggleItemBought,
+    economicoSelectedStore: economico.economicoSelectedStore,
+    saveProductPriceFromPhoto: economico.saveProductPriceFromPhoto,
+    autoCheckPhoto
+  });
+
+  useEffect(() => {
+    if (!tempCategoryName.trim() || !aiEnabled) return;
+    
+    if (categoryIconDebounceRef.current) clearTimeout(categoryIconDebounceRef.current);
+    
+    categoryIconDebounceRef.current = setTimeout(async () => {
+      if (!tempCategoryIcon.trim() || tempCategoryIcon === "📁" || !iconWasManuallyEdited) {
+        const suggested = await suggestCategoryIcon(tempCategoryName);
+        if (suggested) setTempCategoryIcon(suggested);
+      }
+    }, 1200);
+
+    return () => {
+      if (categoryIconDebounceRef.current) clearTimeout(categoryIconDebounceRef.current);
+    };
+  }, [tempCategoryName, aiEnabled, suggestCategoryIcon, iconWasManuallyEdited]);
+
+
   const activeShoppingStoreLabel =
     activeShoppingStore?.type === "neutral"
       ? "Nessun negozio in particolare"
@@ -1576,7 +1621,7 @@ const App = () => {
   const registerLoyaltyCameraInputRef = useRef(null);
   const registerLoyaltyGalleryInputRef = useRef(null);
 
-  const [appVersion, setAppVersion] = useState(window.__LISA_VERSION || "26050701");
+  const [appVersion, setAppVersion] = useState(window.__LISA_VERSION || "26050802");
 
   useEffect(() => {
     if (window.location.protocol.startsWith('capacitor')) return;
@@ -2996,7 +3041,7 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         setTempProductCategory={setTempProductCategory}
         handleAddProduct={handleAddProduct}
         products={productLibrary}
-        handleRemoveProduct={handleRemoveProduct}
+        handleRemoveProduct={handleDeleteProductCompletely}
         categories={userCategories}
         CATEGORIES={effectiveSystemCategories}
       />
@@ -3143,6 +3188,7 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         setShowSettings={() => setSettingsOpen(true)}
         rememberProducts={rememberProducts}
         deleteProductEverywhere={deleteProductFromLibrary}
+        deleteReceiptRecord={handleDeleteReceiptWithConfirmation}
         receiptPhotoCacheByRecordId={receiptPhotoCacheByRecordId}
         setReceiptPhotoCacheByRecordId={setReceiptPhotoCacheByRecordId}
         deleteReceiptPhotoFromDb={deleteReceiptPhotoFromDb}

@@ -279,7 +279,7 @@ const CategoryManagerModal = ({
   return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-3 sm:p-4">
       <div
-        className="relative bg-white rounded-[2.5rem] w-full max-w-md p-5 sm:p-6 shadow-2xl flex flex-col"
+        className="relative lisa-surface rounded-[2.5rem] w-full max-w-md p-5 sm:p-6 shadow-2xl flex flex-col"
         style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - 0.75rem)" }}
       >
         <button
@@ -296,7 +296,7 @@ const CategoryManagerModal = ({
 
         <div className="flex items-center justify-between mb-4">
           {renderModalHelpButton("category-manager-modal", "Aiuto: Gestione Reparti")}
-          <h3 className="flex-1 text-center text-lg font-black text-slate-800 uppercase italic">
+          <h3 className="flex-1 text-center text-lg font-black text-inherit uppercase italic">
             Gestione Reparti
           </h3>
           <div className="w-8 h-8 shrink-0" aria-hidden="true" />
@@ -374,7 +374,7 @@ const CategoryManagerModal = ({
                 <div key={c.id} className="flex items-center justify-between p-2 bg-slate-50 rounded-xl border border-slate-100 group">
                   <div className="flex items-center gap-2 truncate">
                     <span className="text-lg">{c.icon}</span>
-                    <span className="font-bold text-slate-700 text-[10px] uppercase truncate">{c.name}</span>
+                    <span className="font-bold text-inherit text-[10px] uppercase truncate">{c.name}</span>
                   </div>
                   <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                     {!isAltro && (

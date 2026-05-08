@@ -103,7 +103,8 @@ export const useReceipts = ({
   selectedProductPriceMatchMode,
   requestGeminiContent,
   appendAiDiagnosticEntry,
-  activeShoppingStore
+  activeShoppingStore,
+  selectedLoyaltyStore
 }) => {
   const [economicoCurrentResults, setEconomicoCurrentResults] = useState(null);
   const [economicoIsAnalyzing, setEconomicoIsAnalyzing] = useState(false);
@@ -291,8 +292,25 @@ export const useReceipts = ({
     });
   }, []);
 
-  const analyzeReceiptPhoto = async (file) => {
+  const handleReceiptPhotoPicked = async (file) => {
     if (!file) return;
+    try {
+      const resizedDataUrl = await fileToResizedDataUrl(file, 1800, 0.9);
+      setEconomicoCurrentResults({
+        receiptPhotoDataUrl: resizedDataUrl,
+        items: [],
+        totalAmount: 0,
+        store: economicoSelectedStore || "",
+        date: new Date().toISOString().split("T")[0]
+      });
+    } catch (e) {
+      console.error("Errore caricamento foto", e);
+    }
+  };
+
+  const analyzeReceiptPhoto = async (file = null) => {
+    const photoSource = file || economicoCurrentResults?.receiptPhotoDataUrl;
+    if (!photoSource) return;
     if (!aiEnabled) return;
     if (!apiKey || !apiKey.trim()) {
       showApiKeyGuideModal(false);
@@ -301,12 +319,21 @@ export const useReceipts = ({
     }
     setEconomicoIsAnalyzing(true);
     try {
-      const resizedDataUrl = await fileToResizedDataUrl(file, 1800, 0.9);
-      const base64 = String(resizedDataUrl || "").includes(",")
-        ? String(resizedDataUrl).split(",")[1]
-        : await fileToBase64Data(file);
-      const mimeTypeMatch = String(resizedDataUrl || "").match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
-      const mimeType = mimeTypeMatch?.[1] || file.type || "image/jpeg";
+      let base64 = "";
+      let mimeType = "image/jpeg";
+
+      if (typeof photoSource === "string" && photoSource.startsWith("data:")) {
+        base64 = photoSource.split(",")[1];
+        const match = photoSource.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
+        if (match) mimeType = match[1];
+      } else {
+        const resizedDataUrl = await fileToResizedDataUrl(photoSource, 1800, 0.9);
+        base64 = String(resizedDataUrl || "").includes(",")
+          ? String(resizedDataUrl).split(",")[1]
+          : await fileToBase64Data(photoSource);
+        const mimeTypeMatch = String(resizedDataUrl || "").match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
+        mimeType = mimeTypeMatch?.[1] || photoSource.type || "image/jpeg";
+      }
       
       const today = new Date().toISOString().split("T")[0];
       const storeHint = (economicoSelectedStore || "").trim();
@@ -645,7 +672,7 @@ export const useReceipts = ({
     if (!productData?.name) return;
 
     const today = new Date().toISOString().split("T")[0];
-    const store = (economicoSelectedStore || activeShoppingStore?.name || "DA FOTOGRAFIA").trim();
+    const store = (economicoSelectedStore || activeShoppingStore?.name || selectedLoyaltyStore?.name || "DA FOTOGRAFIA").trim();
     
     setPriceRecords((prev) => {
       const records = Array.isArray(prev) ? [...prev] : [];
@@ -750,6 +777,7 @@ export const useReceipts = ({
     isReceiptItemReadyForSave,
     updateEconomicoDraftItem,
     analyzeReceiptPhoto,
+    handleReceiptPhotoPicked,
     deleteReceiptRecord,
     resetEconomicoDraft,
     unsaveReceiptItem,

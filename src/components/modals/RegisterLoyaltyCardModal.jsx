@@ -34,7 +34,7 @@ const RegisterLoyaltyCardModal = ({
   return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[11000] flex items-center justify-center p-4">
       <div 
-        className="relative bg-white rounded-[2rem] w-full max-w-lg p-4 sm:p-5 shadow-2xl flex flex-col"
+        className="relative lisa-surface rounded-[2rem] w-full max-w-lg p-4 sm:p-5 shadow-2xl flex flex-col"
         style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - var(--lisa-safe-bottom, 0px) - 2rem)" }}
       >
         <div className="overflow-y-auto pr-1">
@@ -64,7 +64,7 @@ const RegisterLoyaltyCardModal = ({
 
         <div className="flex items-center justify-between mb-4">
           {renderModalHelpButton("register-loyalty-modal", "Aiuto: Registra carta fedeltà")}
-          <h3 className="flex-1 text-center text-base font-black uppercase italic tracking-tight text-slate-800">
+          <h3 className="flex-1 text-center text-base font-black uppercase italic tracking-tight text-inherit">
             {registerLoyaltyEditTargetKey ? "Modifica carta fedeltà" : "Registra carta fedeltà"}
           </h3>
           {renderModalCloseButton(closeRegisterLoyaltyCardModal, "Chiudi registra carta")}
@@ -72,7 +72,7 @@ const RegisterLoyaltyCardModal = ({
 
         <div className="space-y-3 text-sm">
           {/* Selezione Card */}
-          <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
+          <div className="bg-slate-500/5 rounded-xl p-3 border border-slate-100/10">
             <div className="flex items-center justify-between mb-1">
               <div className="text-[10px] font-black uppercase text-slate-500">Selezione card</div>
               <div className="flex gap-1">
@@ -100,13 +100,13 @@ const RegisterLoyaltyCardModal = ({
               <button
                 type="button"
                 onClick={() => setShowRegisterLoyaltyCardDropdown(!showRegisterLoyaltyCardDropdown)}
-                className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 text-left flex items-center justify-between"
+                className="w-full lisa-input-box border border-slate-200/10 rounded-xl px-3 py-2 text-sm font-bold text-inherit text-left flex items-center justify-between"
               >
                 <div className="flex items-center gap-2 overflow-hidden">
                   {registerLoyaltyCardFile && (
                     <img 
                       src={resolveCardLibraryImageSrc(resolvedCardLibraryEntries.find(e => e.file === registerLoyaltyCardFile))} 
-                      className="w-6 h-4 object-contain rounded border border-slate-100 bg-white"
+                      className="w-6 h-4 object-contain rounded border border-slate-100/10 bg-white"
                       alt=""
                     />
                   )}
@@ -119,16 +119,16 @@ const RegisterLoyaltyCardModal = ({
                 <span className="text-slate-400 text-xs">{showRegisterLoyaltyCardDropdown ? "▲" : "▼"}</span>
               </button>
               {showRegisterLoyaltyCardDropdown && (
-                <div className="absolute left-0 right-0 mt-1 z-20 bg-white border border-slate-200 rounded-xl shadow-xl max-h-48 overflow-y-auto">
+                <div className="absolute left-0 right-0 mt-1 z-20 lisa-list-surface border border-slate-200/10 rounded-xl shadow-xl max-h-48 overflow-y-auto">
                   {resolvedCardLibraryEntries.map((entry) => (
                     <button
                       key={entry.file}
                       onClick={() => { setRegisterLoyaltyCardFile(entry.file); setShowRegisterLoyaltyCardDropdown(false); }}
-                      className="w-full text-left px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      className="w-full text-left px-3 py-2 text-sm font-bold text-inherit hover:bg-slate-500/10 flex items-center gap-2"
                     >
                       <img 
                         src={resolveCardLibraryImageSrc(entry)} 
-                        className="w-5 h-3 object-contain rounded border border-slate-100 bg-white"
+                        className="w-5 h-3 object-contain rounded border border-slate-100/10 bg-white"
                         alt=""
                       />
                       <span className="truncate">{entry.name}</span>
@@ -140,7 +140,7 @@ const RegisterLoyaltyCardModal = ({
           </div>
 
           {/* Barcode e Formato */}
-          <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
+          <div className="bg-slate-500/5 rounded-xl p-3 border border-slate-100/10">
             <div className="grid grid-cols-2 gap-3 mb-2">
               <div>
                 <div className="text-[10px] font-black uppercase text-slate-500 mb-1">Codice Barcode</div>
@@ -149,7 +149,7 @@ const RegisterLoyaltyCardModal = ({
                   value={registerLoyaltyBarcode}
                   onChange={(e) => setRegisterLoyaltyBarcode(e.target.value)}
                   placeholder="Codice..."
-                  className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 outline-none"
+                  className="w-full lisa-input-box border border-slate-200/10 rounded-xl px-3 py-2 text-sm font-bold text-inherit outline-none"
                 />
               </div>
               <div>
@@ -157,7 +157,7 @@ const RegisterLoyaltyCardModal = ({
                 <select
                   value={registerLoyaltyBarcodeFormat}
                   onChange={(e) => setRegisterLoyaltyBarcodeFormat(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-xl px-2 py-2 text-sm font-bold text-slate-700 outline-none"
+                  className="w-full lisa-input-box border border-slate-200/10 rounded-xl px-2 py-2 text-sm font-bold text-inherit outline-none"
                 >
                   <option value="">Auto/Sconosciuto</option>
                   <option value="EAN_13">EAN-13</option>
@@ -210,7 +210,7 @@ const RegisterLoyaltyCardModal = ({
           <div className="pt-2 grid grid-cols-2 gap-2">
             <button
               onClick={closeRegisterLoyaltyCardModal}
-              className="bg-slate-100 text-slate-700 rounded-xl py-3 text-xs font-black uppercase"
+              className="bg-slate-500/10 text-inherit rounded-xl py-3 text-xs font-black uppercase"
             >
               Annulla
             </button>
@@ -220,7 +220,7 @@ const RegisterLoyaltyCardModal = ({
               className={`rounded-xl py-3 text-xs font-black uppercase ${
                 registerLoyaltyBarcode
                   ? "bg-emerald-600 text-white shadow-lg active:scale-95 transition-all"
-                  : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                  : "bg-slate-500/20 text-slate-500 cursor-not-allowed"
               }`}
             >
               {registerLoyaltyEditTargetKey ? "Salva Modifiche" : "Registra Card"}

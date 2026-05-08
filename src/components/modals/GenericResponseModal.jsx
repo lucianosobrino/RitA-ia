@@ -219,19 +219,19 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
             setTempAppuntoText(`Ricetta: ${recipeTitle}\n\n${text}`);
             setShowSaveAppuntoModal(true);
           }}
-          className="my-2 block w-full text-left bg-orange-50 border border-orange-200 rounded-xl p-3 hover:bg-orange-100 active:scale-[0.98] transition-all group"
+          className="my-2 block w-full text-left bg-orange-600/10 border border-orange-500/20 rounded-xl p-3 hover:bg-orange-600/20 active:scale-[0.98] transition-all group"
         >
           <div className="flex items-center gap-3">
             <span className="text-xl">👨‍🍳</span>
             <div className="flex-1">
-              <div className="text-[10px] font-black uppercase text-orange-600 mb-0.5">
+              <div className="text-[10px] font-black uppercase text-orange-500 mb-0.5">
                 Salva Ricetta
               </div>
-              <div className="text-sm font-bold text-slate-800 leading-tight">
+              <div className="text-sm font-bold text-inherit opacity-90 leading-tight">
                 {recipeTitle}
               </div>
             </div>
-            <span className="text-orange-300 group-hover:text-orange-500 transition-colors">
+            <span className="text-orange-500/50 group-hover:text-orange-500 transition-colors">
               ➜
             </span>
           </div>
@@ -251,19 +251,19 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
-        <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+      <div className="lisa-surface w-full max-w-md rounded-[2.5rem] shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
+        <div className="p-6 border-b border-slate-200/10 flex justify-between items-center bg-slate-500/5">
           <div className="flex flex-col">
-            <h3 className="text-sm font-black uppercase tracking-tight text-slate-800">
+            <h3 className="text-sm font-black uppercase tracking-tight text-inherit">
               LiSA Risponde
             </h3>
             {hasApiKeyGuideLink && (
-              <span className="text-[10px] font-bold text-blue-600 uppercase">Supporto Configurazione</span>
+              <span className="text-[10px] font-bold text-blue-500 uppercase">Supporto Configurazione</span>
             )}
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-slate-200 rounded-full transition-colors"
+            className="p-2 hover:bg-slate-500/10 rounded-full transition-colors"
             title="Chiudi"
             aria-label="Chiudi"
           >
@@ -276,7 +276,7 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
 
         <div className="flex-1 overflow-y-auto p-6">
           <div className="prose prose-slate max-w-none prose-sm">
-            <div className="text-slate-700 leading-relaxed font-medium whitespace-pre-wrap">
+            <div className="text-inherit leading-relaxed font-medium whitespace-pre-wrap opacity-90">
               {parseTitoliInBottoni(risposta)}
             </div>
           </div>
@@ -288,19 +288,19 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
                 setTempAppuntoText(risposta);
                 setShowSaveAppuntoModal(true);
               }}
-              className="mt-6 mb-2 block w-full text-left bg-blue-50 border border-blue-200 rounded-xl p-3 hover:bg-blue-100 active:scale-[0.98] transition-all group"
+              className="mt-6 mb-2 block w-full text-left bg-blue-600/10 border border-blue-500/20 rounded-xl p-3 hover:bg-blue-600/20 active:scale-[0.98] transition-all group"
             >
               <div className="flex items-center gap-3">
                 <span className="text-xl">📝</span>
                 <div className="flex-1">
-                  <div className="text-[10px] font-black uppercase text-blue-600 mb-0.5">
+                  <div className="text-[10px] font-black uppercase text-blue-500 mb-0.5">
                     Salva in Archivio
                   </div>
-                  <div className="text-sm font-bold text-slate-800 leading-tight">
+                  <div className="text-sm font-bold text-inherit leading-tight">
                     {domanda || "Appunto LiSA"}
                   </div>
                 </div>
-                <span className="text-blue-300 group-hover:text-blue-500 transition-colors">
+                <span className="text-blue-500/50 group-hover:text-blue-500 transition-colors">
                   ➜
                 </span>
               </div>
@@ -309,7 +309,7 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
 
           {hasApiKeyGuideLink && (
             <div className="mt-8 space-y-3">
-              <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+              <div className="text-[10px] font-black uppercase text-slate-500 tracking-wider">
                 Domande frequenti
               </div>
               <div className="flex flex-wrap gap-2">
@@ -320,7 +320,7 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
                       const localAnswer = getLocalApiKeyGuideAnswer(q);
                       onSend(localAnswer);
                     }}
-                    className="px-3 py-2 rounded-xl bg-blue-50 border border-blue-100 text-[11px] font-bold text-blue-700 hover:bg-blue-100 active:scale-95 transition-all text-left"
+                    className="px-3 py-2 rounded-xl bg-blue-600/10 border border-blue-500/20 text-[11px] font-bold text-blue-500 hover:bg-blue-600/20 active:scale-95 transition-all text-left"
                   >
                     {q}
                   </button>
@@ -330,16 +330,16 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
           )}
         </div>
 
-        <div className="p-4 bg-slate-50 border-t border-slate-100 relative">
+        <div className="p-4 bg-slate-500/5 border-t border-slate-200/10 relative">
           {showSuggestions && productSuggestions.length > 0 && (
             <div
               ref={suggestionBoxRef}
-              className="absolute left-4 bottom-[calc(100%+0.5rem)] w-2/3 max-w-xs bg-white border-2 border-slate-200 rounded-xl shadow-lg z-[210]"
+              className="absolute left-4 bottom-[calc(100%+0.5rem)] w-2/3 max-w-xs lisa-list-surface border-2 border-slate-200/20 rounded-xl shadow-lg z-[210]"
             >
               {productSuggestions.map((prod, idx) => (
                 <div
                   key={prod}
-                  className={`px-4 py-2 cursor-pointer hover:bg-blue-100 text-sm ${selectedSuggestion === idx ? "bg-blue-100 font-bold text-blue-700" : "text-slate-700 font-medium"}`}
+                  className={`px-4 py-2 cursor-pointer hover:bg-blue-600/10 text-sm ${selectedSuggestion === idx ? "bg-blue-600/10 font-bold text-blue-500" : "text-inherit opacity-90 font-medium"}`}
                   onMouseDown={(e) => {
                     e.preventDefault();
                     handleSuggestionClick(prod);
@@ -350,13 +350,13 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
               ))}
             </div>
           )}
-          <div className="flex items-center gap-2 bg-white rounded-2xl border border-slate-200 p-1 shadow-sm focus-within:border-blue-400 transition-colors">
+          <div className="flex items-center gap-2 lisa-input-box rounded-2xl border border-slate-200/20 p-1 shadow-sm focus-within:border-blue-500/50 transition-colors">
             <textarea
               value={msg}
               onChange={(e) => setMsg(e.target.value)}
               placeholder="Chiedi altro..."
               rows="1"
-              className="flex-1 bg-transparent px-3 py-2 text-sm font-bold outline-none resize-none"
+              className="flex-1 bg-transparent px-3 py-2 text-sm font-bold text-inherit outline-none resize-none"
               onKeyDown={(e) => {
                 if (showSuggestions && productSuggestions.length > 0) {
                   if (e.key === "ArrowDown" || e.key === "ArrowUp") {

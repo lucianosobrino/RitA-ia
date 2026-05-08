@@ -10,15 +10,15 @@ function ArchiveItemRow({ item, expanded, onToggle, onShare, onEditTitle, onDele
       : [];
 
   return (
-    <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm active:scale-[0.98] transition-all relative">
+    <div className="lisa-list-surface p-4 rounded-2xl border shadow-sm active:scale-[0.98] transition-all relative">
       <div className="flex justify-between items-start mb-2">
-        <span className="text-[10px] font-black uppercase px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full">
+        <span className="text-[10px] font-black uppercase px-2 py-0.5 bg-amber-100/20 text-amber-600 rounded-full border border-amber-500/20">
           {item.tipo === 'ricetta' ? 'Ricetta' : item.tipo === 'appunto' ? 'Appunto' : (item.testo && item.testo.includes('Ingredienti') ? 'Ricetta' : 'Appunto')}
         </span>
         <span className="text-[10px] text-slate-400 font-mono">{item.data}</span>
       </div>
       <div className="flex items-center justify-between">
-        <span className="text-slate-800 text-sm font-semibold truncate max-w-[60%]" title={item.titolo}>{item.titolo}</span>
+        <span className="lisa-list-title text-sm font-semibold truncate max-w-[60%]" title={item.titolo}>{item.titolo}</span>
         <div className="flex gap-1">
           <button
             className="ml-2 px-2 py-0.5 text-xs rounded bg-blue-100 hover:bg-blue-200 text-blue-700 border border-blue-200"
@@ -124,18 +124,18 @@ const ArchiveModal = ({
         }}
       >
         <div
-          className="relative bg-white w-full max-w-md rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+          className="relative lisa-surface w-full max-w-md rounded-3xl shadow-2xl flex flex-col overflow-hidden"
           style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - 0.5rem)" }}
         >
-          <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-amber-50/50">
+          <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-500/10">
             {renderModalHelpButton("archive-modal", "Aiuto: Archivio personale")}
-            <h2 className="flex-1 justify-center text-center text-lg font-bold text-slate-800 flex items-center gap-2">
+            <h2 className="flex-1 justify-center text-center text-lg font-bold text-inherit flex items-center gap-2">
               <span>📖</span> ARCHIVIO PERSONALE
             </h2>
             {renderModalCloseButton(() => setShowArchivioRicetteModal(false), "Chiudi archivio personale")}
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 bg-slate-50">
+          <div className="flex-1 overflow-y-auto p-4 bg-slate-500/5">
             {archivioItems.length === 0 ? (
               <div className="py-20 text-center">
                 <span className="text-4xl opacity-20">📭</span>
@@ -162,7 +162,7 @@ const ArchiveModal = ({
             )}
           </div>
 
-          <div className="p-4 bg-white border-t border-slate-100">
+          <div className="p-4 lisa-surface border-t border-slate-100">
             <button
               onClick={() => setShowArchivioRicetteModal(false)}
               className="w-full py-3 bg-slate-800 text-white rounded-xl font-bold active:scale-95 transition-transform"
@@ -177,17 +177,17 @@ const ArchiveModal = ({
         typeof document !== "undefined" &&
         ReactDOM.createPortal(
           <div className="fixed inset-0 z-[500] bg-black/60 backdrop-blur-sm flex items-center justify-center p-6">
-            <div className="bg-white rounded-2xl w-full max-w-sm p-5 shadow-2xl border border-slate-200">
-              <h4 className="text-base font-black uppercase text-slate-900 mb-2">Modifica titolo</h4>
-              <p className="text-xs text-slate-600 mb-3">
+            <div className="lisa-surface rounded-2xl w-full max-w-sm p-5 shadow-2xl border border-slate-200">
+              <h4 className="text-base font-black uppercase text-inherit mb-2">Modifica titolo</h4>
+              <p className="text-xs text-slate-500 mb-3">
                 Aggiorna il titolo di
-                <span className="font-black text-slate-900"> "{archiveEditTarget.titolo || "elemento"}"</span>
+                <span className="font-black text-inherit"> "{archiveEditTarget.titolo || "elemento"}"</span>
               </p>
               <input
                 type="text"
                 value={archiveEditTitleDraft}
                 onChange={(e) => setArchiveEditTitleDraft(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-blue-500"
+                className="w-full lisa-input-box border rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-blue-500"
                 title="Nuovo titolo"
                 aria-label="Nuovo titolo"
                 maxLength={120}
@@ -221,11 +221,11 @@ const ArchiveModal = ({
         typeof document !== "undefined" &&
         ReactDOM.createPortal(
           <div className="fixed inset-0 z-[490] bg-black/60 backdrop-blur-sm flex items-center justify-center p-6">
-            <div className="bg-white rounded-2xl w-full max-w-sm p-5 shadow-2xl border border-slate-200">
-              <h4 className="text-base font-black uppercase text-slate-900 mb-2">Conferma eliminazione</h4>
-              <p className="text-xs text-slate-600 mb-4">
+            <div className="lisa-surface rounded-2xl w-full max-w-sm p-5 shadow-2xl border border-slate-200">
+              <h4 className="text-base font-black uppercase text-inherit mb-2">Conferma eliminazione</h4>
+              <p className="text-xs text-slate-500 mb-4">
                 Vuoi eliminare definitivamente
-                <span className="font-black text-slate-900"> "{archiveDeleteTarget.titolo || "elemento"}"</span>?
+                <span className="font-black text-inherit"> "{archiveDeleteTarget.titolo || "elemento"}"</span>?
               </p>
               <div className="flex gap-2">
                 <button

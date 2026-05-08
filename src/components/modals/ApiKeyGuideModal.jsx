@@ -37,16 +37,16 @@ Cosa puoi fare CON la chiave Gemini:
 
   return (
     <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[115] flex items-center justify-center p-6">
-      <div className="bg-white rounded-[2.5rem] w-full max-w-sm p-6 shadow-2xl flex flex-col max-h-[85vh]">
+      <div className="lisa-surface rounded-[2.5rem] w-full max-w-sm p-6 shadow-2xl flex flex-col max-h-[85vh]">
         <div className="flex flex-col mb-4">
-          <h3 className="text-sm font-black uppercase tracking-tight text-slate-800">
+          <h3 className="text-sm font-black uppercase tracking-tight text-inherit">
             LiSA Risponde
           </h3>
-          <span className="text-[10px] font-bold text-blue-600 uppercase">Supporto Configurazione</span>
+          <span className="text-[10px] font-bold text-blue-500 uppercase">Supporto Configurazione</span>
         </div>
 
-        <div className="flex-1 overflow-y-auto text-[13px] leading-relaxed font-medium whitespace-pre-wrap pr-2 mb-4 text-slate-700">
-          <div className="text-slate-700 mb-4">
+        <div className="flex-1 overflow-y-auto text-[13px] leading-relaxed font-medium whitespace-pre-wrap pr-2 mb-4 text-inherit">
+          <div className="text-inherit mb-4 opacity-90">
             <b>LiSA:</b> Per usare le funzionalita IA e necessaria una chiave personale Gemini / Google AI Studio.
             {"\n\n"}
             Nessuna preoccupazione: l'attivazione e semplice, richiede pochi minuti e non prevede costi aggiuntivi per l'uso base.

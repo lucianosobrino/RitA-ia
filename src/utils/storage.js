@@ -16,6 +16,8 @@ export const setItem = async (key, value) => {
   const storage = getStorage();
   if (storage) {
     await storage.set({ key, value });
+    // Aggiorna anche localStorage come fallback sincrono per l'inizializzazione al boot
+    localStorage.setItem(key, value);
     return;
   }
   localStorage.setItem(key, value);

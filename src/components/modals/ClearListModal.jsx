@@ -9,8 +9,8 @@ const ClearListModal = ({
 
   return (
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[70] flex items-center justify-center p-6">
-      <div className="bg-white rounded-[2.5rem] w-full max-w-xs p-8 text-center shadow-2xl">
-        <h3 className="text-xl font-black mb-6 uppercase">
+      <div className="lisa-surface rounded-[2.5rem] w-full max-w-xs p-8 text-center shadow-2xl">
+        <h3 className="text-xl font-black mb-6 uppercase text-inherit">
           {clearMode === 'menu' ? 'Quale azione?' : 'Sei sicuro?'}
         </h3>
         
@@ -43,7 +43,7 @@ const ClearListModal = ({
           
           <button
             onClick={() => setClearMode(null)}
-            className="bg-slate-100 text-slate-500 rounded-2xl py-4 font-black uppercase text-xs"
+            className="bg-slate-500/10 text-inherit rounded-2xl py-4 font-black uppercase text-xs active:bg-slate-500/20 transition-colors"
           >
             Annulla
           </button>

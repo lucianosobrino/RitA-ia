@@ -10,11 +10,11 @@ const DeleteModal = ({
 
   return (
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[82] flex items-center justify-center p-6">
-      <div className="bg-white rounded-[2.5rem] w-full max-w-xs p-8 text-center shadow-2xl">
-        <h3 className="text-xl font-black mb-2 uppercase italic text-slate-900">
+      <div className="lisa-surface rounded-[2.5rem] w-full max-w-xs p-8 text-center shadow-2xl">
+        <h3 className="text-xl font-black mb-2 uppercase italic text-inherit">
           Eliminare prodotto?
         </h3>
-        <p className="text-[11px] text-slate-500 font-bold uppercase mb-6">
+        <p className="text-[11px] text-inherit opacity-70 font-bold uppercase mb-6">
           "{getListItemDisplayName(visibleListItemToDelete)}"
         </p>
         <div className="flex flex-col gap-3">

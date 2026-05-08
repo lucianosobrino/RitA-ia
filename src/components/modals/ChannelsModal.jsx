@@ -30,7 +30,7 @@ const ChannelsModal = ({
 
   return (
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[2000] flex items-center justify-center p-3 sm:p-4">
-      <div className="relative bg-white rounded-[2.5rem] w-full max-w-md p-5 sm:p-6 shadow-2xl flex flex-col max-h-[85vh]">
+      <div className="relative lisa-surface rounded-[2.5rem] w-full max-w-md p-5 sm:p-6 shadow-2xl flex flex-col max-h-[85vh]">
         <button
           onClick={() => setShowChannelsModal(false)}
           className={`absolute top-3 right-3 ${modalTopIconButtonClass}`}
@@ -41,7 +41,7 @@ const ChannelsModal = ({
           </svg>
         </button>
 
-        <h3 className="text-center text-lg font-black text-slate-800 uppercase italic mb-4">
+        <h3 className="text-center text-lg font-black text-inherit uppercase italic mb-4">
           Canali Ricette
         </h3>
 
@@ -50,13 +50,13 @@ const ChannelsModal = ({
             <div 
               key={channel.id} 
               className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
-                channel.active ? "bg-slate-50 border-slate-200" : "bg-white border-slate-100 opacity-60 grayscale"
+                channel.active ? "bg-slate-500/10 border-slate-200/20" : "bg-slate-500/5 border-slate-100/10 opacity-60 grayscale"
               }`}
             >
               <button 
                 onClick={() => handleToggleChannel(channel.id)}
                 className={`w-10 h-10 flex items-center justify-center rounded-lg border transition-all ${
-                  channel.active ? "bg-blue-600 border-blue-700 text-white" : "bg-slate-100 border-slate-200 text-slate-400"
+                  channel.active ? "bg-blue-600 border-blue-700 text-white" : "bg-slate-500/10 border-slate-200/20 text-slate-400"
                 }`}
               >
                 {channel.active ? (
@@ -69,7 +69,7 @@ const ChannelsModal = ({
               </button>
 
               <div className="flex-1">
-                <p className="text-xs font-black uppercase text-slate-700">{channel.label || channel.name}</p>
+                <p className="text-xs font-black uppercase text-inherit opacity-90">{channel.label || channel.name}</p>
                 <p className="text-[9px] text-slate-500 font-bold uppercase tracking-tighter">{channel.domain || channel.type}</p>
               </div>
 
@@ -97,8 +97,8 @@ const ChannelsModal = ({
           ))}
         </div>
 
-        <div className="mt-4 p-3 bg-blue-50 rounded-xl border border-blue-100">
-          <p className="text-[10px] text-blue-700 font-bold italic leading-tight">
+        <div className="mt-4 p-3 bg-blue-600/10 rounded-xl border border-blue-500/20">
+          <p className="text-[10px] text-blue-500 font-bold italic leading-tight">
             Trascina o usa le frecce per impostare la priorità di ricerca. I canali in alto verranno consultati per primi.
           </p>
         </div>

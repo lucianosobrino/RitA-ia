@@ -35,7 +35,7 @@ const BackupRestoreModal = ({
       onClick={() => setShowModal(false)}
     >
       <div 
-        className="relative bg-white rounded-[2.5rem] w-full max-w-sm max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-white/20"
+        className="relative lisa-surface rounded-[2.5rem] w-full max-w-sm max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-white/10"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-4 right-4 z-10">
@@ -43,26 +43,26 @@ const BackupRestoreModal = ({
         </div>
 
         <div className="p-6 flex flex-col h-full overflow-hidden">
-          <div className="text-[11px] font-black uppercase tracking-widest text-slate-800 mb-1">
+          <div className="text-[11px] font-black uppercase tracking-widest text-inherit mb-1">
             Backup & Ripristino Cloud
           </div>
           <div className="text-[10px] font-bold text-slate-500 truncate mb-6">{authSession.user.email}</div>
 
           <div className="flex-1 overflow-y-auto pr-1">
             <div className="space-y-4">
-              <div className="p-3 bg-blue-50 border border-blue-100 rounded-xl">
-                <p className="text-[10px] text-blue-700 font-bold italic leading-snug">
+              <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl">
+                <p className="text-[10px] text-inherit opacity-80 font-bold italic leading-snug">
                   Salva una copia crittografata (AES-256) della tua lista, ricette e impostazioni sul cloud protetta dalla tua email.
                 </p>
-                <div className="mt-2 pt-2 border-t border-blue-200/50">
-                  <p className="text-[9px] text-blue-600 font-black uppercase tracking-tight">
+                <div className="mt-2 pt-2 border-t border-blue-500/20">
+                  <p className="text-[9px] text-blue-500 font-black uppercase tracking-tight">
                     ⚠ Sicurezza: API Key e Codice Fiscale NON vengono salvati nel backup.
                   </p>
                 </div>
               </div>
 
               {backupSuccess && (
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 font-black text-[10px] uppercase text-center animate-pulse">
+                <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-500 font-black text-[10px] uppercase text-center animate-pulse">
                   ✓ {backupSuccess}
                 </div>
               )}
@@ -83,7 +83,7 @@ const BackupRestoreModal = ({
               </button>
 
               <div className="pt-2">
-                <div className="text-[11px] font-black uppercase text-slate-800 italic mb-3 tracking-tight flex items-center gap-2">
+                <div className="text-[11px] font-black uppercase text-inherit italic mb-3 tracking-tight flex items-center gap-2">
                   <span className="text-sm">☁</span> Backup Salvati
                 </div>
                 
@@ -92,19 +92,19 @@ const BackupRestoreModal = ({
                 )}
                 
                 {!isLoadingBackups && backupsList.length === 0 && (
-                  <div className="text-[10px] text-slate-400 font-bold text-center py-6 border-2 border-dashed border-slate-100 rounded-2xl uppercase">Nessun backup trovato</div>
+                  <div className="text-[10px] text-slate-400 font-bold text-center py-6 border-2 border-dashed border-slate-200/10 rounded-2xl uppercase">Nessun backup trovato</div>
                 )}
                 
                 {!isLoadingBackups && backupsList.length > 0 && (
                   <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
                     {backupsList.map((backup) => (
-                      <div key={backup.id} className="border border-slate-200 rounded-2xl p-3 bg-slate-50 hover:border-blue-300 transition-colors">
+                      <div key={backup.id} className="border border-slate-200/10 rounded-2xl p-3 lisa-list-surface hover:border-blue-500/30 transition-colors">
                         <div className="flex justify-between items-start mb-2">
                           <div>
-                            <div className="text-[10px] font-black text-slate-800 uppercase leading-tight">{backup.backup_name || "Senza nome"}</div>
-                            <div className="text-[9px] text-slate-500 font-bold mt-0.5">{new Date(backup.created_at).toLocaleString("it-IT")}</div>
+                            <div className="text-[10px] font-black text-inherit uppercase leading-tight">{backup.backup_name || "Senza nome"}</div>
+                            <div className="text-[9px] text-inherit opacity-60 font-bold mt-0.5">{new Date(backup.created_at).toLocaleString("it-IT")}</div>
                           </div>
-                          <span className="text-[8px] font-black bg-white border border-slate-200 px-1.5 py-0.5 rounded-full text-slate-400 uppercase tracking-tighter">V1</span>
+                          <span className="text-[8px] font-black bg-white/5 border border-slate-200/10 px-1.5 py-0.5 rounded-full text-slate-400 uppercase tracking-tighter">V1</span>
                         </div>
                         <button
                           type="button"
@@ -113,7 +113,7 @@ const BackupRestoreModal = ({
                             setRestoreError("");
                           }}
                           disabled={restoreInProgress}
-                          className="w-full rounded-xl bg-white border border-blue-100 text-blue-600 py-2 text-[9px] font-black uppercase hover:bg-blue-600 hover:text-white transition-all disabled:opacity-60 active:scale-95"
+                          className="w-full rounded-xl bg-white/5 border border-blue-500/30 text-blue-500 py-2 text-[9px] font-black uppercase hover:bg-blue-600 hover:text-white transition-all disabled:opacity-60 active:scale-95"
                         >
                           {restoreInProgress && selectedBackupToRestore?.id === backup.id ? "Ripristinando..." : "↻ Ripristina Dati"}
                         </button>
@@ -124,10 +124,10 @@ const BackupRestoreModal = ({
               </div>
 
               {selectedBackupToRestore && (
-                <div className="absolute inset-0 z-[100] bg-white/95 backdrop-blur-sm flex items-center justify-center p-6 animate-in fade-in duration-200">
-                  <div className="w-full bg-amber-50 border-2 border-amber-200 rounded-[2rem] p-6 shadow-xl">
-                    <div className="text-[11px] font-black text-amber-900 uppercase italic mb-2 tracking-widest">Conferma Ripristino</div>
-                    <div className="text-[10px] text-amber-800 font-bold leading-relaxed mb-6 uppercase">
+                <div className="absolute inset-0 z-[100] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-6 animate-in fade-in duration-200">
+                  <div className="w-full bg-amber-500/10 border-2 border-amber-500/20 rounded-[2rem] p-6 shadow-xl">
+                    <div className="text-[11px] font-black text-amber-500 uppercase italic mb-2 tracking-widest">Conferma Ripristino</div>
+                    <div className="text-[10px] text-amber-500/80 font-bold leading-relaxed mb-6 uppercase">
                       Questa operazione sovrascriverà tutti i dati attuali con quelli del backup selezionato.<br/><br/>
                       Data: {new Date(selectedBackupToRestore.created_at).toLocaleString("it-IT")}<br/>
                       Nome: {selectedBackupToRestore.backup_name || "Senza nome"}<br/><br/>
@@ -177,7 +177,7 @@ const BackupRestoreModal = ({
                           setRestoreError("");
                         }}
                         disabled={restoreInProgress}
-                        className="w-full rounded-xl bg-white text-slate-500 border border-slate-200 py-3 text-[10px] font-black uppercase active:scale-95 transition-all"
+                        className="w-full rounded-xl bg-slate-500/10 text-inherit border border-slate-200/20 py-3 text-[10px] font-black uppercase active:scale-95 transition-all"
                       >
                         {restoreError ? "Chiudi e riprova" : "Annulla"}
                       </button>
@@ -188,7 +188,7 @@ const BackupRestoreModal = ({
             </div>
           </div>
           
-          <div className="mt-4 pt-4 border-t border-slate-100 flex flex-col gap-2">
+          <div className="mt-4 pt-4 border-t border-slate-200/10 flex flex-col gap-2">
             <button
               type="button"
               onClick={() => {
@@ -202,7 +202,7 @@ const BackupRestoreModal = ({
             <button
               type="button"
               onClick={() => setShowModal(false)}
-              className="w-full rounded-xl bg-slate-100 text-slate-500 py-3 text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 transition-colors active:scale-95"
+              className="w-full rounded-xl bg-slate-500/10 text-inherit py-3 text-[10px] font-black uppercase tracking-widest hover:bg-slate-500/20 transition-colors active:scale-95"
             >
               Chiudi Finestra
             </button>

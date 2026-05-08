@@ -16,14 +16,14 @@ const GenericConfirmModal = ({
   return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[15000] flex items-center justify-center p-4">
       <div 
-        className="bg-white rounded-[2rem] w-full max-w-sm p-6 sm:p-8 text-center shadow-2xl flex flex-col animate-in fade-in zoom-in-95 duration-200"
+        className="lisa-surface rounded-[2rem] w-full max-w-sm p-6 sm:p-8 text-center shadow-2xl flex flex-col animate-in fade-in zoom-in-95 duration-200"
         style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - var(--lisa-safe-bottom, 0px) - 2rem)" }}
       >
         <div className="overflow-y-auto pr-1">
-          <h3 className="text-xl font-black mb-2 uppercase italic text-slate-900 leading-tight">
+          <h3 className="text-xl font-black mb-2 uppercase italic text-inherit leading-tight">
             {title}
           </h3>
-          <p className="text-sm text-slate-500 font-bold uppercase mb-8 leading-relaxed">
+          <p className="text-sm text-inherit opacity-70 font-bold uppercase mb-8 leading-relaxed">
             {message}
           </p>
           <div className="flex flex-col gap-3">

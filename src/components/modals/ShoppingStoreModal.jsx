@@ -26,15 +26,7 @@ const ShoppingStoreModal = ({
   onOpenLoyaltySelector,
   settingsMode = false
 }) => {
-  const [selectedStore, setSelectedStore] = useState(activeShoppingStore);
-
   if (!showShoppingStoreModal || typeof document === 'undefined') return null;
-
-  const handleConfirm = () => {
-    if (selectedStore) {
-      selectShoppingStore(selectedStore);
-    }
-  };
 
   const findLoyaltyLogo = (store) => {
     // Se il negozio ha già un logoUrl (es. caricato dall'utente), lo usiamo
@@ -53,10 +45,10 @@ const ShoppingStoreModal = ({
 
   return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[9990] flex items-center justify-center p-6">
-      <div className="relative bg-white rounded-[2rem] w-full max-w-md p-5 shadow-2xl max-h-[88vh] flex flex-col">
+      <div className="relative lisa-surface rounded-[2rem] w-full max-w-md p-5 shadow-2xl max-h-[88vh] flex flex-col">
         <div className="flex items-center justify-between mb-3 shrink-0">
           {typeof renderModalHelpButton === 'function' && renderModalHelpButton("shopping-store-modal", "Aiuto: Selezione negozio")}
-          <h4 className="flex-1 text-center text-sm font-black uppercase tracking-wide">
+          <h4 className="flex-1 text-center text-sm font-black uppercase tracking-wide text-inherit">
             {settingsMode ? "elenco dei negozi" : "Seleziona negozio per la spesa"}
           </h4>
           {typeof renderModalCloseButton === 'function' && renderModalCloseButton(() => setShowShoppingStoreModal(false), "Chiudi")}
@@ -130,9 +122,9 @@ const ShoppingStoreModal = ({
             {!settingsMode && (
               <button
                 onClick={() => {
-                  setSelectedStore({ type: "neutral", name: "", distanceKm: null });
+                  selectShoppingStore({ type: "neutral", name: "", distanceKm: null });
                 }}
-                className={`w-full text-center px-3 py-3 rounded-2xl border-2 font-bold text-sm transition-all ${selectedStore?.type === "neutral" ? "border-blue-500 bg-blue-50 text-blue-700 shadow-md scale-[1.02]" : "border-slate-200 bg-white text-slate-500 hover:border-slate-300"}`}
+                className={`w-full text-center px-3 py-3 rounded-2xl border-2 font-bold text-sm transition-all ${activeShoppingStore?.type === "neutral" ? "border-blue-500 bg-blue-50 text-blue-700 shadow-md scale-[1.02]" : "border-slate-200 bg-white text-slate-500 hover:border-slate-300"}`}
               >
                 Nessun negozio/supermercato selezionato
               </button>
@@ -145,7 +137,7 @@ const ShoppingStoreModal = ({
             ) : (
               <div className="space-y-2">
                 {sortedShoppingStoreOptions.map((store) => {
-                  const isSelected = selectedStore?.name === store.name;
+                  const isSelected = activeShoppingStore?.name === store.name;
                   const loyaltyLogo = findLoyaltyLogo(store);
                   
                   return (
@@ -155,7 +147,7 @@ const ShoppingStoreModal = ({
                     >
                       <StoreLogoBackground logoUrl={loyaltyLogo} opacity="opacity-[0.15]" />
                       <button
-                        onClick={() => setSelectedStore({ ...store, type: store?.sourceNearby ? "nearby" : "preferred" })}
+                        onClick={() => selectShoppingStore({ ...store, type: store?.sourceNearby ? "nearby" : "preferred" })}
                         className="flex-1 text-left px-3 py-3 relative z-10"
                       >
                         <div className="flex items-center gap-2 mb-0.5">
@@ -221,17 +213,6 @@ const ShoppingStoreModal = ({
             </div>
           )}
         </div>
-
-        {selectedStore && !settingsMode && (
-          <div className="mt-4 pt-4 border-t border-slate-100 shrink-0">
-            <button
-              onClick={handleConfirm}
-              className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black uppercase tracking-wider shadow-lg hover:bg-slate-800 active:scale-95 transition-all"
-            >
-              Conferma Selezione
-            </button>
-          </div>
-        )}
       </div>
     </div>,
     document.body

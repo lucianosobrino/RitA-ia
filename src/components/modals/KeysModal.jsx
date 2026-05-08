@@ -254,7 +254,7 @@ const KeysModal = ({
                   <polyline points="15 18 9 12 15 6" />
                 </svg>
               </button>
-              <h3 className="text-lg font-black text-slate-800 uppercase italic">
+              <h3 className="text-lg font-black text-inherit uppercase italic">
                 Aspetto e tema
               </h3>
             </div>
