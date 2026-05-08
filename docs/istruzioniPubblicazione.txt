@@ -15,4 +15,8 @@ cd android
 Installazione sul telefono:
 .\gradlew.bat installDebug
 
+Allineamento GitHub:
+git ac "Messaggio"
+git push
+
 

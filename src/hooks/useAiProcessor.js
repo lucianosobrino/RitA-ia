@@ -98,27 +98,34 @@ export const useAiProcessor = ({
       const mimeType = mimeTypeMatch?.[1] || file.type || "image/jpeg";
 
       const prompt = [
-        "Sei un assistente esperto nell'interpretazione di cartellini dei prezzi e confezioni di prodotti nei supermercati.",
+        "Sei un assistente esperto nell'interpretazione di cartellini dei prezzi (shelf labels) e confezioni di prodotti nei supermercati.",
         "Analizza questa foto per estrarre informazioni precise sul prodotto e sul suo prezzo.",
         "",
         "Regole di estrazione (in ordine di priorità):",
-        "1. DESCRIZIONE: Usa prioritariamente la descrizione riportata sul CARTELLINO del prezzo (spesso più chiara e standardizzata). Se non presente o illeggibile, usa quella sulla confezione.",
-        "2. PREZZO UNITARIO: Cerca il prezzo per unità di misura (es. €/kg, €/lt, €/pz) solitamente scritto più in piccolo sul cartellino. Se lo trovi, usalo come prezzo principale.",
-        "3. PREZZO GENERALE: Se non trovi il prezzo per unità di misura, usa il prezzo totale indicato in grande.",
-        "4. QUANTITÀ E UNITÀ: Identifica il peso netto o la quantità (es. 500g, 1lt, 2 pezzi) dalla confezione o dal cartellino.",
+        "1. PREZZO: Cerca prioritariamente il prezzo per unità di misura (es. €/kg, €/lt, €/pz) solitamente scritto più in piccolo sul cartellino dello scaffale. Se lo trovi, usalo come valore numerico del prezzo. Se non presente, usa il prezzo totale indicato in grande sul cartellino o sulla confezione.",
+        "2. DESCRIZIONE: Usa prioritariamente la descrizione riportata sul CARTELLINO del prezzo (spesso più chiara e standardizzata). Se non presente o illeggibile, usa quella sulla confezione. Deve essere una descrizione 'parlante' (es: 'Pasta Barilla Spaghetti n.5 500g').",
+        "3. QUANTITÀ E UNITÀ: Identifica il peso netto o la quantità (es. 500g, 1lt, 2 pezzi) dalla confezione o dal cartellino. Se hai usato il prezzo per unità di misura, imposta la quantità come '1 kg' o '1 lt' o '1 pz' coerentemente con l'unità di misura trovata.",
+        "4. REPARTO: Assegna il prodotto a uno dei reparti della spesa. Se non sai quale, usa 'Altro'.",
+        "",
+        "IMPORTANTE: Quello che c'è scritto sul cartellino del prezzo (etichetta dello scaffale) prevale sempre sulle informazioni sulla confezione se sono discordanti.",
+        "Se il cartellino indica un prezzo unitario (es. 1.99 €/kg) e un prezzo confezione (es. 0.99 €), dai la precedenza al prezzo unitario (1.99) indicando come quantità '1 kg'.",
+        "",
+        `REPARTI DISPONIBILI: ${categoryOptions?.join(", ") || "Frutta/Verdura, Frigorifero, Macelleria, Gastronomia, Pescheria, Forno/Panificati, Dispensa, Bevande, Casa/Igiene, Surgelati, Altro"}.`,
         "",
         "Rispondi ESCLUSIVAMENTE con JSON valido.",
         "Formato obbligatorio:",
         "{",
         '  "nome_prodotto": "Tipo + Marca + Variante",',
         '  "prezzo": 1.23,',
-        '  "quantita": "valore + unità (es: 0.500 kg, 1 pz, 0.75 lt)"',
+        '  "quantita": "valore + unità (es: 0.500 kg, 1 pz, 0.75 lt)",',
+        '  "categoria": "NOME_REPARTO"',
         "}",
         "",
         "Note tecniche:",
         "- nome_prodotto: deve essere una descrizione parlante e completa in italiano.",
         "- prezzo: DEVE essere un numero decimale col punto (es. 1.49). NON includere simboli valuta.",
         "- quantita: stringa leggibile.",
+        "- categoria: USA ESATTAMENTE uno dei reparti elencati sopra.",
         "- Se non trovi un'informazione, metti null.",
       ].join("\n");
 
@@ -175,7 +182,11 @@ export const useAiProcessor = ({
         return;
       }
 
-      addSingleProductToList(productName, autoCheckPhoto);
+      // Se la AI ha suggerito una categoria, la usiamo se non è già mappata
+      const norm = productName.toLowerCase();
+      const cat = categoryMap[norm] || parsed?.categoria || "Altro";
+      
+      addItem(productName, parsed?.quantita || "", cat, [], autoCheckPhoto);
 
       // Se è presente un prezzo, gestiamo la registrazione economica
       if (parsed?.prezzo && saveProductPriceFromPhoto) {
@@ -307,6 +318,8 @@ export const useAiProcessor = ({
 
       if (shouldForceListBeforeAi) {
         classification = { categoria: "LISTA" };
+        setClassificationLabel("LISTA");
+        setShowClassifyToast(true);
       } else {
         let promptFile = "prompts/classify.txt?v=" + Date.now();
         const fallbackClassify = `Sei un classificatore. Ricevi il testo: "{{textInput}}". Rispondi SOLO in JSON con una proprietà "categoria" il cui valore sia esattamente uno di: RICETTA, LISTA, ELIMINAZIONE, GENERICA.`;
@@ -383,6 +396,10 @@ export const useAiProcessor = ({
             classification = { categoria: "GENERICA" };
           }
         }
+
+        const label = classification?.categoria || "GENERICA";
+        setClassificationLabel(label);
+        setShowClassifyToast(true);
       }
 
       if (
@@ -390,16 +407,22 @@ export const useAiProcessor = ({
         deleteKeywords.test(low)
       ) {
         classification = { categoria: "ELIMINAZIONE" };
+        setClassificationLabel("ELIMINAZIONE");
+        setShowClassifyToast(true);
       }
 
       if (classification?.categoria !== "ELIMINAZIONE") {
         const hasGenericTriggerWord = genericTriggerRegex.test(textInput);
         if (hasGenericTriggerWord || isInterrogative) {
           classification = { categoria: "GENERICA" };
+          setClassificationLabel("GENERICA");
+          setShowClassifyToast(true);
         } else {
           if (hasKnownProductMention) {
             if (classification?.categoria !== "RICETTA") {
               classification = { categoria: "LISTA" };
+              setClassificationLabel("LISTA");
+              setShowClassifyToast(true);
             }
           }
         }
@@ -450,9 +473,9 @@ export const useAiProcessor = ({
 
             const recipeModes = {
               it: {
-                short: `Sei un esperto Chef. Rispondi SOLO in JSON: {\n  "source_found": true,\n  "source_note": "",\n  "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],\n  "recipes": [{"title": "Titolo", "query": "chiave ricerca", "search_url": "https://...", "full_text": "procedimento breve, consigli essenziali...", "platform": "nome fonte"}]\n}\nCATEGORIE DISPONIBILI: ${catString}.\nLa ricetta deve essere breve, chiara e con almeno un consiglio utile.`,
-                medium: `Sei un esperto Chef. Rispondi SOLO in JSON: {\n  "source_found": true,\n  "source_note": "",\n  "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],\n  "recipes": [{"title": "Titolo", "query": "chiave ricerca", "search_url": "https://...", "full_text": "procedimento, consigli e tecniche di preparazione dettagliate...", "platform": "nome fonte"}]\n}\nCATEGORIE DISPONIBILI: ${catString}.\nLa ricetta deve essere completa, includere consigli utili e tecniche di preparazione dettagliate.`,
-                full: `Sei un esperto Chef. Rispondi SOLO in JSON: {\n  "source_found": true,\n  "source_note": "",\n  "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],\n  "recipes": [{"title": "Titolo", "query": "chiave ricerca", "search_url": "https://...", "full_text": "procedimento dettagliato, trucchi, varianti, errori comuni, tecniche professionali e curiosità...", "platform": "nome fonte"}]\n}\nCATEGORIE DISPONIBILI: ${catString}.\nLa ricetta deve essere professionale, ricca di dettagli tecnici, varianti creative, storia del piatto e trucchi da chef.`,
+                short: `Sei un esperto Chef. Rispondi SOLO in JSON: {\n  "source_found": true,\n  "source_note": "",\n  "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],\n  "recipes": [{"title": "Titolo", "query": "chiave ricerca", "search_url": "https://...", "full_text": "procedimento breve, consigli essenziali...", "platform": "nome fonte"}],\n  "alternative_channels": [{"label": "Nome Canale", "domain": "dominio.it", "found": false}]\n}\nCATEGORIE DISPONIBILI: ${catString}.\nLa ricetta deve essere breve, chiara e con almeno un consiglio utile. In "alternative_channels" elenca gli altri canali tematici attivi che non hai usato.`,
+                medium: `Sei un esperto Chef. Rispondi SOLO in JSON: {\n  "source_found": true,\n  "source_note": "",\n  "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],\n  "recipes": [{"title": "Titolo", "query": "chiave ricerca", "search_url": "https://...", "full_text": "procedimento, consigli e tecniche di preparazione dettagliate...", "platform": "nome fonte"}],\n  "alternative_channels": [{"label": "Nome Canale", "domain": "dominio.it", "found": false}]\n}\nCATEGORIE DISPONIBILI: ${catString}.\nLa ricetta deve essere completa, includere consigli utili e tecniche di preparazione dettagliate. In "alternative_channels" elenca gli altri canali tematici attivi che non hai usato.`,
+                full: `Sei un esperto Chef. Rispondi SOLO in JSON: {\n  "source_found": true,\n  "source_note": "",\n  "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],\n  "recipes": [{"title": "Titolo", "query": "chiave ricerca", "search_url": "https://...", "full_text": "procedimento dettagliato, trucchi, varianti, errori comuni, tecniche professionali e curiosità...", "platform": "nome fonte"}],\n  "alternative_channels": [{"label": "Nome Canale", "domain": "dominio.it", "found": false}]\n}\nCATEGORIE DISPONIBILI: ${catString}.\nLa ricetta deve essere professionale, ricca di dettagli tecnici, varianti creative, storia del piatto e trucchi da chef. In "alternative_channels" elenca gli altri canali tematici attivi che non hai usato.`,
               }
             };
             const currentRecipeMode = recipeModes.it[recipeMode] || recipeModes.it.medium;

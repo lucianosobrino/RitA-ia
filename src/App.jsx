@@ -422,8 +422,16 @@ const App = () => {
       danger: true,
       onConfirm: () => {
         handleRemoveProduct(productName);
-        setItems(prev => prev.filter(i => i.name.toLowerCase().trim() !== norm));
-        setPriceRecords(prev => prev.filter(r => r.name.toLowerCase().trim() !== norm));
+        setItems(prev => prev.filter(i => (i.name || "").toLowerCase().trim() !== norm));
+        setPriceRecords(prev => (prev || []).map(record => ({
+          ...record,
+          items: (record.items || []).filter(item => {
+            const itemDesc = (item.descrizione || "").toLowerCase().trim();
+            const itemAlt = (item.altDescription || item.descrizioneAlternativa || "").toLowerCase().trim();
+            const itemLinked = (item.linked || "").toLowerCase().trim();
+            return itemDesc !== norm && itemAlt !== norm && itemLinked !== norm;
+          })
+        })).filter(record => record.items.length > 0));
         setConfirmConfig(prev => ({ ...prev, show: false }));
       }
     });
@@ -749,10 +757,21 @@ const App = () => {
   const effectiveSystemCategories = useMemo(() => {
     return CATEGORIES
       .filter(c => !removedSystemCategories.includes(c.id))
-      .map(c => ({
-        ...c,
-        name: systemCategoryOverrides[c.id] || c.name
-      }));
+      .map(c => {
+        const override = systemCategoryOverrides[c.id];
+        if (typeof override === "object" && override !== null) {
+          return {
+            ...c,
+            name: override.name || c.name,
+            icon: override.icon || c.icon,
+            manualIcon: !!override.manualIcon
+          };
+        }
+        return {
+          ...c,
+          name: override || c.name
+        };
+      });
   }, [systemCategoryOverrides, removedSystemCategories]);
 
   const categoryOptions = useMemo(() => {
@@ -1289,7 +1308,8 @@ const App = () => {
     if (categoryIconDebounceRef.current) clearTimeout(categoryIconDebounceRef.current);
     
     categoryIconDebounceRef.current = setTimeout(async () => {
-      if (!tempCategoryIcon.trim() || tempCategoryIcon === "📁" || !iconWasManuallyEdited) {
+      // NON attivare IA se l'icona è già presente (diversa da default) o se è stata modificata manualmente
+      if ((!tempCategoryIcon.trim() || tempCategoryIcon === "📁") && !iconWasManuallyEdited) {
         const suggested = await suggestCategoryIcon(tempCategoryName);
         if (suggested) setTempCategoryIcon(suggested);
       }
@@ -1377,11 +1397,14 @@ const App = () => {
       const barColor = isDarkActive ? "#0f172a" : (accentColors700[accentColor] || "#1d4ed8");
 
       if (SB) {
-        // Usiamo DARK (icone bianche) dato che il colore di sfondo è sempre scuro (accent-700 o slate-900)
+        // Usiamo DARK (icone bianche) dato che il colore di sfondo della testata è sempre scuro (accent-700 o slate-900)
         // In Capacitor: Style.Dark = icone bianche, Style.Light = icone nere
         SB.setStyle({ style: "DARK" }).catch(() => {});
         if (SB.setBackgroundColor) {
           SB.setBackgroundColor({ color: barColor }).catch(() => {});
+        }
+        if (SB.setOverlaysWebView) {
+          SB.setOverlaysWebView({ overlay: true }).catch(() => {});
         }
       }
 
@@ -1549,7 +1572,8 @@ const App = () => {
       setEditingCategory(catName);
       setTempCategoryName(cat.name || "");
       setTempCategoryIcon(cat.icon || "📁");
-      setIconWasManuallyEdited(false);
+      // Se stiamo modificando un reparto esistente, consideriamo l'icona come "manuale" se era già tale
+      setIconWasManuallyEdited(!!cat.manualIcon);
     }
   };
 
@@ -1565,16 +1589,20 @@ const App = () => {
       const newCat = newName;
 
       // Se è un reparto di sistema, aggiorniamo l'override
-      const sysCat = CATEGORIES.find(c => (systemCategoryOverrides[c.id] || c.name) === oldCat);
+      const sysCat = CATEGORIES.find(c => {
+        const ovr = systemCategoryOverrides[c.id];
+        const currentName = (typeof ovr === "object" && ovr !== null) ? ovr.name : (ovr || c.name);
+        return currentName === oldCat;
+      });
       if (sysCat) {
         setSystemCategoryOverrides(prev => ({
           ...prev,
-          [sysCat.id]: newCat
+          [sysCat.id]: { name: newCat, icon: newIcon, manualIcon: iconWasManuallyEdited }
         }));
       }
 
       // Aggiorniamo anche i reparti utente se presente
-      setUserCategories(prev => prev.map(c => c.name === oldCat ? { ...c, name: newCat, icon: newIcon } : c));
+      setUserCategories(prev => prev.map(c => c.name === oldCat ? { ...c, name: newCat, icon: newIcon, manualIcon: iconWasManuallyEdited } : c));
 
       setCategoryMap((prev) => {
         const next = { ...prev };
@@ -1598,6 +1626,7 @@ const App = () => {
         id: "user_" + Date.now(),
         name: newName,
         icon: newIcon,
+        manualIcon: iconWasManuallyEdited
       };
       setUserCategories((prev) => [...prev, newCat]);
     }
@@ -1621,7 +1650,7 @@ const App = () => {
   const registerLoyaltyCameraInputRef = useRef(null);
   const registerLoyaltyGalleryInputRef = useRef(null);
 
-  const [appVersion, setAppVersion] = useState(window.__LISA_VERSION || "26050802");
+  const [appVersion, setAppVersion] = useState(window.__LISA_VERSION || "26050808");
 
   useEffect(() => {
     if (window.location.protocol.startsWith('capacitor')) return;
@@ -2574,7 +2603,21 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
   };
 
   const recalcRecipeForChannel = (channel) => {
-    // Logic to refetch recipe from another channel
+    if (!channel) return;
+    
+    // Cerchiamo l'ultima query dell'utente nella history
+    const lastUserQuery = history.length > 0 ? history[history.length - 1].text : "";
+    if (!lastUserQuery) return;
+
+    setShowRecipeConfirmModal(false);
+    
+    // Costruiamo una nuova query che forza il canale
+    const forcedQuery = `${lastUserQuery} su ${channel.domain || channel.label}`;
+    
+    processWithAI(forcedQuery, { 
+      forcedRecipeSource: channel,
+      skipHistory: false // Vogliamo che la nuova query appaia in history
+    });
   };
 
   const parseQuantityParts = (qty) => {

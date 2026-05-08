@@ -42,7 +42,7 @@ export const useViewport = (showSplash) => {
       const isNativeAndroid =
         /android/i.test(String(navigator.userAgent || "")) &&
         Boolean(window.Capacitor?.isNativePlatform?.());
-      const fallbackAndroidTop = isNativeAndroid ? 12 : 0;
+      const fallbackAndroidTop = isNativeAndroid ? 48 : 0;
       const safeTop = Math.max(vvOffsetTop, cssSafeTop, fallbackAndroidTop);
       document.documentElement.style.setProperty("--lisa-safe-top", `${Math.round(safeTop)}px`);
       document.documentElement.style.setProperty("--lisa-safe-bottom", `${Math.round(cssSafeBottom)}px`);

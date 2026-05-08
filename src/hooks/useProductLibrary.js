@@ -48,11 +48,14 @@ export const useProductLibrary = () => {
 
   // Derivazione della "Libreria Prodotti" per la UI (array di oggetti)
   const productLibrary = useMemo(() => {
-    return copiedProducts.map((name) => ({
-      id: name.toLowerCase().trim(),
-      name: name,
-      categoryId: categoryMap[name.toLowerCase().trim()] || "altro"
-    }));
+    return (copiedProducts || []).filter(Boolean).map((name) => {
+      const norm = name.toLowerCase().trim();
+      return {
+        id: norm,
+        name: name,
+        categoryId: categoryMap[norm] || "altro"
+      };
+    });
   }, [copiedProducts, categoryMap]);
 
   const handleAddProduct = useCallback(() => {
@@ -76,9 +79,10 @@ export const useProductLibrary = () => {
   }, [tempProductName, tempProductCategory]);
 
   const handleRemoveProduct = useCallback((id) => {
+    if (!id) return;
     // In questo caso l'ID è il nome normalizzato
     const norm = id.toLowerCase().trim();
-    setCopiedProducts((prev) => prev.filter(n => n.toLowerCase().trim() !== norm));
+    setCopiedProducts((prev) => (prev || []).filter(n => n && n.toLowerCase().trim() !== norm));
     setCategoryMap((prev) => {
       const next = { ...prev };
       delete next[norm];
@@ -87,12 +91,13 @@ export const useProductLibrary = () => {
   }, []);
 
   const registerProduct = useCallback((name, categoryId) => {
-    if (!name) return;
+    if (!name || typeof name !== 'string') return;
     const norm = name.toLowerCase().trim();
     
     setCopiedProducts((prev) => {
-      if (prev.some(n => n.toLowerCase().trim() === norm)) return prev;
-      return [...prev, name.trim()].sort((a, b) => a.localeCompare(b, "it"));
+      const current = prev || [];
+      if (current.some(n => n && n.toLowerCase().trim() === norm)) return current;
+      return [...current, name.trim()].sort((a, b) => a.localeCompare(b, "it"));
     });
 
     if (categoryId) {

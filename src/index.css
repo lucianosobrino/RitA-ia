@@ -90,6 +90,12 @@ html {
     --lisa-input-box-border: rgba(255, 255, 255, 0.1);
 }
 
+/* Fix safe area text color in dark mode */
+[data-theme="dark"] .lisa-sticky-header,
+[data-theme="dark"] .main-container {
+    color-scheme: dark;
+}
+
 @media (prefers-color-scheme: dark) {
     [data-theme="auto"] {
         --lisa-watermark-base: #0f172a;
@@ -111,6 +117,7 @@ html {
         --lisa-list-check-border: #475569;
         --lisa-input-box-bg: #1e293b;
         --lisa-input-box-border: rgba(255, 255, 255, 0.1);
+        color-scheme: dark;
     }
 }
 
@@ -215,7 +222,7 @@ body.show-splash #root::before {
 .main-container {
     height: var(--lisa-vh, 100vh);
     min-height: var(--lisa-vh, 100vh);
-    padding-top: var(--lisa-safe-top, 0px);
+    padding-top: 0;
     padding-bottom: 0;
     overflow: hidden;
 }
@@ -289,7 +296,7 @@ input:checked + .slider:before { transform: translateX(20px); }
 .has-tooltip:hover .tooltip { visibility: visible; opacity: 1; }
 body.lisa-keyboard-open [class*="fixed inset-0"][class*="justify-center"] {
     align-items: flex-start !important;
-    padding-top: calc(var(--lisa-safe-top, 0px) + 8px) !important;
+    padding-top: calc(max(var(--lisa-safe-top, 0px), env(safe-area-inset-top)) + 12px) !important;
     padding-bottom: calc(max(env(safe-area-inset-bottom), 8px) + var(--lisa-keyboard-inset, 0px)) !important;
 }
 body.lisa-keyboard-open [class*="max-h-[88vh]"] {

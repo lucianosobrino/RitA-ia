@@ -192,34 +192,40 @@ const RecipeConfirmModal = ({
                 </div>
               ))}
 
-              {pendingRecipeAdd?.selected_channel && (
-                <div className="mt-2 text-[calc(var(--chef-font-size,16px)*0.56)] font-bold text-slate-600">
-                  Canale usato: {pendingRecipeAdd.selected_channel.label || pendingRecipeAdd.selected_channel.domain || "Fonte web"}
-                  <span
-                    className={`ml-2 inline-flex items-center rounded-full px-2 py-0.5 text-[calc(var(--chef-font-size,16px)*0.44)] font-black uppercase ${
-                      pendingRecipeAdd.selected_channel.found
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-amber-100 text-amber-700"
-                    }`}
-                  >
-                    {pendingRecipeAdd.selected_channel.found ? "trovato da IA" : "priorita canali"}
-                  </span>
-                </div>
-              )}
+              {((pendingRecipeAdd?.selected_channel) || (Array.isArray(pendingRecipeAdd?.alternative_channels) && pendingRecipeAdd.alternative_channels.length > 0)) && (
+                <div className="mt-2">
+                  <div className="font-black text-slate-500 uppercase mb-1 text-[calc(var(--chef-font-size,16px)*0.56)]">
+                    Canali trovati:
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {/* Canale Attuale */}
+                    {pendingRecipeAdd?.selected_channel && (
+                      <div className="px-2 py-1 rounded-lg bg-emerald-600 text-white font-black uppercase text-[calc(var(--chef-font-size,16px)*0.5)] shadow-sm flex items-center gap-1">
+                        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="4">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        <span>{pendingRecipeAdd.selected_channel.label || pendingRecipeAdd.selected_channel.domain || "Fonte attuale"}</span>
+                        <span className="ml-1 text-[calc(var(--chef-font-size,16px)*0.4)] opacity-80">
+                          {pendingRecipeAdd.selected_channel.found ? "IA" : "PRIORITÀ"}
+                        </span>
+                      </div>
+                    )}
 
-              {Array.isArray(pendingRecipeAdd?.alternative_channels) &&
-                pendingRecipeAdd.alternative_channels.length > 0 && (
-                  <div className="mt-2">
-                    <div className="font-black text-slate-500 uppercase mb-1 text-[calc(var(--chef-font-size,16px)*0.56)]">
-                      Altri canali trovati:
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {pendingRecipeAdd.alternative_channels.slice(0, 5).map((ch, idx) => (
+                    {/* Altri canali */}
+                    {Array.isArray(pendingRecipeAdd?.alternative_channels) &&
+                      pendingRecipeAdd.alternative_channels
+                        .filter(ch => {
+                          if (!pendingRecipeAdd.selected_channel) return true;
+                          const currentDomain = pendingRecipeAdd.selected_channel.domain || "";
+                          const chDomain = ch.domain || "";
+                          return currentDomain !== chDomain;
+                        })
+                        .slice(0, 5).map((ch, idx) => (
                         <button
                           key={`${ch.domain || ch.label || "alt"}-${idx}`}
                           type="button"
                           onClick={() => recalcRecipeForChannel(ch)}
-                          className="px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 font-black uppercase text-[calc(var(--chef-font-size,16px)*0.5)] hover:bg-blue-100 active:scale-[0.98] transition"
+                          className="px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 font-black uppercase text-[calc(var(--chef-font-size,16px)*0.5)] hover:bg-blue-100 active:scale-[0.98] transition flex items-center"
                         >
                           <span>{ch.label || ch.domain || "Canale"}</span>
                           <span
@@ -229,13 +235,13 @@ const RecipeConfirmModal = ({
                                 : "bg-amber-100 text-amber-700"
                             }`}
                           >
-                            {ch.found ? "IA" : "Priorita"}
+                            {ch.found ? "IA" : "Priorità"}
                           </span>
                         </button>
                       ))}
-                    </div>
                   </div>
-                )}
+                </div>
+              )}
             </div>
           )}
         </div>

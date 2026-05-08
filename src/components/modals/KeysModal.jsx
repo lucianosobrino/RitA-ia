@@ -122,25 +122,7 @@ const KeysModal = ({
         {showHistory ? (
           <>
             <div className="flex items-center gap-2 mb-4 pr-8">
-              <button
-                onClick={() => {
-                  setShowSettings(false);
-                  setShowHistory(false);
-                }}
-                className="text-slate-400 hover:text-slate-700 transition-colors"
-                aria-label="Torna al programma"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                >
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
-              </button>
+              {renderModalHelpButton("history-modal", "Aiuto: Cronologia")}
               <h3 className="text-lg font-black text-slate-800 uppercase italic">
                 Cronologia
               </h3>
@@ -235,25 +217,7 @@ const KeysModal = ({
         ) : showAppearanceSettings ? (
           <>
             <div className="flex items-center gap-2 mb-4 pr-8">
-              <button
-                onClick={() => {
-                  setShowSettings(false);
-                  setShowAppearanceSettings(false);
-                }}
-                className="text-slate-400 hover:text-slate-700 transition-colors"
-                aria-label="Torna al programma"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                >
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
-              </button>
+              {renderModalHelpButton("appearance-modal", "Aiuto: Aspetto")}
               <h3 className="text-lg font-black text-inherit uppercase italic">
                 Aspetto e tema
               </h3>
@@ -410,25 +374,7 @@ const KeysModal = ({
         ) : showAiSettings ? (
           <>
             <div className="flex items-center gap-2 mb-4 pr-8">
-              <button
-                onClick={() => {
-                  setShowSettings(false);
-                  setShowAiSettings(false);
-                }}
-                className="text-slate-400 hover:text-slate-700 transition-colors"
-                aria-label="Torna al programma"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                >
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
-              </button>
+              {renderModalHelpButton("ai-settings-modal", "Aiuto: IA")}
               <h3 className="text-lg font-black text-slate-800 uppercase italic">
                 Intelligenza artificiale
               </h3>
@@ -769,14 +715,14 @@ const KeysModal = ({
             <div className="flex items-center justify-between mb-4">
               {renderModalHelpButton("settings-modal", "Aiuto: Impostazioni")}
               <h3 className="flex-1 text-left ml-4 text-lg font-black text-slate-800 uppercase italic">
-                Chiavi
+                Impostazioni
               </h3>
               <div className="w-8 h-8 shrink-0" aria-hidden="true" />
             </div>
 
             <div className="space-y-3 overflow-y-auto overflow-x-hidden max-h-[calc(var(--lisa-vh,100vh)-var(--lisa-safe-top,0px)-210px)] pr-2">
               <div className="space-y-2">
-                {/*  <button
+                <button
                   onClick={() => setShowAppearanceSettings(true)}
                   className="w-full flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100 active:scale-[0.98] transition-all hover:bg-blue-50"
                 >
@@ -785,9 +731,9 @@ const KeysModal = ({
                     <span className="text-[11px] font-black uppercase text-slate-700">Aspetto e tema</span>
                   </div>
                   <span className="text-slate-400">›</span>
-                </button> */}
+                </button>
 
-                {/*           <button
+                <button
                   onClick={() => setShowAiSettings(true)}
                   className="w-full flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100 active:scale-[0.98] transition-all hover:bg-blue-50"
                 >
@@ -811,7 +757,7 @@ const KeysModal = ({
                     </span>
                   </div>
                   <span className="text-slate-400">›</span>
-                </button> */}
+                </button>
               </div>
 
               <div className="mt-3 p-3 bg-slate-50 rounded-xl border border-slate-100">

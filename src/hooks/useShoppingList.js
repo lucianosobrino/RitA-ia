@@ -72,7 +72,7 @@ export const useShoppingList = ({
     if (productEntries.length === 0) return;
 
     setCopiedProducts((prev) => {
-      const byName = new Map((prev || []).map((name) => [name.toLowerCase().trim(), name]));
+      const byName = new Map((prev || []).filter(Boolean).map((name) => [name.toLowerCase().trim(), name]));
       productEntries.forEach((entry) => {
         const key = entry.name.toLowerCase().trim();
         if (!byName.has(key)) {
@@ -92,8 +92,8 @@ export const useShoppingList = ({
    */
   const deleteProductEverywhere = (name) => {
     const norm = (name || "").toLowerCase().trim();
-    setItems((prev) => prev.filter((i) => i.name.toLowerCase().trim() !== norm));
-    setCopiedProducts((prev) => prev.filter((p) => p.toLowerCase().trim() !== norm));
+    setItems((prev) => (prev || []).filter((i) => i.name && i.name.toLowerCase().trim() !== norm));
+    setCopiedProducts((prev) => (prev || []).filter((p) => p && p.toLowerCase().trim() !== norm));
     setCategoryMap((prev) => {
       const next = { ...prev };
       delete next[norm];

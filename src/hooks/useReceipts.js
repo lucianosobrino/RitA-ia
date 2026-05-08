@@ -672,7 +672,21 @@ export const useReceipts = ({
     if (!productData?.name) return;
 
     const today = new Date().toISOString().split("T")[0];
-    const store = (economicoSelectedStore || activeShoppingStore?.name || selectedLoyaltyStore?.name || "DA FOTOGRAFIA").trim();
+    
+    // Identifichiamo il negozio: preferiamo quello selezionato manualmente in gestione economica, 
+    // poi quello della spesa attiva (se non neutrale), poi quello della carta fedeltà in header.
+    // Se nessuno è valido (o è "Nessuna carta fedelta" o "GENERICO"), usiamo "DA FOTOGRAFIA".
+    let activeStoreName = (activeShoppingStore?.type !== "neutral" && activeShoppingStore?.name) ? activeShoppingStore.name : "";
+    let store = (economicoSelectedStore || activeStoreName || selectedLoyaltyStore?.name || "DA FOTOGRAFIA").trim();
+    
+    const isInvalidStore = !store || 
+                           store.toUpperCase() === "GENERICO" || 
+                           store.toLowerCase() === "nessuna carta fedelta" ||
+                           /no_card\.(jpg|jpeg)$/i.test(String(selectedLoyaltyStore?.logoUrl || "").trim());
+
+    if (isInvalidStore) {
+      store = "DA FOTOGRAFIA";
+    }
     
     setPriceRecords((prev) => {
       const records = Array.isArray(prev) ? [...prev] : [];

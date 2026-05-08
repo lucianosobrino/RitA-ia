@@ -59,8 +59,9 @@ const Header = memo(({
 
   return (
     <div
-      className="mb-6 backdrop-blur sticky top-0 lisa-sticky-header z-30 pb-2 pt-2 -mx-4 px-4"
+      className="mb-6 backdrop-blur sticky top-0 lisa-sticky-header z-30 pb-2 -mx-4 px-4"
       style={{
+        paddingTop: "calc(max(var(--lisa-safe-top, 0px), env(safe-area-inset-top)) + 0.75rem)",
         background:
           "linear-gradient(135deg, var(--lisa-accent-700, #1d4ed8) 0%, var(--lisa-accent-600, #2563eb) 55%, var(--lisa-accent-500, #3b82f6) 100%)",
       }}

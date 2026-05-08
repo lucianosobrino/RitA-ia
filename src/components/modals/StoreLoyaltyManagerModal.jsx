@@ -289,7 +289,7 @@ const StoreLoyaltyManagerModal = ({
                         <button
                           onClick={() => {
                             if (isSelectionMode) {
-                              setSelectedLoyaltyCard(store);
+                              onConfirmLoyaltySelection(store);
                             } else {
                               handleOpenStoreDetail(store);
                             }
@@ -345,22 +345,6 @@ const StoreLoyaltyManagerModal = ({
               )}
             </div>
           </>
-        )}
-
-        {isSelectionMode && showLoyaltyManager && (
-          <div className="mt-4 pt-4 border-t border-slate-100 shrink-0">
-            <button
-              onClick={() => onConfirmLoyaltySelection(selectedLoyaltyCard)}
-              disabled={!selectedLoyaltyCard}
-              className={`w-full py-4 rounded-2xl font-black uppercase tracking-wider shadow-lg active:scale-95 transition-all ${
-                selectedLoyaltyCard 
-                  ? "bg-slate-900 text-white hover:bg-slate-800" 
-                  : "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
-              }`}
-            >
-              Conferma Selezione
-            </button>
-          </div>
         )}
       </div>
     </div>,

@@ -371,12 +371,12 @@ const CategoryManagerModal = ({
               const isAltro = (c?.name || "").toUpperCase() === "ALTRO";
               
               return (
-                <div key={c.id} className="flex items-center justify-between p-2 bg-slate-50 rounded-xl border border-slate-100 group">
+                <div key={c.id} className="flex items-center justify-between p-2 lisa-list-surface rounded-xl border border-slate-100/10 group">
                   <div className="flex items-center gap-2 truncate">
                     <span className="text-lg">{c.icon}</span>
                     <span className="font-bold text-inherit text-[10px] uppercase truncate">{c.name}</span>
                   </div>
-                  <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                  <div className="flex items-center gap-0.5 shrink-0">
                     {!isAltro && (
                       <>
                         <button
@@ -457,7 +457,7 @@ const CategoryManagerModal = ({
 
             <div className="flex-1 overflow-y-auto pr-1">
               <div 
-                className="grid grid-cols-5 sm:grid-cols-8 gap-2 pb-6 w-full justify-items-center"
+                className="grid grid-cols-6 gap-2 pb-6 w-full justify-items-center"
               >
                 {filteredIcons.length > 0 ? (
                   filteredIcons.map((icon, idx) => (

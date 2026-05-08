@@ -215,12 +215,12 @@ const InputArea = ({
             {showSuggestions && productSuggestions.length > 0 && (
               <div
                 ref={suggestionBoxRef}
-                className="absolute left-4 bottom-16 w-2/3 max-w-xs bg-white border-2 border-slate-200 rounded-xl shadow-lg z-[200]"
+                className="absolute left-4 bottom-16 w-2/3 max-w-xs lisa-surface border-2 border-slate-200/20 rounded-xl shadow-lg z-[200] overflow-hidden"
               >
                 {productSuggestions.map((prod, idx) => (
                   <div
                     key={prod}
-                    className={`px-4 py-2 cursor-pointer hover:bg-blue-100 ${selectedSuggestion === idx ? "bg-blue-100 font-bold" : ""}`}
+                    className={`px-4 py-2 cursor-pointer transition-colors text-[calc(var(--chef-font-size,16px)*0.85)] ${selectedSuggestion === idx ? "bg-blue-600 text-white font-black" : "text-inherit hover:bg-slate-100/10"}`}
                     onMouseDown={() => handleSuggestionClick(prod)}
                   >
                     {prod}
