@@ -35,9 +35,22 @@ jobs:
 
       - name: Prepare distribution folder
         run: |
+          echo "Current directory structure:"
+          ls -R
           mkdir -p dist-repo/apk
-          cp -r docs dist-repo/docs
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist-repo/apk/app-debug.apk
+          if [ -d "docs" ]; then
+            cp -r docs dist-repo/docs
+          else
+            echo "Warning: docs directory not found"
+          fi
+          if [ -f "android/app/build/outputs/apk/debug/app-debug.apk" ]; then
+            cp android/app/build/outputs/apk/debug/app-debug.apk dist-repo/apk/app-debug.apk
+          else
+            echo "Error: APK not found at expected path"
+            exit 1
+          fi
+          echo "Contents of dist-repo:"
+          ls -R dist-repo
 
       - name: Push to LiSA-ia-dist
         uses: peaceiris/actions-gh-pages@v4
@@ -46,6 +59,7 @@ jobs:
           publish_dir: ./dist-repo
           external_repository: lucianosobrino/LiSA-ia-dist
           publish_branch: main
+          force_orphan: true
           user_name: github-actions[bot]
           user_email: github-actions[bot]@users.noreply.github.com
           commit_message: "Deploy from LiSA-ia: ${{ github.sha }}"
