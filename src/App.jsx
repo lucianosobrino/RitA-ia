@@ -1849,8 +1849,8 @@ const App = () => {
   const aiLockedByPlan = isAiLockedByLicense(licenseStatus);
 
   // Funzioni helper locali
-  const PRIVACY_POLICY_URL = "https://www.sobrino.it/LiSA/privacy-policy.html";
-  const CAMERA_NOTICE_URL = "https://www.sobrino.it/LiSA/camera-notice.html";
+  const PRIVACY_POLICY_URL = "https://lucianosobrino.github.io/LiSA-ia-dist/docs/privacy-policy.html";
+  const CAMERA_NOTICE_URL = "https://lucianosobrino.github.io/LiSA-ia-dist/docs/camera-notice.html";
 
   const openExternalDocument = (url) => {
     window.open(url, "_blank");
