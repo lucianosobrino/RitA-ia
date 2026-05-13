@@ -1851,6 +1851,8 @@ const App = () => {
   // Funzioni helper locali
   const PRIVACY_POLICY_URL = "https://lucianosobrino.github.io/LiSA-ia-dist/docs/privacy-policy.html";
   const CAMERA_NOTICE_URL = "https://lucianosobrino.github.io/LiSA-ia-dist/docs/camera-notice.html";
+  const AI_POLICY_URL = "https://lucianosobrino.github.io/LiSA-ia-dist/docs/ai-policy.html";
+  const ACCOUNT_DELETION_URL = "https://lucianosobrino.github.io/LiSA-ia-dist/docs/account-deletion.html";
 
   const openExternalDocument = (url) => {
     window.open(url, "_blank");
@@ -3472,6 +3474,11 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
           setAiDiagnosticsRefreshToken((token) => token + 1);
           setShowAiDiagnosticsModal(true);
         }}
+        openExternalDocument={openExternalDocument}
+        PRIVACY_POLICY_URL={PRIVACY_POLICY_URL}
+        CAMERA_NOTICE_URL={CAMERA_NOTICE_URL}
+        AI_POLICY_URL={AI_POLICY_URL}
+        ACCOUNT_DELETION_URL={ACCOUNT_DELETION_URL}
       />
 
       <BackupRestoreModal

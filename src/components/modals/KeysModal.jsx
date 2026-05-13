@@ -643,49 +643,6 @@ const KeysModal = ({
                   <span className="slider"></span>
                 </label>
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  window.location.href = "ai-policy.html";
-                }}
-                className="w-full p-3 bg-slate-50 rounded-xl border border-slate-100 text-left hover:bg-blue-50 transition-all"
-              >
-                <div className="text-[10px] font-black uppercase tracking-wide text-slate-700">
-                  Policy Google sui contenuti
-                </div>
-                <div className="text-[10px] font-semibold text-slate-500 mt-1">
-                  Argomenti consentiti, limiti e linee guida di sicurezza per
-                  l'uso dell'IA.
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openExternalDocument(PRIVACY_POLICY_URL)}
-                className="w-full p-3 bg-slate-50 rounded-xl border border-slate-100 text-left hover:bg-blue-50 transition-all"
-              >
-                <div className="text-[10px] font-black uppercase tracking-wide text-slate-700">
-                  Privacy Policy LiSA
-                </div>
-                <div className="text-[10px] font-semibold text-slate-500 mt-1">
-                  Apri la privacy policy ufficiale pubblicata su www.sobrino.it.
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openExternalDocument(CAMERA_NOTICE_URL)}
-                className="w-full p-3 bg-slate-50 rounded-xl border border-slate-100 text-left hover:bg-blue-50 transition-all"
-              >
-                <div className="text-[10px] font-black uppercase tracking-wide text-slate-700">
-                  Informativa Fotocamera
-                </div>
-                <div className="text-[10px] font-semibold text-slate-500 mt-1">
-                  Spiega perche l app richiede il permesso CAMERA e come viene
-                  usato.
-                </div>
-              </button>
             </div>
           </>
         ) : showProductStoreSettings ? (

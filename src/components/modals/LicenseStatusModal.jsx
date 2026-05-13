@@ -15,7 +15,12 @@ const LicenseStatusModal = ({
   licenseStatusLoading,
   renderModalCloseButton,
   onOpenBackupRestore,
-  onShowAiLog
+  onShowAiLog,
+  openExternalDocument,
+  PRIVACY_POLICY_URL,
+  CAMERA_NOTICE_URL,
+  AI_POLICY_URL,
+  ACCOUNT_DELETION_URL,
 }) => {
   if (!showLicenseStatusModal || !AUTH_MVP_CONFIG?.enabled || !authSession?.user) {
     return null;
@@ -113,6 +118,61 @@ const LicenseStatusModal = ({
                         <span className="font-bold text-slate-700">{aiStats.receiptProducts}</span>
                       </div>
                     </div>
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200/10 bg-slate-500/5 p-4 shadow-sm">
+                <div className="text-[10px] font-black text-slate-400 mb-3 uppercase tracking-widest">
+                  Documentazione Legale:
+                </div>
+                <div className="space-y-3">
+                  <button
+                    onClick={() => openExternalDocument(PRIVACY_POLICY_URL)}
+                    className="w-full flex items-center justify-between group"
+                  >
+                    <div className="text-[11px] font-bold text-inherit opacity-80 uppercase tracking-tight group-hover:text-blue-600 transition-colors">
+                      Privacy Policy
+                    </div>
+                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="3" className="text-slate-400 group-hover:text-blue-500 transition-colors">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+
+                  <button
+                    onClick={() => openExternalDocument(CAMERA_NOTICE_URL)}
+                    className="w-full flex items-center justify-between group"
+                  >
+                    <div className="text-[11px] font-bold text-inherit opacity-80 uppercase tracking-tight group-hover:text-blue-600 transition-colors">
+                      Informativa Fotocamera
+                    </div>
+                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="3" className="text-slate-400 group-hover:text-blue-500 transition-colors">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+
+                  <button
+                    onClick={() => openExternalDocument(AI_POLICY_URL)}
+                    className="w-full flex items-center justify-between group"
+                  >
+                    <div className="text-[11px] font-bold text-inherit opacity-80 uppercase tracking-tight group-hover:text-blue-600 transition-colors">
+                      Policy Intelligenza Artificiale
+                    </div>
+                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="3" className="text-slate-400 group-hover:text-blue-500 transition-colors">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+
+                  <button
+                    onClick={() => openExternalDocument(ACCOUNT_DELETION_URL)}
+                    className="w-full flex items-center justify-between group"
+                  >
+                    <div className="text-[11px] font-bold text-inherit opacity-80 uppercase tracking-tight group-hover:text-blue-600 transition-colors">
+                      Cancellazione Account
+                    </div>
+                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="3" className="text-slate-400 group-hover:text-blue-500 transition-colors">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
                   </button>
                 </div>
               </div>
