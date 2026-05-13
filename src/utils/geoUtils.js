@@ -42,6 +42,7 @@ export const formatOsmAddress = (tags = {}) => {
 const reverseGeocodeCache = new Map();
 
 export const reverseGeocodeAddress = async (lat, lon) => {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return '';
   const cacheKey = `${lat.toFixed(4)},${lon.toFixed(4)}`;
   if (reverseGeocodeCache.has(cacheKey)) return reverseGeocodeCache.get(cacheKey);
 

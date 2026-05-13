@@ -65,7 +65,7 @@ export const useProductLibrary = () => {
     const norm = name.toLowerCase().trim();
 
     setCopiedProducts((prev) => {
-      if (prev.some(n => n.toLowerCase().trim() === norm)) return prev;
+      if (prev.some(n => n && n.toLowerCase().trim() === norm)) return prev;
       return [...prev, name].sort((a, b) => a.localeCompare(b, "it"));
     });
 

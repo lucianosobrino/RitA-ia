@@ -24,8 +24,13 @@ const KeysModal = ({
   setThemeMode,
   accentColor,
   setAccentColor,
+  suggestionDuration,
+  setSuggestionDuration,
+  clampSuggestionDuration,
   autoSubmitVoice,
   setAutoSubmitVoice,
+  showDepartmentIcons,
+  setShowDepartmentIcons,
   autoCheckPhoto,
   setAutoCheckPhoto,
   aiEnabled,
@@ -56,6 +61,8 @@ const KeysModal = ({
   setShowCategoryManager,
   openStoreManagerFromProductStore,
   setShowEconomicoModal,
+  setShowPricesModal,
+  setPricesModalCaller,
   setShowArchivioRicetteModal,
   lotteryNumber,
   setLotteryNumber,
@@ -70,6 +77,7 @@ const KeysModal = ({
   processWithAI,
   onShowAiLog,
   onShowApiKeyGuide,
+  renderModalStandardCloseButton,
 }) => {
   if (!showSettings) return null;
 
@@ -84,8 +92,23 @@ const KeysModal = ({
     setHistory((prev) => prev.filter((h) => h.id !== id));
   };
 
+  const safeRenderCloseButton = (onClick, title) => {
+    if (typeof renderModalStandardCloseButton === 'function') {
+      return renderModalStandardCloseButton(onClick, title);
+    }
+    return (
+      <button
+        onClick={onClick}
+        className="absolute top-4 right-4 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-lg transition-colors z-[110]"
+        title={title}
+      >
+        <span className="text-[10px] font-black uppercase tracking-tight">Chiudi</span>
+      </button>
+    );
+  };
+
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[9999] flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[99999] flex items-center justify-center p-3 sm:p-4">
       <div
         className="relative lisa-surface rounded-[2.5rem] w-full max-w-xl p-5 sm:p-6 shadow-2xl flex flex-col overflow-visible"
         style={{
@@ -93,36 +116,17 @@ const KeysModal = ({
             "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - 0.75rem)",
         }}
       >
-        {/* Pulsante X di chiusura (nella area bianca) */}
-        <button
-          onClick={() => {
-            setShowSettings(false);
-            setShowHistory(false);
-            setShowProductStoreSettings(false);
-            setShowAppearanceSettings(false);
-            setShowAiSettings(false);
-          }}
-          className={`absolute top-3 right-3 ${modalTopIconButtonClass}`}
-          title="Chiudi impostazioni"
-          aria-label="Chiudi impostazioni"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-          >
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
+        {safeRenderCloseButton(() => {
+          setShowSettings(false);
+          setShowHistory(false);
+          setShowProductStoreSettings(false);
+          setShowAppearanceSettings(false);
+          setShowAiSettings(false);
+        }, "Chiudi impostazioni")}
 
         {showHistory ? (
           <>
             <div className="flex items-center gap-2 mb-4 pr-8">
-              {renderModalHelpButton("history-modal", "Aiuto: Cronologia")}
               <h3 className="text-lg font-black text-slate-800 uppercase italic">
                 Cronologia
               </h3>
@@ -154,8 +158,8 @@ const KeysModal = ({
                       className="flex items-center justify-between p-3 border-b border-slate-100 bg-white hover:bg-slate-50 transition-colors rounded-xl mb-1"
                     >
                       <div
-                        className="flex-1 min-w-0 pr-4 cursor-pointer"
-                        onClick={() => onReuseHistory(entryText)}
+                        className={`flex-1 min-w-0 pr-4 ${aiEnabled ? "cursor-pointer" : ""}`}
+                        onClick={() => aiEnabled && onReuseHistory(entryText)}
                       >
                         <p className="text-sm font-medium text-slate-900 truncate">
                           {entryText}
@@ -165,25 +169,27 @@ const KeysModal = ({
                         </p>
                       </div>
                       <div className="flex gap-1">
-                        <button
-                          onClick={() => onReuseHistory(entryText)}
-                          className="p-2 text-blue-600 hover:bg-blue-100 rounded-full transition-colors"
-                          title="Riutilizza"
-                        >
-                          <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                            strokeWidth="2.5"
+                        {aiEnabled && (
+                          <button
+                            onClick={() => onReuseHistory(entryText)}
+                            className="p-2 text-blue-600 hover:bg-blue-100 rounded-full transition-colors"
+                            title="Riutilizza"
                           >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                            />
-                          </svg>
-                        </button>
+                            <svg
+                              className="w-4 h-4"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                              strokeWidth="2.5"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                              />
+                            </svg>
+                          </button>
+                        )}
                         <button
                           onClick={() => onDeleteHistory(entry.id)}
                           className="p-2 text-red-600 hover:bg-red-100 rounded-full transition-colors"
@@ -217,7 +223,6 @@ const KeysModal = ({
         ) : showAppearanceSettings ? (
           <>
             <div className="flex items-center gap-2 mb-4 pr-8">
-              {renderModalHelpButton("appearance-modal", "Aiuto: Aspetto")}
               <h3 className="text-lg font-black text-inherit uppercase italic">
                 Aspetto e tema
               </h3>
@@ -350,6 +355,26 @@ const KeysModal = ({
                 </div>
               </div>
 
+              {/* Icone reparti */}
+              <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] font-black uppercase tracking-wide text-slate-700">
+                    Visualizza icone dei reparti
+                  </span>
+                  <span className="text-[9px] font-semibold text-slate-500">
+                    Mostra il logo del reparto accanto ai prodotti nella lista
+                  </span>
+                </div>
+                <label className="toggle-switch">
+                  <input
+                    type="checkbox"
+                    checked={showDepartmentIcons}
+                    onChange={() => setShowDepartmentIcons(!showDepartmentIcons)}
+                  />
+                  <span className="slider"></span>
+                </label>
+              </div>
+
               {/* Invio automatico voce */}
               <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
                 <div className="flex flex-col gap-1">
@@ -369,12 +394,48 @@ const KeysModal = ({
                   <span className="slider"></span>
                 </label>
               </div>
+
+              {/* Durata suggerimenti */}
+              <div className="flex flex-col gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <div className="flex items-center justify-between mb-1">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[10px] font-black uppercase tracking-wide text-slate-700">
+                      Durata suggerimenti
+                    </span>
+                    <span className="text-[9px] font-semibold text-slate-500">
+                      Tempo di permanenza della finestra di suggerimento prodotti
+                    </span>
+                  </div>
+                  <span className="text-xs font-bold w-12 text-right">
+                    {suggestionDuration === 0 ? "∞" : `${suggestionDuration}s`}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="10"
+                  step="1"
+                  value={suggestionDuration}
+                  onChange={(e) =>
+                    setSuggestionDuration(
+                      clampSuggestionDuration(e.target.value),
+                    )
+                  }
+                  className="w-full accent-blue-600"
+                  title="Durata suggerimenti"
+                  aria-label="Durata suggerimenti"
+                />
+                <div className="text-[9px] text-slate-500 leading-tight">
+                  {suggestionDuration === 0
+                    ? "La finestra rimarrà aperta fino alla selezione o chiusura manuale."
+                    : `La finestra si chiuderà automaticamente dopo ${suggestionDuration} secondi di inattività.`}
+                </div>
+              </div>
             </div>
           </>
         ) : showAiSettings ? (
           <>
             <div className="flex items-center gap-2 mb-4 pr-8">
-              {renderModalHelpButton("ai-settings-modal", "Aiuto: IA")}
               <h3 className="text-lg font-black text-slate-800 uppercase italic">
                 Intelligenza artificiale
               </h3>
@@ -409,7 +470,7 @@ const KeysModal = ({
 
                 <div className="col-span-8 flex flex-col justify-center">
                   <div className="text-[9px] font-black uppercase mb-1">
-                    Modalità risposta ricetta
+                    Modalità risposta ricetta (DEFAULT)
                   </div>
                   <select
                     value={recipeMode}
@@ -630,10 +691,6 @@ const KeysModal = ({
         ) : showProductStoreSettings ? (
           <>
             <div className="flex items-center justify-between mb-4">
-              {renderModalHelpButton(
-                "product-store-settings-modal",
-                "Aiuto: Prodotti, reparti e negozi",
-              )}
               <h3 className="flex-1 text-left ml-4 text-lg font-black text-slate-800 uppercase italic">
                 Prodotti, Reparti e Negozi
               </h3>
@@ -686,14 +743,15 @@ const KeysModal = ({
                   onClick={() => {
                     setShowProductStoreSettings(false);
                     setSettingsCallerSection("product-store");
-                    setShowEconomicoModal(true);
+                    setPricesModalCaller("settings");
+                    setShowPricesModal(true);
                   }}
-                  className="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 active:scale-95 transition-all hover:bg-blue-50"
-                  title="Gestione economica"
+                  className="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 active:scale-95 transition-all hover:bg-amber-50"
+                  title="Gestione prezzi"
                 >
-                  <span className="text-lg">€</span>
+                  <span className="text-lg">🏷️</span>
                   <span className="text-[9px] font-black uppercase text-slate-600 mt-1 text-center">
-                    Scontrini
+                    Prezzi
                   </span>
                 </button>
                 {/* Pulsante Archivio Ricette e Appunti */}
@@ -721,46 +779,10 @@ const KeysModal = ({
             </div>
 
             <div className="space-y-3 overflow-y-auto overflow-x-hidden max-h-[calc(var(--lisa-vh,100vh)-var(--lisa-safe-top,0px)-210px)] pr-2">
-              <div className="space-y-2">
-                <button
-                  onClick={() => setShowAppearanceSettings(true)}
-                  className="w-full flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100 active:scale-[0.98] transition-all hover:bg-blue-50"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-lg">🎨</span>
-                    <span className="text-[11px] font-black uppercase text-slate-700">Aspetto e tema</span>
-                  </div>
-                  <span className="text-slate-400">›</span>
-                </button>
-
-                <button
-                  onClick={() => setShowAiSettings(true)}
-                  className="w-full flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100 active:scale-[0.98] transition-all hover:bg-blue-50"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-lg">🤖</span>
-                    <span className="text-[11px] font-black uppercase text-slate-700">
-                      Intelligenza artificiale
-                    </span>
-                  </div>
-                  <span className="text-slate-400">›</span>
-                </button>
-
-                <button
-                  onClick={() => setShowProductStoreSettings(true)}
-                  className="w-full flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100 active:scale-[0.98] transition-all hover:bg-blue-50"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-lg">🏪</span>
-                    <span className="text-[11px] font-black uppercase text-slate-700">
-                      Prodotti e Negozi
-                    </span>
-                  </div>
-                  <span className="text-slate-400">›</span>
-                </button>
-              </div>
-
-              <div className="mt-3 p-3 bg-slate-50 rounded-xl border border-slate-100">
+              {/* Le sezioni Aspetto, IA e Prodotti sono ora accessibili solo tramite props dirette (es. showAiSettings), 
+                  i pulsanti di navigazione sono stati nascosti per pulizia della modale Chiavi */}
+              
+              <div className="mt-0 p-3 bg-slate-50 rounded-xl border border-slate-100">
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-1.5">
                     <span className="text-sm">🔑</span>
@@ -852,7 +874,8 @@ const KeysModal = ({
                   aria-label="Codice Fiscale Personale"
                 />
                 <div className="mt-2 text-[9px] text-slate-500 leading-tight">
-                  Utilizzato per l'emissione di scontrini parlanti e detrazioni fiscali.
+                  Utilizzato per l'emissione di scontrini parlanti e detrazioni
+                  fiscali.
                 </div>
               </div>
 
@@ -881,7 +904,8 @@ const KeysModal = ({
                   aria-label="Codice Lotteria Scontrini"
                 />
                 <div className="mt-2 text-[9px] text-slate-500 leading-tight">
-                  Il codice alfanumerico per partecipare alla lotteria degli scontrini.
+                  Il codice alfanumerico per partecipare alla lotteria degli
+                  scontrini.
                 </div>
               </div>
             </div>
@@ -889,7 +913,7 @@ const KeysModal = ({
         )}
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };
 

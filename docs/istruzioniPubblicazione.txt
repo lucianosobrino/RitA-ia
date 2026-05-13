@@ -16,7 +16,11 @@ Installazione sul telefono:
 .\gradlew.bat installDebug
 
 Allineamento GitHub:
+git add .
 git ac "Messaggio"
 git push
+
+Batch:
+pubblica.bat  (esegue gli npm, npx e gradlew per APK)
 
 

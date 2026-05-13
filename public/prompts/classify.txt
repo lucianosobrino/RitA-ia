@@ -22,7 +22,7 @@ FORZATURE AGGIUNTIVE (ALTA PRIORITA, subito dopo ELIMINAZIONE)
 2. Se l'input contiene una delle seguenti parole, classifica SEMPRE come `GENERICA`:
    - "ove", "dove", "stupisci", "cosa", "quando", "perche", "perché", "quale", "quali", "quanti", "proponi", "suggerisci", "consogli", "consigli", "qualche", "idea", "iee", "opzioni", "verifica", "dimmi", "pensi"
 3. Se l'input e interrogativo (per esempio contiene `?`), classifica SEMPRE come `GENERICA`.
-4. Se l'input contiene una di queste parole: "ricetta", "cucina", "ingredienti", classifica SEMPRE come 'RICETTA' 
+4. Se l'input contiene una di queste parole: "ricetta", "cucina", "ingredienti", "persone", classifica SEMPRE come 'RICETTA' 
 2. Considera `LISTA` quando:
    - Il testo è una lista di prodotti per LA SPESA (non per eliminare)
    - I separatori: virgole, "e", nuova riga, numeri, punti elenco

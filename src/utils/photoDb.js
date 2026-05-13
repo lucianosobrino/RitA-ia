@@ -20,14 +20,55 @@ export const openReceiptPhotoDb = () => {
   return receiptPhotoDbPromise;
 };
 
-export const saveReceiptPhotoToDb = async (recordId, dataUrl) => {
+export const saveReceiptPhotoToDb = async (recordId, dataUrl, extraFields = {}) => {
   if (!recordId || !dataUrl) return;
   const db = await openReceiptPhotoDb();
   await new Promise((resolve, reject) => {
     const tx = db.transaction("photos", "readwrite");
-    tx.objectStore("photos").put({ id: String(recordId), dataUrl: String(dataUrl), savedAt: Date.now() });
+    tx.objectStore("photos").put({ 
+      id: String(recordId), 
+      dataUrl: String(dataUrl), 
+      savedAt: Date.now(),
+      ...extraFields 
+    });
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error || new Error("Errore salvataggio foto"));
+  });
+};
+
+export const listAllPhotos = async () => {
+  const db = await openReceiptPhotoDb();
+  return await new Promise((resolve, reject) => {
+    const tx = db.transaction("photos", "readonly");
+    const req = tx.objectStore("photos").getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error || new Error("Errore lettura lista foto"));
+  });
+};
+
+export const updatePhotoStatus = async (recordId, fields = {}) => {
+  if (!recordId) return;
+  const db = await openReceiptPhotoDb();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction("photos", "readwrite");
+    const store = tx.objectStore("photos");
+    const getReq = store.get(String(recordId));
+    
+    getReq.onsuccess = () => {
+      const data = getReq.result;
+      if (data) {
+        Object.assign(data, fields);
+        if (fields.processed === true) {
+          data.processedAt = Date.now();
+        } else if (fields.processed === false) {
+          data.processedAt = null;
+        }
+        store.put(data);
+      }
+    };
+    
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error || new Error("Errore aggiornamento stato foto"));
   });
 };
 

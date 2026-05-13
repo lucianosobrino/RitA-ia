@@ -51,30 +51,31 @@ export function getPriceHistoryForProduct(productName, productPriceHistoryIndex,
   const normalizedName = normalizeForProductMatch(productName);
   if (!normalizedName || !productPriceHistoryIndex) return [];
 
+  const byId = new Map();
+
+  // Inseriamo sempre i match esatti per primi (o comunque inclusi)
   const directRows = productPriceHistoryIndex.get(normalizedName) || [];
-  const isExactDescriptionRow = (row) => {
-    const explicitDescriptions = [
-      String(row?.description || "").trim(),
-      String(row?.altDescription || "").trim(),
-    ]
-      .map((value) => normalizeForProductMatch(value))
-      .filter(Boolean);
-    return explicitDescriptions.includes(normalizedName);
-  };
+  directRows.forEach(row => byId.set(row.id, row));
 
-  const baseRows = mode === "exact" ? directRows.filter(isExactDescriptionRow) : directRows;
-  const byId = new Map(baseRows.map((row) => [row.id, row]));
-
-  if (mode === "similar") {
-    productPriceHistoryIndex.forEach((rows, key) => {
-      const score = scoreProductMatch(productName, key);
-      if (score >= 0.6) {
-        rows.forEach((row) => {
-          if (!byId.has(row.id)) byId.set(row.id, row);
-        });
-      }
-    });
-  }
+  // Inseriamo i match simili (score >= 0.6) o che puntano allo stesso linkedName
+  productPriceHistoryIndex.forEach((rows, key) => {
+    const score = scoreProductMatch(productName, key);
+    if (score >= 0.6) {
+      rows.forEach((row) => byId.set(row.id, row));
+    } else {
+      // Controllo se tra le righe ce n'è una che punta esplicitamente a questo prodotto
+      rows.forEach((row) => {
+        if (!byId.has(row.id)) {
+          const explicit = [row.description, row.altDescription, row.linkedName]
+            .map(normalizeForProductMatch)
+            .filter(Boolean);
+          if (explicit.includes(normalizedName)) {
+            byId.set(row.id, row);
+          }
+        }
+      });
+    }
+  });
 
   return Array.from(byId.values()).sort((a, b) => {
     const timeA = Date.parse(a.date || 0) || 0;

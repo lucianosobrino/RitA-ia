@@ -2,6 +2,20 @@
 
 Questo file contiene le modifiche principali del progetto LiSA-capacitor.
 
+## [28.1.0] - 2026-05-09
+
+### Highlights
+- Migliorata la gestione delle ricette social e dei codici a barre per le carte fedeltà.
+
+### Added
+- Possibilità di rimuovere gli ingredienti dalla lista della spesa quando si elimina una ricetta social (opzione "Suggerimento + Ingredienti").
+- Logica intelligente di rimozione ingredienti: vengono rimossi solo gli ingredienti legati esclusivamente alla ricetta eliminata.
+
+### Fixed
+- Risolto problema nella generazione dei codici a barre: ora il formato (es. QR Code) viene rispettato correttamente indipendentemente dal maiuscolo/minuscolo inserito.
+- Allineate le etichette dei formati barcode per una migliore leggibilità.
+- Refactor di `removeActiveRecipe` per garantire coerenza tra i riferimenti alle ricette negli articoli.
+
 ## [27.19.0] - 2026-03-17
 
 ### Highlights

@@ -14,7 +14,7 @@ const GenericConfirmModal = ({
   if (!show || typeof document === 'undefined') return null;
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[15000] flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[3000000] flex items-center justify-center p-4">
       <div 
         className="lisa-surface rounded-[2rem] w-full max-w-sm p-6 sm:p-8 text-center shadow-2xl flex flex-col animate-in fade-in zoom-in-95 duration-200"
         style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - var(--lisa-safe-bottom, 0px) - 2rem)" }}

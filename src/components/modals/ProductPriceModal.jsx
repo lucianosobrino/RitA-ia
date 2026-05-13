@@ -13,10 +13,43 @@ const ProductPriceModal = ({
   selectedProductPriceLevelByRowId,
   formatEuroAmount
 }) => {
+  const [searchTerm, setSearchTerm] = React.useState("");
+
   if (!showProductPriceModal || typeof document === 'undefined') return null;
 
+  const getPriceBgColor = (score) => {
+    if (score === null || score === undefined || isNaN(score)) return "white";
+    
+    let r, g, b;
+    if (score <= 0.5) {
+      // Emerald 50 (236, 253, 245) to Amber 50 (255, 251, 235)
+      const ratio = score * 2;
+      r = Math.floor(236 + (255 - 236) * ratio);
+      g = Math.floor(253 + (251 - 253) * ratio);
+      b = Math.floor(245 + (235 - 245) * ratio);
+    } else {
+      // Amber 50 (255, 251, 235) to Rose 50 (255, 241, 242)
+      const ratio = (score - 0.5) * 2;
+      r = Math.floor(255 + (255 - 255) * ratio);
+      g = Math.floor(251 + (241 - 251) * ratio);
+      b = Math.floor(235 + (242 - 235) * ratio);
+    }
+    return `rgba(${r}, ${g}, ${b}, 0.7)`;
+  };
+
+  const filteredRows = selectedProductPriceRows.filter(row => {
+    if (!searchTerm.trim()) return true;
+    const term = searchTerm.toLowerCase();
+    return (
+      (row.description || "").toLowerCase().includes(term) ||
+      (row.altDescription || "").toLowerCase().includes(term) ||
+      (row.linkedName || "").toLowerCase().includes(term) ||
+      (row.store || "").toLowerCase().includes(term)
+    );
+  });
+
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[15000] flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100000] flex items-center justify-center p-3 sm:p-4">
       <div 
         className="bg-white w-full max-w-lg rounded-[2rem] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - var(--lisa-safe-bottom, 0px) - 2rem)" }}
@@ -30,28 +63,40 @@ const ProductPriceModal = ({
         </div>
 
         <div className="flex-1 overflow-y-auto p-4">
-          <div className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-2">
-            <div className="text-[9px] font-black uppercase tracking-wide text-slate-500 mb-1">Filtro confronto prezzi</div>
-            <div className="grid grid-cols-2 gap-1">
-              <button
-                type="button"
-                onClick={() => setSelectedProductPriceMatchMode("similar")}
-                className={`rounded-lg px-2 py-1.5 text-[10px] font-black uppercase tracking-wide border transition-all ${selectedProductPriceMatchMode === "similar" ? "bg-emerald-600 text-white border-emerald-600 shadow-sm" : "bg-white text-slate-700 border-slate-200"}`}
-              >
-                Prodotti simili
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedProductPriceMatchMode("exact")}
-                className={`rounded-lg px-2 py-1.5 text-[10px] font-black uppercase tracking-wide border transition-all ${selectedProductPriceMatchMode === "exact" ? "bg-blue-600 text-white border-blue-600 shadow-sm" : "bg-white text-slate-700 border-slate-200"}`}
-              >
-                Stessa descrizione
-              </button>
+          <div className="mb-3">
+            <div className="relative">
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Filtra per descrizione o negozio..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all pl-10"
+              />
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </div>
+              {searchTerm && (
+                <button
+                  onClick={() => setSearchTerm("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                >
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              )}
             </div>
           </div>
 
-          {selectedProductPriceRows.length === 0 ? (
-            <div className="text-center text-[11px] text-slate-400 py-12 italic">Nessun valore economico rilevato per questo prodotto.</div>
+          {filteredRows.length === 0 ? (
+            <div className="text-center text-[11px] text-slate-400 py-12 italic">
+              {selectedProductPriceRows.length === 0 
+                ? "Nessun valore economico rilevato per questo prodotto." 
+                : "Nessun risultato corrisponde al filtro."}
+            </div>
           ) : (
             <div className="overflow-hidden rounded-xl border border-slate-200">
               <div className="grid grid-cols-[75px_1fr_auto] gap-2 bg-slate-100 px-3 py-2 text-[9px] font-black uppercase tracking-wide text-slate-500">
@@ -60,20 +105,18 @@ const ProductPriceModal = ({
                 <span className="text-right">Prezzo</span>
               </div>
               <div className="divide-y divide-slate-100">
-                {selectedProductPriceRows.map((row) => {
+                {filteredRows.map((row) => {
                   const storeObj = findStoreByName(row.store);
                   const cardImg = storeObj?.fidelityFrontPhoto;
                   const logoSrc = storeObj?.logoUrl;
-                  const level = selectedProductPriceLevelByRowId.get(row.id);
-                  const rowLevelClass = !level
-                    ? "bg-white"
-                    : level === "best"
-                      ? "bg-emerald-50/50"
-                      : level === "worst"
-                        ? "bg-rose-50/50"
-                        : "bg-amber-50/50";
+                  const levelScore = selectedProductPriceLevelByRowId.get(row.id);
+                  const rowBgColor = getPriceBgColor(levelScore);
                   return (
-                    <div key={row.id} className={`grid grid-cols-[75px_1fr_auto] gap-2 px-3 py-2.5 text-[10px] text-slate-700 items-start ${rowLevelClass}`}>
+                    <div 
+                      key={row.id} 
+                      className="grid grid-cols-[75px_1fr_auto] gap-2 px-3 py-2.5 text-[10px] text-slate-700 items-start"
+                      style={{ backgroundColor: rowBgColor }}
+                    >
                       <span className="font-bold pt-0.5 text-slate-500">{row.date || "-"}</span>
                       <div className="min-w-0">
                         <div className="font-bold text-slate-800 break-words leading-tight flex items-center gap-1.5">

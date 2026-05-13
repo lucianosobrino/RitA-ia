@@ -149,23 +149,33 @@ export const useReceipts = ({
     setStoreGeoErrorDetails("");
 
     try {
-      await ensureGeolocationPermission();
-      const pos = await getCurrentPositionAsync();
-      const lat = Number(pos?.coords?.latitude);
-      const lon = Number(pos?.coords?.longitude);
-
-      if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-        setStoreGeoInfo("Geolocalizzazione non disponibile.\n\nControlla che il GPS sia attivo e riprova.");
-        setStoreGeoErrorDetails("Posizione non disponibile: il dispositivo non ha fornito coordinate valide.");
-        return;
+      let lat = NaN;
+      let lon = NaN;
+      
+      try {
+        await ensureGeolocationPermission();
+        const pos = await getCurrentPositionAsync();
+        lat = Number(pos?.coords?.latitude);
+        lon = Number(pos?.coords?.longitude);
+      } catch (geoErr) {
+        console.warn("[analyzeStorePhoto] Errore geolocalizzazione:", geoErr);
       }
 
-      const nearbyStores = await fetchNearbyStores(lat, lon, selectedRadius);
-      setStoreSuggestions(nearbyStores);
+      if (Number.isFinite(lat) && Number.isFinite(lon)) {
+        const nearbyStores = await fetchNearbyStores(lat, lon, selectedRadius);
+        setStoreSuggestions(nearbyStores);
 
-      setStoreGeoInfo(
-        `Geolocalizzazione rilevata: ${lat.toFixed(5)}, ${lon.toFixed(5)} · ${nearbyStores.length} negozi trovati entro ${(selectedRadius / 1000).toFixed(1)} km`,
-      );
+        setStoreGeoInfo(
+          `Geolocalizzazione rilevata: ${lat.toFixed(5)}, ${lon.toFixed(5)} · ${nearbyStores.length} negozi trovati entro ${(selectedRadius / 1000).toFixed(1)} km`,
+        );
+      } else {
+        // Se la geoloc fallisce, NON interrompiamo l'esecuzione ma proseguiamo senza suggerimenti
+        setStoreSuggestions([]);
+        setStoreGeoInfo(
+          "Geolocalizzazione non disponibile. Puoi comunque procedere selezionando il negozio manualmente.",
+        );
+        setStoreGeoErrorDetails("Il dispositivo non ha fornito coordinate GPS valide.");
+      }
     } catch (err) {
       let userMsg = "Ricerca negozi in zona non disponibile.";
       let details = "";
@@ -486,7 +496,9 @@ export const useReceipts = ({
           date: recordDate,
           store: recordStore,
           totalPrice: Number(entry?.prezzoComplessivo),
-          unitPrice: String(entry?.prezzoUnitario || "").trim(),
+          unitPrice: (Number.isFinite(entry?.prezzoUnitarioCalcolato) && formatUnitPriceLabel)
+            ? formatUnitPriceLabel(entry.prezzoUnitarioCalcolato, entry.qtyUnit || "pz")
+            : String(entry?.prezzoUnitario || "").trim(),
           unitPriceValue: Number.isFinite(Number(entry?.prezzoUnitarioCalcolato)) ? Number(entry?.prezzoUnitarioCalcolato) : null,
           description,
           altDescription,
@@ -546,15 +558,13 @@ export const useReceipts = ({
     const byId = new Map();
     rows.forEach((r) => {
       const p = r.totalPrice;
-      let lvl = "mid";
+      let score = 0.5;
       if (maxP > minP) {
-        const norm = (p - minP) / (maxP - minP);
-        if (norm <= 0.33) lvl = "best";
-        else if (norm >= 0.66) lvl = "worst";
+        score = (p - minP) / (maxP - minP);
       } else if (Number.isFinite(p)) {
-        lvl = "best";
+        score = 0;
       }
-      byId.set(r.id, lvl);
+      byId.set(r.id, score);
     });
     return byId;
   }, [selectedProductPriceRows]);

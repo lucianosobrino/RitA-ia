@@ -13,7 +13,7 @@ const StorePhoneModal = ({
   if (!showStorePhoneModal || !selectedStoreDetail) return null;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[141] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[3000000] flex items-center justify-center p-6">
       <div className="bg-white rounded-[2rem] w-full max-w-sm p-5 shadow-2xl">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-black uppercase tracking-wide">Telefono negozio</h4>

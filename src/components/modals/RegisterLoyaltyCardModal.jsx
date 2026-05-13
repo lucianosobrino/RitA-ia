@@ -63,7 +63,6 @@ const RegisterLoyaltyCardModal = ({
         />
 
         <div className="flex items-center justify-between mb-4">
-          {renderModalHelpButton("register-loyalty-modal", "Aiuto: Registra carta fedeltà")}
           <h3 className="flex-1 text-center text-base font-black uppercase italic tracking-tight text-inherit">
             {registerLoyaltyEditTargetKey ? "Modifica carta fedeltà" : "Registra carta fedeltà"}
           </h3>
@@ -160,13 +159,13 @@ const RegisterLoyaltyCardModal = ({
                   className="w-full lisa-input-box border border-slate-200/10 rounded-xl px-2 py-2 text-sm font-bold text-inherit outline-none"
                 >
                   <option value="">Auto/Sconosciuto</option>
-                  <option value="EAN_13">EAN-13</option>
-                  <option value="CODE_128">Code 128</option>
-                  <option value="QR_CODE">QR Code</option>
-                  <option value="CODE_39">Code 39</option>
-                  <option value="EAN_8">EAN-8</option>
-                  <option value="UPC_A">UPC-A</option>
-                  <option value="ITF">ITF</option>
+                  <option value="ean_13">EAN-13</option>
+                  <option value="code_128">Code 128</option>
+                  <option value="qr_code">QR Code</option>
+                  <option value="code_39">Code 39</option>
+                  <option value="ean_8">EAN-8</option>
+                  <option value="upc_a">UPC-A</option>
+                  <option value="itf">ITF</option>
                 </select>
               </div>
             </div>

@@ -1,5 +1,5 @@
-import React from 'react';
-import ReactDOM from 'react-dom';
+import React from "react";
+import ReactDOM from "react-dom";
 
 const CategoryManagerModal = ({
   showCategoryManager,
@@ -17,12 +17,13 @@ const CategoryManagerModal = ({
   isEditing,
   setEditingCategory,
   setIconWasManuallyEdited,
-  CATEGORIES
+  CATEGORIES,
+  renderModalCloseButton
 }) => {
   const [showIconPicker, setShowIconPicker] = React.useState(false);
   const [iconSearch, setIconSearch] = React.useState("");
 
-  if (!showCategoryManager || typeof document === 'undefined') return null;
+  if (!showCategoryManager || typeof document === "undefined") return null;
 
   // Lista icone con parole chiave per la ricerca - TUTTE CORRETTE CON EMOJI
   const quickIcons = [
@@ -97,16 +98,28 @@ const CategoryManagerModal = ({
     { char: "🍼", tags: "biberon latte milk neonato baby" },
     { char: "🍵", tags: "te tea bevanda drink" },
     { char: "🍶", tags: "sake alcol bevanda drink" },
-    { char: "🍾", tags: "champagne spumante alcol bevanda drink festeggiamento celebration" },
+    {
+      char: "🍾",
+      tags: "champagne spumante alcol bevanda drink festeggiamento celebration",
+    },
     { char: "🍸", tags: "cocktail alcol bevanda drink" },
     { char: "🍹", tags: "cocktail bevanda drink tropicale" },
-    { char: "🍻", tags: "birre beers alcol bevanda drink festeggiamento celebration" },
-    { char: "🥂", tags: "brindisi cheers alcol bevanda drink festeggiamento celebration" },
+    {
+      char: "🍻",
+      tags: "birre beers alcol bevanda drink festeggiamento celebration",
+    },
+    {
+      char: "🥂",
+      tags: "brindisi cheers alcol bevanda drink festeggiamento celebration",
+    },
     { char: "🥃", tags: "whisky alcol bevanda drink" },
     { char: "🧃", tags: "succo juice bevanda drink" },
     { char: "🧉", tags: "mate bevanda drink" },
     { char: "🥢", tags: "bacchette chopsticks orientale" },
-    { char: "🍽️", tags: "piatto plate cena dinner pranzo lunch posate cutlery" },
+    {
+      char: "🍽️",
+      tags: "piatto plate cena dinner pranzo lunch posate cutlery",
+    },
     { char: "🍴", tags: "forchetta fork coltello knife posate cutlery" },
     { char: "🥄", tags: "cucchiaio spoon posate cutlery" },
     { char: "🔪", tags: "coltello knife cucina kitchen" },
@@ -144,7 +157,10 @@ const CategoryManagerModal = ({
     { char: "🫘", tags: "fagioli beans dispensa pantry" },
     { char: "🌰", tags: "castagna chestnut" },
     { char: "🧼", tags: "sapone soap igiene hygiene pulizia cleaning" },
-    { char: "🧻", tags: "carta igienica toilet paper casa home igiene hygiene" },
+    {
+      char: "🧻",
+      tags: "carta igienica toilet paper casa home igiene hygiene",
+    },
     { char: "🧴", tags: "lozione lotion crema igiene hygiene" },
     { char: "🧺", tags: "cesto basket bucato laundry casa home" },
     { char: "🧹", tags: "scopa broom pulizia cleaning casa home" },
@@ -165,14 +181,20 @@ const CategoryManagerModal = ({
     { char: "🪛", tags: "cacciavite screwdriver attrezzi tools" },
     { char: "🔧", tags: "chiave inglese wrench attrezzi tools" },
     { char: "🪜", tags: "scala ladder casa home" },
-    { char: "🪠", tags: "sturalavandini plunger pulizia cleaning bagno bathroom" },
+    {
+      char: "🪠",
+      tags: "sturalavandini plunger pulizia cleaning bagno bathroom",
+    },
     { char: "🛀", tags: "bagno bath igiene hygiene" },
     { char: "🪣", tags: "secchio bucket pulizia cleaning" },
     { char: "🧽", tags: "spugna sponge pulizia cleaning" },
     { char: "🪤", tags: "trappola trap casa home" },
     { char: "📦", tags: "pacco box spedizione shipping" },
     { char: "📁", tags: "cartella folder documenti documents ufficio office" },
-    { char: "💊", tags: "pillola pill medicina medicine salute health farmacia pharmacy" },
+    {
+      char: "💊",
+      tags: "pillola pill medicina medicine salute health farmacia pharmacy",
+    },
     { char: "🩹", tags: "cerotto bandage salute health farmacia pharmacy" },
     { char: "🩺", tags: "stetoscopio stethoscope medico doctor salute health" },
     { char: "🪴", tags: "pianta plant casa home giardino garden" },
@@ -254,48 +276,41 @@ const CategoryManagerModal = ({
     { char: "💸", tags: "soldi volanti money" },
     { char: "💳", tags: "carta credito credit card pagamenti payments" },
     { char: "🧾", tags: "scontrino receipt pagamenti payments" },
-    { char: "💹", tags: "grafico chart borsa stock market" }
+    { char: "💹", tags: "grafico chart borsa stock market" },
   ];
 
-  const filteredIcons = quickIcons.filter(icon => 
-    icon.tags.toLowerCase().includes(iconSearch.toLowerCase()) || 
-    icon.char.includes(iconSearch)
+  const filteredIcons = quickIcons.filter(
+    (icon) =>
+      icon.tags.toLowerCase().includes(iconSearch.toLowerCase()) ||
+      icon.char.includes(iconSearch),
   );
 
   // Unifica e ordina i reparti, filtrando quelli non validi
   const allCategories = [
     ...CATEGORIES,
-    ...categories.filter(c => !CATEGORIES.some(sys => sys.id === c.id))
+    ...categories.filter((c) => !CATEGORIES.some((sys) => sys.id === c.id)),
   ]
-  .filter(c => c && c.name && String(c.name).trim() !== "")
-  .sort((a, b) => {
-    const nameA = String(a?.name || "").toUpperCase();
-    const nameB = String(b?.name || "").toUpperCase();
-    if (nameA === "ALTRO") return 1;
-    if (nameB === "ALTRO") return -1;
-    return (a?.name || "").localeCompare(b?.name || "", "it");
-  });
+    .filter((c) => c && c.name && String(c.name).trim() !== "")
+    .sort((a, b) => {
+      const nameA = String(a?.name || "").toUpperCase();
+      const nameB = String(b?.name || "").toUpperCase();
+      if (nameA === "ALTRO") return 1;
+      if (nameB === "ALTRO") return -1;
+      return (a?.name || "").localeCompare(b?.name || "", "it");
+    });
 
   return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-3 sm:p-4">
       <div
         className="relative lisa-surface rounded-[2.5rem] w-full max-w-md p-5 sm:p-6 shadow-2xl flex flex-col"
-        style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - 0.75rem)" }}
+        style={{
+          maxHeight:
+            "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - 0.75rem)",
+        }}
       >
-        <button
-          onClick={() => setShowCategoryManager(false)}
-          className={`absolute top-3 right-3 ${modalTopIconButtonClass}`}
-          title="Chiudi"
-          aria-label="Chiudi"
-        >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
+        {renderModalCloseButton(() => setShowCategoryManager(false))}
 
         <div className="flex items-center justify-between mb-4">
-          {renderModalHelpButton("category-manager-modal", "Aiuto: Gestione Reparti")}
           <h3 className="flex-1 text-center text-lg font-black text-inherit uppercase italic">
             Gestione Reparti
           </h3>
@@ -305,15 +320,17 @@ const CategoryManagerModal = ({
         <div className="space-y-3 mb-4">
           <div className="flex gap-2 items-center">
             <div className="relative shrink-0">
-              <div 
+              <div
                 onClick={() => setShowIconPicker(!showIconPicker)}
                 className="w-12 h-11 bg-slate-50 border-2 border-slate-100 rounded-xl flex items-center justify-center text-xl cursor-pointer hover:border-blue-400 transition-colors shadow-sm"
               >
                 {tempCategoryIcon || "📁"}
               </div>
-              <div className="absolute -bottom-4 left-0 right-0 text-center text-[8px] font-black uppercase text-slate-400">Icona</div>
+              <div className="absolute -bottom-4 left-0 right-0 text-center text-[8px] font-black uppercase text-slate-400">
+                Icona
+              </div>
             </div>
-            
+
             <input
               type="text"
               value={tempCategoryName}
@@ -331,13 +348,29 @@ const CategoryManagerModal = ({
               >
                 {isEditing ? (
                   <div className="flex items-center gap-1">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3.5">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="14"
+                      height="14"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3.5"
+                    >
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
-                    <span className="text-[9px] font-black uppercase">SALVA</span>
+                    <span className="text-[9px] font-black uppercase">
+                      SALVA
+                    </span>
                   </div>
                 ) : (
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                  >
                     <line x1="12" y1="5" x2="12" y2="19" />
                     <line x1="5" y1="12" x2="19" y2="12" />
                   </svg>
@@ -353,7 +386,14 @@ const CategoryManagerModal = ({
                   className="bg-slate-100 text-slate-500 w-9 h-9 flex items-center justify-center rounded-xl active:scale-95 transition-all shadow-sm"
                   title="Annulla"
                 >
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3.5">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3.5"
+                  >
                     <line x1="18" y1="6" x2="6" y2="18" />
                     <line x1="6" y1="6" x2="18" y2="18" />
                   </svg>
@@ -364,17 +404,24 @@ const CategoryManagerModal = ({
         </div>
 
         <div className="flex-1 overflow-y-auto pr-2">
-          <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-3 px-1">Elenco Reparti</div>
+          <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-3 px-1">
+            Elenco Reparti
+          </div>
           <div className="grid grid-cols-2 gap-2">
             {allCategories.map((c) => {
               const isUser = String(c.id).startsWith("user_");
               const isAltro = (c?.name || "").toUpperCase() === "ALTRO";
-              
+
               return (
-                <div key={c.id} className="flex items-center justify-between p-2 lisa-list-surface rounded-xl border border-slate-100/10 group">
+                <div
+                  key={c.id}
+                  className="flex items-center justify-between p-2 lisa-list-surface rounded-xl border border-slate-100/10 group"
+                >
                   <div className="flex items-center gap-2 truncate">
                     <span className="text-lg">{c.icon}</span>
-                    <span className="font-bold text-inherit text-[10px] uppercase truncate">{c.name}</span>
+                    <span className="font-bold text-inherit text-[10px] uppercase truncate">
+                      {c.name}
+                    </span>
                   </div>
                   <div className="flex items-center gap-0.5 shrink-0">
                     {!isAltro && (
@@ -384,7 +431,14 @@ const CategoryManagerModal = ({
                           className="text-slate-400 p-1 hover:bg-slate-100 hover:text-blue-500 rounded-lg transition-colors"
                           title="Modifica"
                         >
-                          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="12"
+                            height="12"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                          >
                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                           </svg>
@@ -394,7 +448,14 @@ const CategoryManagerModal = ({
                           className="text-rose-500 p-1 hover:bg-rose-50 rounded-lg transition-colors"
                           title="Rimuovi"
                         >
-                          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="12"
+                            height="12"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                          >
                             <polyline points="3 6 5 6 21 6" />
                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                           </svg>
@@ -412,7 +473,7 @@ const CategoryManagerModal = ({
       {/* Icon Picker Overlay */}
       {showIconPicker && (
         <div className="fixed inset-0 z-[600] flex items-center justify-center p-4">
-          <div 
+          <div
             className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
             onClick={() => {
               setShowIconPicker(false);
@@ -422,21 +483,30 @@ const CategoryManagerModal = ({
           <div className="relative bg-white rounded-[2.5rem] w-full max-w-md p-6 shadow-2xl flex flex-col max-h-[85vh]">
             <div className="flex flex-col mb-4 px-2 gap-3">
               <div className="flex justify-between items-center">
-                <h4 className="text-sm font-black uppercase italic text-slate-800 tracking-wider">Libreria Icone</h4>
-                <button 
+                <h4 className="text-sm font-black uppercase italic text-slate-800 tracking-wider">
+                  Libreria Icone
+                </h4>
+                <button
                   onClick={() => {
                     setShowIconPicker(false);
                     setIconSearch("");
                   }}
                   className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors"
                 >
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                  >
                     <line x1="18" y1="6" x2="6" y2="18" />
                     <line x1="6" y1="6" x2="18" y2="18" />
                   </svg>
                 </button>
               </div>
-              
+
               <div className="relative">
                 <input
                   type="text"
@@ -447,7 +517,14 @@ const CategoryManagerModal = ({
                   autoFocus
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                  >
                     <circle cx="11" cy="11" r="8" />
                     <line x1="21" y1="21" x2="16.65" y2="16.65" />
                   </svg>
@@ -456,8 +533,12 @@ const CategoryManagerModal = ({
             </div>
 
             <div className="flex-1 overflow-y-auto pr-1">
-              <div 
-                className="grid grid-cols-6 gap-2 pb-6 w-full justify-items-center"
+              <div
+                className="grid grid-cols-6 gap-2 pb-6"
+                style={{
+                  minWidth: 0,
+                  gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
+                }}
               >
                 {filteredIcons.length > 0 ? (
                   filteredIcons.map((icon, idx) => (
@@ -469,8 +550,9 @@ const CategoryManagerModal = ({
                         setShowIconPicker(false);
                         setIconSearch("");
                       }}
-                      className="h-10 w-10 flex items-center justify-center text-xl hover:bg-blue-50 hover:text-blue-600 rounded-xl transition-all active:scale-90 border border-transparent hover:border-blue-100 shadow-sm bg-slate-50/50"
+                      className="flex items-center justify-center text-2xl hover:bg-blue-50 hover:text-blue-600 rounded-xl transition-all active:scale-90 border border-transparent hover:border-blue-100 shadow-sm bg-slate-50/50"
                       title={icon.tags}
+                      style={{ width: "2.5rem", height: "2.5rem", minWidth: 0 }}
                     >
                       {icon.char}
                     </button>
@@ -478,7 +560,9 @@ const CategoryManagerModal = ({
                 ) : (
                   <div className="col-span-full text-center py-10 w-full">
                     <span className="text-4xl mb-3 block">🔎</span>
-                    <p className="text-[10px] font-black uppercase text-slate-400">Nessuna icona trovata</p>
+                    <p className="text-[10px] font-black uppercase text-slate-400">
+                      Nessuna icona trovata
+                    </p>
                   </div>
                 )}
               </div>
@@ -487,7 +571,7 @@ const CategoryManagerModal = ({
         </div>
       )}
     </div>,
-    document.body
+    document.body,
   );
 };
 

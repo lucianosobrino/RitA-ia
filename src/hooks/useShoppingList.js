@@ -32,21 +32,30 @@ export const useShoppingList = ({
     }
   });
 
+  const [manualNames, setManualNames] = useState(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem("chef_manual_names") || "[]"));
+    } catch {
+      return new Set();
+    }
+  });
+
   const persistTimerRef = useRef(null);
 
-  // Effetto per la persistenza automatica degli items
+  // Effetto per la persistenza automatica degli items e manualNames
   useEffect(() => {
     if (persistTimerRef.current) clearTimeout(persistTimerRef.current);
 
     persistTimerRef.current = setTimeout(async () => {
       await storage.setItem("chef_items", JSON.stringify(items));
+      await storage.setItem("chef_manual_names", JSON.stringify(Array.from(manualNames)));
       persistTimerRef.current = null;
     }, 150);
 
     return () => {
       if (persistTimerRef.current) clearTimeout(persistTimerRef.current);
     };
-  }, [items]);
+  }, [items, manualNames]);
 
   // Prodotti locali per autocompletamento (proxy da props)
   const localProducts = useMemo(() => {
@@ -94,6 +103,12 @@ export const useShoppingList = ({
     const norm = (name || "").toLowerCase().trim();
     setItems((prev) => (prev || []).filter((i) => i.name && i.name.toLowerCase().trim() !== norm));
     setCopiedProducts((prev) => (prev || []).filter((p) => p && p.toLowerCase().trim() !== norm));
+    setManualNames((prev) => {
+      if (!prev.has(norm)) return prev;
+      const next = new Set(prev);
+      next.delete(norm);
+      return next;
+    });
     setCategoryMap((prev) => {
       const next = { ...prev };
       delete next[norm];
@@ -166,6 +181,16 @@ export const useShoppingList = ({
     }
 
     rememberProducts([{ name, category: finalCategory }]);
+
+    // Ogni volta che aggiungiamo un prodotto, se è nuovo lo consideriamo "manuale" 
+    // per proteggerlo da future re-normalizzazioni automatiche (es. split di 2 parole)
+    setManualNames((prev) => {
+      if (prev.has(normName)) return prev;
+      const next = new Set(prev);
+      next.add(normName);
+      return next;
+    });
+
     return existingItem;
   };
 
@@ -207,6 +232,13 @@ export const useShoppingList = ({
 
     const oldNorm = getListItemBaseName(targetItem).toLowerCase().trim();
     const newNorm = String(nextIdentity.name || "").toLowerCase().trim();
+
+    // Segna il nuovo nome come "manuale" per evitare re-formattazioni automatiche future
+    setManualNames((prev) => {
+      const next = new Set(prev);
+      next.add(newNorm);
+      return next;
+    });
 
     setItems((prev) =>
       prev.map((item) =>
@@ -257,6 +289,7 @@ export const useShoppingList = ({
   return {
     items,
     setItems,
+    manualNames,
     localProducts,
     rememberProducts,
     deleteProductEverywhere,

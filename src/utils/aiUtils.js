@@ -62,13 +62,30 @@ export function getAiUsageStatsToday() {
     recipe: todayEntries.filter(e => e.phase === 'attempt' && e.taskType === 'recipe').length,
     generic: todayEntries.filter(e => e.phase === 'attempt' && e.taskType === 'generic').length,
     receipts: todayEntries.filter(e => e.phase === 'attempt' && e.taskType === 'receipt').length,
+    scaffali: 0,
     receiptProducts: 0
   };
 
-  // Calcola il totale dei prodotti negli scontrini analizzati con successo oggi
+  // Calcola statistiche dettagliate dai successi
   todayEntries.forEach(e => {
-    if (e.taskType === 'receipt' && e.phase === 'success' && e.itemCount) {
-      stats.receiptProducts += e.itemCount;
+    if (e.phase === 'success') {
+      // Scontrini da ELABORAZIONE IMMAGINI (vision)
+      if (e.taskType === 'vision' && e.imageType === 'scontrino') {
+        stats.receipts++;
+      }
+      
+      // Scaffali da ELABORAZIONE IMMAGINI (vision)
+      if (e.taskType === 'vision' && e.imageType === 'scaffale') {
+        stats.scaffali++;
+      }
+
+      // Prodotti estratti (sia da scontrini che da scaffali)
+      if ((e.taskType === 'receipt' || e.taskType === 'vision') && e.itemCount) {
+        // Solo se è un tipo che estrae prodotti
+        if (e.taskType === 'receipt' || e.imageType === 'scontrino' || e.imageType === 'scaffale') {
+          stats.receiptProducts += e.itemCount;
+        }
+      }
     }
   });
 

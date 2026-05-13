@@ -220,8 +220,8 @@ body.show-splash #root::before {
 
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .main-container {
-    height: var(--lisa-vh, 100vh);
-    min-height: var(--lisa-vh, 100vh);
+    flex: 1;
+    min-height: 0;
     padding-top: 0;
     padding-bottom: 0;
     overflow: hidden;

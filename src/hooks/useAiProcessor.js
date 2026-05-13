@@ -1,5 +1,5 @@
 
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { 
   splitToItems, 
   normalizeProductSpecificity, 
@@ -20,6 +20,7 @@ export const useAiProcessor = ({
   apiKey,
   categoryMap,
   items,
+  manualNames,
   copiedProducts,
   setItems,
   addItem,
@@ -34,6 +35,9 @@ export const useAiProcessor = ({
   handleGeminiUiFailure,
   showEmptyResponseBadge,
   callGenericFallback,
+  setShowModal,
+  setModalContent,
+  setModalTitle,
   setClassificationLabel,
   setShowClassifyToast,
   recipeChannels,
@@ -42,19 +46,32 @@ export const useAiProcessor = ({
   setShowRecipeConfirmModal,
   setTempRecipeData,
   setRecipeTitle,
-  setDeleteModalData,
-  setShowDeleteModal,
+  setPeopleCount,
   setErrorModal,
   categoryOptions,
   toggleItemBought,
   economicoSelectedStore,
   saveProductPriceFromPhoto,
-  autoCheckPhoto
+  autoCheckPhoto,
+  setConfirmConfig
 }) => {
+  const abortControllerRef = useRef(null);
+
+  const cancelAiProcessing = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setIsLoading(false);
+    setShowClassifyToast(false);
+  }, [setIsLoading, setShowClassifyToast]);
 
   const loadPrompt = async (filePath, fallback = "") => {
     try {
-      const response = await fetch(filePath);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      const response = await fetch(filePath, { signal: controller.signal });
+      clearTimeout(timeoutId);
       if (!response.ok) throw new Error("Prompt file not found");
       return await response.text();
     } catch (e) {
@@ -62,6 +79,16 @@ export const useAiProcessor = ({
       return fallback;
     }
   };
+
+  const mapCategory = useCallback((cat) => {
+    if (!cat || cat === "Altro") return "Altro";
+    const isKnown = categoryOptions?.some((c) => c === cat);
+    if (isKnown) return cat;
+    const matching = categoryOptions?.find(
+      (c) => c.toLowerCase() === cat.toLowerCase(),
+    );
+    return matching || "Altro";
+  }, [categoryOptions]);
 
   const addSingleProductToList = useCallback((rawName, bought = false) => {
     const parsedItem = normalizeListItemIdentity(rawName);
@@ -89,6 +116,7 @@ export const useAiProcessor = ({
     }
 
     setIsLoading(true);
+    abortControllerRef.current = new AbortController();
     try {
       const resizedDataUrl = await fileToResizedDataUrl(file, 1400, 0.82);
       const base64 = String(resizedDataUrl || "").includes(",")
@@ -112,7 +140,7 @@ export const useAiProcessor = ({
         "",
         `REPARTI DISPONIBILI: ${categoryOptions?.join(", ") || "Frutta/Verdura, Frigorifero, Macelleria, Gastronomia, Pescheria, Forno/Panificati, Dispensa, Bevande, Casa/Igiene, Surgelati, Altro"}.`,
         "",
-        "Rispondi ESCLUSIVAMENTE con JSON valido.",
+        "Rispondi ESCLUSIVAMENTE with JSON valido.",
         "Formato obbligatorio:",
         "{",
         '  "nome_prodotto": "Tipo + Marca + Variante",',
@@ -133,6 +161,7 @@ export const useAiProcessor = ({
         apiKey,
         taskType: "vision",
         preferMoreCapableModel: true,
+        signal: abortControllerRef.current.signal,
         body: {
           contents: [{
             role: "user",
@@ -145,6 +174,7 @@ export const useAiProcessor = ({
         },
       });
       if (!response.ok || json?.error) {
+        if (json?.error?.message === "Richiesta annullata.") return;
         if (handleGeminiUiFailure({ response, json, model })) return;
         throw new Error(json?.error?.message || "Errore API riconoscimento prodotto");
       }
@@ -184,8 +214,8 @@ export const useAiProcessor = ({
 
       // Se la AI ha suggerito una categoria, la usiamo se non è già mappata
       const norm = productName.toLowerCase();
-      const cat = categoryMap[norm] || parsed?.categoria || "Altro";
-      
+      let cat = categoryMap[norm] || mapCategory(parsed?.categoria);
+
       addItem(productName, parsed?.quantita || "", cat, [], autoCheckPhoto);
 
       // Se è presente un prezzo, gestiamo la registrazione economica
@@ -212,6 +242,7 @@ export const useAiProcessor = ({
     console.log("[DEBUG] processWithAI chiamata", input);
     const query = input.trim();
     const forcedRecipeSource = options?.forcedRecipeSource || null;
+    const forcedRecipeMode = options?.forcedRecipeMode || null;
     const skipHistoryAppend = options?.skipHistory === true;
     if (!query || isLoading) return;
 
@@ -223,7 +254,26 @@ export const useAiProcessor = ({
     }
 
     if (!aiEnabled) {
-      const names = splitToItems(query).map((n) => normalizeProductSpecificity(n));
+      const itemsRaw = splitToItems(query);
+      const isEvidentList = itemsRaw.length > 1 || /\s+e\s+/i.test(query);
+
+      if (!isEvidentList && query.split(/\s+/).length > 3) {
+        setConfirmConfig({
+          show: true,
+          title: "IA non attiva",
+          message:
+            "Senza l'uso dell'intelligenza artificiale non posso elaborare richieste o frasi complesse. Vuoi inserire comunque tutto il testo come un unico prodotto?",
+          danger: false,
+          onConfirm: () => {
+            addSingleProductToList(query);
+            setTextInput("");
+            setConfirmConfig((prev) => ({ ...prev, show: false }));
+          },
+        });
+        return;
+      }
+
+      const names = itemsRaw.map((n) => normalizeProductSpecificity(n));
       if (names.length > 0) {
         const toAsk = [];
         names.forEach((n) => {
@@ -252,6 +302,7 @@ export const useAiProcessor = ({
     }
 
     setIsLoading(true);
+    abortControllerRef.current = new AbortController();
     try {
       const textInput = query.trim();
       if (!textInput) return;
@@ -260,7 +311,7 @@ export const useAiProcessor = ({
       const deleteKeywords =
         /\b(elimina|togli|cancella|rimuovi|butta|togliamo|togliete|tolgo|tolto|rimosso|cancellato|eliminato|buttare|buttato|leva|levare|leviamo|levo|sparire|scomparire|togliere|levato|spunt|spunta|spuntare|spuntato|fatto|preso|ho\s*(?:gia|già)?\s*(?:comprat(?:o|i)?|preso))\b/i;
       const recipeKeywords =
-        /\b(ricetta|ingredienti|preparazione|procedimento|cottura|forno|mescola|recipe|ingredients|preparation|procedure|cooking|oven|mix)\b/;
+        /\b(ricetta|ingredienti|preparazione|procedimento|cottura|forno|mescola|recipe|ingredients|preparation|procedure|cooking|oven|mix|persone|pers)\b/;
       const genericTriggerRegex =
         /\b(ove|dove|stupisci|cosa|quando|perche|perché|quale|quali|quanti|proponi|suggerisci|consogli|consigli|qualche|idea|iee|opzioni|verifica|dimmi|pensi)\b/i;
       const isInterrogative =
@@ -321,7 +372,7 @@ export const useAiProcessor = ({
         setClassificationLabel("LISTA");
         setShowClassifyToast(true);
       } else {
-        let promptFile = "prompts/classify.txt?v=" + Date.now();
+        let promptFile = "prompts/classify.txt";
         const fallbackClassify = `Sei un classificatore. Ricevi il testo: "{{textInput}}". Rispondi SOLO in JSON con una proprietà "categoria" il cui valore sia esattamente uno di: RICETTA, LISTA, ELIMINAZIONE, GENERICA.`;
         const classifyPromptTemplate = await loadPrompt(promptFile, fallbackClassify);
         const classifyPrompt = classifyPromptTemplate.replace("{{textInput}}", textInput);
@@ -329,12 +380,14 @@ export const useAiProcessor = ({
         const { response: classifyResponse, json: classifyJson } = await requestGeminiContent({
           apiKey,
           taskType: "classify",
+          signal: abortControllerRef.current.signal,
           body: {
             contents: [{ role: "user", parts: [{ text: classifyPrompt }] }],
             generationConfig: { responseMimeType: "application/json" },
           },
         });
         if (!classifyResponse.ok || classifyJson?.error) {
+          if (classifyJson?.error?.message === "Richiesta annullata.") return;
           const apiErrorMessage = String(classifyJson?.error?.message || "");
           const invalidKeyError = isAiInvalidKeyError(classifyResponse.status, apiErrorMessage);
 
@@ -435,6 +488,12 @@ export const useAiProcessor = ({
       switch (classification.categoria) {
         case "RICETTA": {
           if (aiEnabled) {
+            // Estrazione automatica del numero di persone dalla query
+            const peopleMatch = textInput.match(/\b(?:per|x)\s+(\d+)\s*(?:persone|pers|pax)?\b/i) || textInput.match(/\b(\d+)\s+(?:persone|pers|pax)\b/i);
+            if (peopleMatch && setPeopleCount) {
+              setPeopleCount(parseInt(peopleMatch[1], 10));
+            }
+
             const requestedRecipeSource = forcedRecipeSource || (() => {
               const sourceText = textInput.toLowerCase();
               const sourceRules = [
@@ -473,18 +532,19 @@ export const useAiProcessor = ({
 
             const recipeModes = {
               it: {
-                short: `Sei un esperto Chef. Rispondi SOLO in JSON: {\n  "source_found": true,\n  "source_note": "",\n  "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],\n  "recipes": [{"title": "Titolo", "query": "chiave ricerca", "search_url": "https://...", "full_text": "procedimento breve, consigli essenziali...", "platform": "nome fonte"}],\n  "alternative_channels": [{"label": "Nome Canale", "domain": "dominio.it", "found": false}]\n}\nCATEGORIE DISPONIBILI: ${catString}.\nLa ricetta deve essere breve, chiara e con almeno un consiglio utile. In "alternative_channels" elenca gli altri canali tematici attivi che non hai usato.`,
-                medium: `Sei un esperto Chef. Rispondi SOLO in JSON: {\n  "source_found": true,\n  "source_note": "",\n  "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],\n  "recipes": [{"title": "Titolo", "query": "chiave ricerca", "search_url": "https://...", "full_text": "procedimento, consigli e tecniche di preparazione dettagliate...", "platform": "nome fonte"}],\n  "alternative_channels": [{"label": "Nome Canale", "domain": "dominio.it", "found": false}]\n}\nCATEGORIE DISPONIBILI: ${catString}.\nLa ricetta deve essere completa, includere consigli utili e tecniche di preparazione dettagliate. In "alternative_channels" elenca gli altri canali tematici attivi che non hai usato.`,
-                full: `Sei un esperto Chef. Rispondi SOLO in JSON: {\n  "source_found": true,\n  "source_note": "",\n  "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],\n  "recipes": [{"title": "Titolo", "query": "chiave ricerca", "search_url": "https://...", "full_text": "procedimento dettagliato, trucchi, varianti, errori comuni, tecniche professionali e curiosità...", "platform": "nome fonte"}],\n  "alternative_channels": [{"label": "Nome Canale", "domain": "dominio.it", "found": false}]\n}\nCATEGORIE DISPONIBILI: ${catString}.\nLa ricetta deve essere professionale, ricca di dettagli tecnici, varianti creative, storia del piatto e trucchi da chef. In "alternative_channels" elenca gli altri canali tematici attivi che non hai usato.`,
+                short: `Sei un esperto Chef. Rispondi SOLO in JSON: {\n  "source_found": true,\n  "source_note": "",\n  "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],\n  "recipes": [{"title": "Titolo", "query": "chiave ricerca", "search_url": "https://...", "full_text": "procedimento breve, consigli essenziali...", "platform": "nome fonte"}],\n  "alternative_channels": [{"label": "Nome Canale", "domain": "dominio.it", "found": false}]\n}\nCATEGORIE DISPONIBILI: ${catString}.\nLa ricetta deve essere breve, chiara e con almeno un consiglio utile. Se l'utente specifica il numero di persone (es: "per 5 persone"), calcola RIGOROSAMENTE le dosi degli ingredienti sia in "add" che in "full_text" per quel numero esatto. In "alternative_channels" elenca gli altri canali tematici attivi che non hai usato.`,
+                medium: `Sei un esperto Chef. Rispondi SOLO in JSON: {\n  "source_found": true,\n  "source_note": "",\n  "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],\n  "recipes": [{"title": "Titolo", "query": "chiave ricerca", "search_url": "https://...", "full_text": "procedimento, consigli e tecniche di preparazione dettagliate...", "platform": "nome fonte"}],\n  "alternative_channels": [{"label": "Nome Canale", "domain": "dominio.it", "found": false}]\n}\nCATEGORIE DISPONIBILI: ${catString}.\nLa ricetta deve essere completa, includere consigli utili e tecniche di preparazione dettagliate. Se l'utente specifica il numero di persone (es: "per 5 persone"), calcola RIGOROSAMENTE le dosi degli ingredienti sia in "add" che in "full_text" per quel numero esatto. In "alternative_channels" elenca gli altri canali tematici attivi che non hai usato.`,
+                full: `Sei un esperto Chef. Rispondi SOLO in JSON: {\n  "source_found": true,\n  "source_note": "",\n  "add": [{"n": "nome", "q": "quantità", "c": "CATEGORIA"}],\n  "recipes": [{"title": "Titolo", "query": "chiave ricerca", "search_url": "https://...", "full_text": "procedimento dettagliato, trucchi, varianti, errori comuni, tecniche professionali e curiosità...", "platform": "nome fonte"}],\n  "alternative_channels": [{"label": "Nome Canale", "domain": "dominio.it", "found": false}]\n}\nCATEGORIE DISPONIBILI: ${catString}.\nLa ricetta deve essere professionale, ricca di dettagli tecnici, varianti creative, storia del piatto e trucchi da chef. Se l'utente specifica il numero di persone (es: "per 5 persone"), calcola RIGOROSAMENTE le dosi degli ingredienti sia in "add" che in "full_text" per quel numero esatto. In "alternative_channels" elenca gli altri canali tematici attivi che non hai usato.`,
               }
             };
-            const currentRecipeMode = recipeModes.it[recipeMode] || recipeModes.it.medium;
+            const currentRecipeMode = recipeModes.it[forcedRecipeMode || recipeMode] || recipeModes.it.medium;
 
             const finalRecipePrompt = `${currentRecipeMode}\n\n${sourceInstruction}\n\nRichiesta: "${textInput}"`;
             
             const { response: recipeResponse, json: recipeJson, model: recipeModel } = await requestGeminiContent({
               apiKey,
               taskType: "recipe",
+              signal: abortControllerRef.current.signal,
               body: {
                 contents: [{ role: "user", parts: [{ text: finalRecipePrompt }] }],
                 generationConfig: { responseMimeType: "application/json" },
@@ -492,6 +552,7 @@ export const useAiProcessor = ({
             });
 
             if (!recipeResponse.ok || recipeJson?.error) {
+              if (recipeJson?.error?.message === "Richiesta annullata.") return;
               if (handleGeminiUiFailure({ response: recipeResponse, json: recipeJson, model: recipeModel })) return;
               showEmptyResponseBadge();
               return;
@@ -501,6 +562,26 @@ export const useAiProcessor = ({
             if (recipeText) {
               try {
                 let data = JSON.parse(recipeText);
+                
+                // Arricchiamo il JSON con info sul canale selezionato se non presenti
+                if (!data.selected_channel) {
+                  if (data.source_found) {
+                    data.selected_channel = {
+                      label: data.recipes?.[0]?.platform || requestedRecipeSource?.label || "Fonte esterna",
+                      domain: requestedRecipeSource?.domain || "",
+                      found: true
+                    };
+                  } else if (requestedRecipeSource) {
+                    data.selected_channel = {
+                      ...requestedRecipeSource,
+                      found: false
+                    };
+                  }
+                }
+
+                data.used_recipe_mode = forcedRecipeMode || recipeMode;
+                data.original_input = textInput;
+
                 setPendingRecipeAdd(data);
                 setRecipeTitle(data.recipes?.[0]?.title || "Ricetta");
                 setTempRecipeData(data);
@@ -517,14 +598,20 @@ export const useAiProcessor = ({
         }
 
         case "LISTA": {
-          const promptFile = "prompts/list.txt?v=" + Date.now();
-          const listPromptTemplate = await loadPrompt(promptFile);
-          if (!listPromptTemplate) {
-             // Fallback se il file prompt list non viene caricato: prova a fare split manuale
-             const names = splitToItems(textInput).map((n) => normalizeProductSpecificity(n));
-             names.forEach(n => addItem(n, "", "Altro"));
-             break;
-          }
+          const promptFile = "prompts/list.txt";
+          const fallbackList = `Analizza il testo fornito ed estrai una lista di prodotti da aggiungere alla spesa.
+Rispondi ESCLUSIVAMENTE con un oggetto JSON nel formato:
+{
+  "add": [
+    {"n": "Nome Prodotto", "q": "quantità/nota", "c": "CATEGORIA"}
+  ]
+}
+CATEGORIE DISPONIBILI (USA ESATTAMENTE QUESTE):
+Frutta/Verdura, Frigorifero, Macelleria, Gastronomia, Pescheria, Forno/Panificati, Dispensa, Bevande, Casa/Igiene, Surgelati, Altro.
+
+INPUT: {{textInput}}`;
+
+          const listPromptTemplate = await loadPrompt(promptFile, fallbackList);
           let listPrompt = listPromptTemplate.replace("{{textInput}}", textInput);
           
           if (Array.isArray(categoryOptions) && categoryOptions.length > 0) {
@@ -536,6 +623,7 @@ export const useAiProcessor = ({
           const { response: listResponse, json: listJson, model: listModel } = await requestGeminiContent({
             apiKey,
             taskType: "list",
+            signal: abortControllerRef.current.signal,
             body: {
               contents: [{ role: "user", parts: [{ text: listPrompt }] }],
               generationConfig: { responseMimeType: "application/json" },
@@ -543,6 +631,7 @@ export const useAiProcessor = ({
           });
 
           if (!listResponse.ok || listJson?.error) {
+            if (listJson?.error?.message === "Richiesta annullata.") return;
             if (handleGeminiUiFailure({ response: listResponse, json: listJson, model: listModel })) return;
             showEmptyResponseBadge();
             return;
@@ -554,8 +643,18 @@ export const useAiProcessor = ({
               const data = JSON.parse(listText);
               if (data.add && Array.isArray(data.add)) {
                 data.add.forEach((i) => {
-                  const parsed = normalizeListItemIdentity(i.n, i.q);
-                  addItem(parsed.name, parsed.note, i.c || "Altro");
+                  const aiFullCombined = (i.n + (i.q ? " " + i.q : "")).toLowerCase().trim();
+                  const aiNameNorm = (i.n || "").toLowerCase().trim();
+                  
+                  // Se l'utente ha salvato questo prodotto a mano in precedenza, non lasciamo che la normalizzazione lo rompa
+                  if (manualNames?.has(aiFullCombined)) {
+                    addItem(aiFullCombined, "", mapCategory(i.c));
+                  } else if (manualNames?.has(aiNameNorm)) {
+                    addItem(i.n, i.q, mapCategory(i.c));
+                  } else {
+                    const parsed = normalizeListItemIdentity(i.n, i.q);
+                    addItem(parsed.name, parsed.note, mapCategory(i.c));
+                  }
                 });
               }
             } catch (e) {
@@ -569,73 +668,13 @@ export const useAiProcessor = ({
         }
 
         case "ELIMINAZIONE": {
-          if (!items || items.length === 0) {
-            showEmptyResponseBadge();
-            break;
-          }
-          const itemsString = items.map((i) => `${i.id}: ${i.name}${i.note ? ` (${i.note})` : ""}`).join("\n");
-          const prompt = `Sei un assistente per la lista della spesa. L'utente vuole eliminare dei prodotti.
-LISTA ATTUALE (formato ID: NOME):
-${itemsString}
-
-RICHIESTA UTENTE: "${textInput}"
-
-Rispondi SOLO in JSON:
-{
-  "delete_ids": [id1, id2, ...],
-  "not_found": ["prodotto1", "prodotto2", ...]
-}
-Regole:
-- delete_ids deve contenere solo gli ID numerici dei prodotti trovati nella lista che l'utente vuole eliminare.
-- not_found deve contenere i nomi dei prodotti che l'utente ha chiesto di eliminare ma che non sono stati trovati.
-- Se l'utente chiede di svuotare la lista o eliminare tutto, metti TUTTI gli ID della lista in delete_ids.
-- Se l'utente usa termini generici come "i prodotti del reparto X", trova tutti i prodotti di quel reparto e metti i loro ID.`;
-
-          const { response: delResponse, json: delJson, model: delModel } = await requestGeminiContent({
-            apiKey,
-            taskType: "delete",
-            body: {
-              contents: [{ role: "user", parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: "application/json" },
-            },
-          });
-
-          if (!delResponse.ok || delJson?.error) {
-            if (handleGeminiUiFailure({ response: delResponse, json: delJson, model: delModel })) return;
-            showEmptyResponseBadge();
-            return;
-          }
-
-          const delText = delJson?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (delText) {
-            try {
-              const data = JSON.parse(delText);
-              // Forza conversione ID a stringa per confronto robusto (alcuni ID potrebbero essere grandi numeri)
-              const deleteIds = (data.delete_ids || []).map(id => String(id));
-              const found = items.filter((i) => deleteIds.includes(String(i.id)));
-              const notFound = data.not_found || [];
-              
-              if (found.length > 0) {
-                found.forEach(i => {
-                  if (!i.bought) {
-                    toggleItemBought(i.id);
-                  }
-                });
-              }
-
-              if (notFound.length > 0) {
-                setDeleteModalData({ found: [], notFound });
-                setShowDeleteModal(true);
-              } else if (found.length === 0) {
-                showEmptyResponseBadge();
-              }
-            } catch (e) {
-              console.error("Delete parse error", e);
-              showEmptyResponseBadge();
-            }
-          } else {
-            showEmptyResponseBadge();
-          }
+          setModalTitle("Cancellazione prodotti");
+          setModalContent(
+            "Per gestire i prodotti nella lista puoi usare due modalità manuali:\n\n" +
+            "1. **Segnalare come preso**: usa la spunta a sinistra del prodotto per indicare che lo hai già acquistato.\n" +
+            "2. **Rimuovere completamente**: usa la funzione di cancellazione (icona cestino) nei tre puntini a destra del prodotto per toglierlo definitivamente dalla lista."
+          );
+          setShowModal(true);
           break;
         }
 
@@ -653,7 +692,7 @@ Regole:
       setIsLoading(false);
       setShowClassifyToast(false);
     }
-  }, [isLoading, aiEnabled, apiKey, items, categoryMap, addItem, copiedProducts, setIsLoading, setHistory, setItems, rememberProducts, setPendingCategoryItems, setCurrentPendingIndex, setCategoryWizardOpen, setTextInput, showApiKeyGuideModal, setShowSettings, requestGeminiContent, handleGeminiUiFailure, showEmptyResponseBadge, callGenericFallback, setClassificationLabel, setShowClassifyToast, recipeChannels, setPendingRecipeAdd, setShowRecipeConfirmModal, setTempRecipeData, setRecipeTitle, setDeleteModalData, setShowDeleteModal, categoryOptions, toggleItemBought]);
+  }, [isLoading, aiEnabled, apiKey, items, categoryMap, addItem, copiedProducts, setIsLoading, setHistory, setItems, rememberProducts, setPendingCategoryItems, setCurrentPendingIndex, setCategoryWizardOpen, setTextInput, showApiKeyGuideModal, setShowSettings, requestGeminiContent, handleGeminiUiFailure, showEmptyResponseBadge, callGenericFallback, setShowModal, setModalContent, setModalTitle, setClassificationLabel, setShowClassifyToast, recipeChannels, setPendingRecipeAdd, setShowRecipeConfirmModal, setTempRecipeData, setRecipeTitle, categoryOptions, toggleItemBought]);
 
   const suggestCategoryIcon = useCallback(async (categoryName) => {
     if (!categoryName || !aiEnabled || !apiKey) return null;
@@ -711,6 +750,7 @@ Regole:
   return {
     processWithAI,
     identifyProductFromPhoto,
+    cancelAiProcessing,
     addSingleProductToList,
     suggestCategoryIcon,
     reassignProducts

@@ -37,6 +37,7 @@ export const useGemini = (apiKey, aiEnabled, appendAiDiagnosticEntry) => {
     preferMoreCapableModel = false,
     allowModelFallback = true,
     minIntervalMs = 3200, // AI_MIN_REQUEST_GAP_MS
+    signal = null,
     ...extraDiagnostics
   }) =>
     enqueueAiRequest(async () => {
@@ -48,6 +49,15 @@ export const useGemini = (apiKey, aiEnabled, appendAiDiagnosticEntry) => {
         json: { error: { message: "Errore API Gemini." } },
         model: modelChain[0] || aiLastModelRef.current,
       };
+
+      if (signal?.aborted) {
+        return {
+          response: { ok: false, status: 0 },
+          json: { error: { message: "Richiesta annullata." } },
+          model: lastResult.model,
+          aborted: true
+        };
+      }
 
       appendAiDiagnosticEntry({
         phase: "queued",
@@ -85,6 +95,15 @@ export const useGemini = (apiKey, aiEnabled, appendAiDiagnosticEntry) => {
           await waitForAiSlot(waitMs);
         }
 
+        if (signal?.aborted) {
+          return {
+            response: { ok: false, status: 0 },
+            json: { error: { message: "Richiesta annullata." } },
+            model,
+            aborted: true
+          };
+        }
+
         let response;
         let json = null;
         const attemptStartedAt = Date.now();
@@ -103,6 +122,7 @@ export const useGemini = (apiKey, aiEnabled, appendAiDiagnosticEntry) => {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body),
+            signal
           });
 
           try {
@@ -111,6 +131,14 @@ export const useGemini = (apiKey, aiEnabled, appendAiDiagnosticEntry) => {
             json = null;
           }
         } catch (networkError) {
+          if (networkError.name === 'AbortError') {
+            return {
+              response: { ok: false, status: 0 },
+              json: { error: { message: "Richiesta annullata." } },
+              model,
+              aborted: true
+            };
+          }
           aiBackoffUntilRef.current = Date.now() + AI_QUOTA_BACKOFF_MS;
           appendAiDiagnosticEntry({
             phase: "network_error",

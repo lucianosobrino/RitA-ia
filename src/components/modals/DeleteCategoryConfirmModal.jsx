@@ -11,7 +11,7 @@ const DeleteCategoryConfirmModal = ({
   if (!showDeleteCatModal || !catToDelete || typeof document === 'undefined') return null;
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[509] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[3000000] flex items-center justify-center p-6">
       <div className="lisa-surface rounded-[2.5rem] w-full max-w-xs p-8 text-center shadow-2xl">
         <h3 className="text-xl font-black mb-2 uppercase italic text-inherit">
           Elimina Reparto

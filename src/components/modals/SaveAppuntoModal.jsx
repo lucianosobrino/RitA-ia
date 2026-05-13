@@ -11,7 +11,7 @@ const SaveAppuntoModal = ({
   if (!showSaveAppuntoModal) return null;
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/60 backdrop-blur-md p-6">
+    <div className="fixed inset-0 z-[3000000] flex items-center justify-center bg-black/60 backdrop-blur-md p-6">
       <div className="lisa-surface w-full max-w-sm rounded-[2rem] shadow-2xl overflow-hidden p-6 border border-slate-100/10">
         
         <div className="text-center mb-6">

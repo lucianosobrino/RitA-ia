@@ -1,0 +1,12 @@
+# Escludi file che appesantirebbero il manuale senza dare valore all'IA
+
+_.png
+_.jpg
+\*.svg
+dist/
+build/
+node_modules/
+android/
+www.sobrino.it/
+www/
+copie/

@@ -1,3 +1,4 @@
+import ReactDOM from 'react-dom';
 import React from 'react';
 
 const ChannelsModal = ({
@@ -6,7 +7,7 @@ const ChannelsModal = ({
   recipeChannels,
   setRecipeChannels,
   DEFAULT_CHANNELS,
-  modalTopIconButtonClass
+  renderModalCloseButton
 }) => {
   if (!showChannelsModal) return null;
 
@@ -28,18 +29,13 @@ const ChannelsModal = ({
     setRecipeChannels(updated);
   };
 
-  return (
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[2000] flex items-center justify-center p-3 sm:p-4">
-      <div className="relative lisa-surface rounded-[2.5rem] w-full max-w-md p-5 sm:p-6 shadow-2xl flex flex-col max-h-[85vh]">
-        <button
-          onClick={() => setShowChannelsModal(false)}
-          className={`absolute top-3 right-3 ${modalTopIconButtonClass}`}
-          title="Chiudi"
-        >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
+  return ReactDOM.createPortal(
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[100000] flex items-center justify-center p-3 sm:p-4">
+      <div 
+        className="relative lisa-surface rounded-[2.5rem] w-full max-w-md p-5 sm:p-6 shadow-2xl flex flex-col"
+        style={{ maxHeight: "calc(var(--lisa-vh, 100vh) * 0.9)" }}
+      >
+        {renderModalCloseButton(() => setShowChannelsModal(false))}
 
         <h3 className="text-center text-lg font-black text-inherit uppercase italic mb-4">
           Canali Ricette
@@ -103,7 +99,8 @@ const ChannelsModal = ({
           </p>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

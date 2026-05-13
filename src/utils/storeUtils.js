@@ -258,27 +258,27 @@ export const normalizeBarcodeFormatValue = (value) => {
   }
 
   const map = {
-    "aztec": "AZTEC",
-    "codabar": "CODABAR",
-    "code128": "CODE_128",
-    "code39": "CODE_39",
-    "code93": "CODE_93",
-    "datamatrix": "DATA_MATRIX",
-    "ean13": "EAN_13",
-    "ean8": "EAN_8",
-    "itf": "ITF",
-    "maxicode": "MAXICODE",
-    "pdf417": "PDF_417",
-    "qrcode": "QR_CODE",
-    "rss14": "RSS_14",
-    "rssexpanded": "RSS_EXPANDED",
-    "upca": "UPC_A",
-    "upce": "UPC_E",
-    "upceanextension": "UPC_EAN_EXTENSION"
+    "aztec": "aztec",
+    "codabar": "codabar",
+    "code128": "code_128",
+    "code39": "code_39",
+    "code93": "code_93",
+    "datamatrix": "data_matrix",
+    "ean13": "ean_13",
+    "ean8": "ean_8",
+    "itf": "itf",
+    "maxicode": "maxicode",
+    "pdf417": "pdf_417",
+    "qrcode": "qr_code",
+    "rss14": "rss_14",
+    "rssexpanded": "rss_expanded",
+    "upca": "upc_a",
+    "upce": "upc_e",
+    "upceanextension": "upc_ean_extension"
   };
 
   const key = raw.toLowerCase().replace(/[^a-z0-9]/g, "");
-  return map[key] || raw.toUpperCase().replace(/[^A-Z0-9_]/g, "_");
+  return map[key] || raw.toLowerCase().replace(/[^a-z0-9_]/g, "_");
 };
 
 /**

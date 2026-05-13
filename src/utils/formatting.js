@@ -45,20 +45,16 @@ export const normalizeProductSpecificity = (rawName) => {
     return clean;
   }
 
-  if (words.length === 2) {
-    return `${words[0]} (${words[1]})`;
-  }
-
   return clean;
 };
 
-export const normalizeListItemIdentity = (rawName, rawNote = "") => {
+export const normalizeListItemIdentity = (rawName, rawNote = null) => {
   const normalized = normalizeProductSpecificity(rawName);
   const parts = splitProductNameAndSpecificity(normalized);
   const fallbackBase = String(rawName || "").trim().replace(/\s+/g, " ");
   const baseName = (parts.baseName || fallbackBase).trim();
-  const manualNote = String(rawNote || "").trim().replace(/\s+/g, " ");
-  const note = manualNote || parts.note || "";
+  const manualNote = rawNote !== null ? String(rawNote).trim().replace(/\s+/g, " ") : null;
+  const note = manualNote !== null ? manualNote : (parts.note || "");
   return {
     name: baseName,
     note,
@@ -96,6 +92,7 @@ export const formatEuroAmount = (val) => {
     style: "currency",
     currency: "EUR",
     minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   });
 };
 

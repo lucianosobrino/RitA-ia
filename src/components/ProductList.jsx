@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
+import { CATEGORIES } from "../App";
 
 const ProductList = ({
   groupedItems,
@@ -27,11 +28,25 @@ const ProductList = ({
   forgetCategory,
   aiRecipes,
   toggleAllCategories,
+  showDepartmentIcons,
+  userCategories,
   children,
 }) => {
   const longPressTimerRef = useRef(null);
   const longPressTriggeredRef = useRef(false);
   const [activeItemMenuId, setActiveItemMenuId] = useState(null);
+
+  const getCategoryIcon = (catName) => {
+    // Cerca tra le categorie di sistema
+    const systemCat = CATEGORIES.find((c) => c.name === catName);
+    if (systemCat) return systemCat.icon;
+
+    // Cerca tra le categorie utente
+    const userCat = (userCategories || []).find((c) => c.name === catName);
+    if (userCat) return userCat.icon;
+
+    return null;
+  };
 
   useEffect(() => {
     if (activeItemMenuId === null) return;
@@ -88,8 +103,15 @@ const ProductList = ({
                 onTouchEnd={endLongPress}
                 className="lisa-list-header w-full flex items-center justify-between px-3 py-1 rounded-t-2xl"
               >
-                <span className="lisa-list-title font-black uppercase tracking-widest text-sm">
-                  {cat} • {list.length}
+                <span className="lisa-list-title font-black uppercase tracking-widest text-sm flex items-center gap-2">
+                  {showDepartmentIcons && (
+                    <span className="text-base leading-none">
+                      {getCategoryIcon(cat) || "📦"}
+                    </span>
+                  )}
+                  <span>
+                    {cat} • {list.length}
+                  </span>
                 </span>
                 <span className="lisa-list-pill rounded-lg px-2 py-1">
                   {collapsedCats[cat] ? (

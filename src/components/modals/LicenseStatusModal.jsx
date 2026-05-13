@@ -1,4 +1,5 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 import { getAiUsageStatsToday } from '../../utils/aiUtils';
 
 const LicenseStatusModal = ({
@@ -23,9 +24,9 @@ const LicenseStatusModal = ({
   const aiStats = getAiUsageStatsToday();
   const isTrial = isTrialActiveFromLicense(licenseStatus);
 
-  return (
+  return ReactDOM.createPortal(
     <div 
-      className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[3000] flex items-center justify-center p-6"
+      className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[1000000] flex items-center justify-center p-6"
       onClick={() => setShowLicenseStatusModal(false)}
     >
       <div 
@@ -100,7 +101,15 @@ const LicenseStatusModal = ({
                         <span className="font-bold text-slate-700">{aiStats.generic}</span>
                       </div>
                       <div className="flex justify-between pt-1 border-t border-slate-200/60 mt-1">
-                        <span>Scontrini analizzati {aiStats.receipts} per prodotti:</span>
+                        <span>Scontrini analizzati:</span>
+                        <span className="font-bold text-slate-700">{aiStats.receipts}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Scaffali analizzati:</span>
+                        <span className="font-bold text-slate-700">{aiStats.scaffali}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Prodotti estratti:</span>
                         <span className="font-bold text-slate-700">{aiStats.receiptProducts}</span>
                       </div>
                     </div>
@@ -152,7 +161,8 @@ const LicenseStatusModal = ({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

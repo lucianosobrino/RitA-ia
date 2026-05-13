@@ -68,11 +68,11 @@ const StoreLoyaltyManagerModal = ({
         className="relative lisa-surface rounded-[2rem] w-full max-w-md p-4 sm:p-5 shadow-2xl flex flex-col"
         style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - var(--lisa-safe-bottom, 0px) - 1.5rem)" }}
       >
+        {renderModalCloseButton(() => {
+          setShowStoreManager(false);
+          setShowLoyaltyManager(false);
+        }, "Chiudi")}
         <div className="flex items-center justify-between mb-3">
-          {renderModalHelpButton(
-            showStoreManager ? "store-manager-modal" : "loyalty-manager-modal",
-            showStoreManager ? "Aiuto: Gestione Negozi" : "Aiuto: Carte Fedeltà"
-          )}
           <div className="flex-1 flex flex-col items-center min-w-0 px-2">
             <h3 className="text-center text-[13px] sm:text-base font-black text-inherit uppercase italic leading-tight">
               {isSelectionMode 
@@ -85,10 +85,6 @@ const StoreLoyaltyManagerModal = ({
               </span>
             )}
           </div>
-          {renderModalCloseButton(() => {
-            setShowStoreManager(false);
-            setShowLoyaltyManager(false);
-          }, "Chiudi")}
         </div>
 
         {showStoreManager ? (

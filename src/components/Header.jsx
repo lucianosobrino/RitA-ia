@@ -44,6 +44,8 @@ const Header = memo(
     setSettingsMenuOpen,
     setShowSettings,
     setShowHistory,
+    setShowPricesModal,
+    setPricesModalCaller,
     setProductManagerOpen,
     setCategoryManagerOpen,
     openStoreManagerFromProductStore,
@@ -53,6 +55,7 @@ const Header = memo(
     setShowArchivioRicetteModal,
     onShowAiLog,
     onShowApiKeyGuide,
+    showAiLoadingModal,
   }) => {
     const {
       authSession,
@@ -216,38 +219,39 @@ const Header = memo(
 
     return (
       <div
-        className="mb-6 backdrop-blur sticky top-0 lisa-sticky-header z-30 pb-2 -mx-4 px-4"
+        className="mb-6 backdrop-blur sticky top-0 lisa-sticky-header z-10 pb-2"
         style={{
-          paddingTop: "calc(max(var(--lisa-safe-top, 0px), env(safe-area-inset-top)) + 0.75rem)",
+          paddingTop: "max(var(--lisa-safe-top, 0px), env(safe-area-inset-top))",
           background:
             "linear-gradient(135deg, var(--lisa-accent-700, #1d4ed8) 0%, var(--lisa-accent-600, #2563eb) 55%, var(--lisa-accent-500, #3b82f6) 100%)",
         }}
       >
-        {/* Contenitore Logo di Sfondo con Ritaglio e Posizionamento Centrale */}
-        {selectedLoyaltyStore?.logoUrl &&
-          !/no_card\.(jpg|jpeg)$/i.test(selectedLoyaltyStore.logoUrl) && (
-            <div className="absolute inset-0 overflow-hidden pointer-events-none select-none rounded-b-xl">
-              <img
-                key={selectedLoyaltyStore.logoUrl}
-                src={selectedLoyaltyStore.logoUrl}
-                alt=""
-                className={`absolute top-1/2 transition-all duration-700 ${animateLogo ? "opacity-40" : "opacity-0"}`}
-                style={{
-                  left: logoCenterX,
-                  height: logoScaleHeight,
-                  transform: animateLogo
-                    ? "translate(-50%, -50%) rotate(-30deg)"
-                    : "translate(-50%, -50%) rotate(0deg) scale(0.8)",
-                  filter: "contrast(1.1) brightness(1.1)",
-                  maxWidth: "none",
-                  backgroundColor: isTransparentPng ? "white" : "transparent",
-                  borderRadius: isTransparentPng ? "4px" : "0",
-                }}
-              />
-            </div>
-          )}
+        <div className="max-w-md mx-auto px-4">
+          {/* Contenitore Logo di Sfondo con Ritaglio e Posizionamento Centrale */}
+          {selectedLoyaltyStore?.logoUrl &&
+            !/no_card\.(jpg|jpeg)$/i.test(selectedLoyaltyStore.logoUrl) && (
+              <div className="absolute inset-0 overflow-hidden pointer-events-none select-none rounded-b-xl">
+                <img
+                  key={selectedLoyaltyStore.logoUrl}
+                  src={selectedLoyaltyStore.logoUrl}
+                  alt=""
+                  className={`absolute top-1/2 transition-all duration-700 ${animateLogo ? "opacity-40" : "opacity-0"}`}
+                  style={{
+                    left: logoCenterX,
+                    height: logoScaleHeight,
+                    transform: animateLogo
+                      ? "translate(-50%, -50%) rotate(-30deg)"
+                      : "translate(-50%, -50%) rotate(0deg) scale(0.8)",
+                    filter: "contrast(1.1) brightness(1.1)",
+                    maxWidth: "none",
+                    backgroundColor: isTransparentPng ? "white" : "transparent",
+                    borderRadius: isTransparentPng ? "4px" : "0",
+                  }}
+                />
+              </div>
+            )}
 
-        <div className="flex items-center justify-between relative z-10">
+          <div className="flex items-center justify-between relative z-10">
           <div className="flex items-center gap-3">
             {/* Titolo */}
             <button
@@ -265,10 +269,11 @@ const Header = memo(
           </div>
 
           {/* Pulsanti azioni */}
-          <div
-            ref={menuRef}
-            className="header-actions-shell shrink-0 relative flex items-center backdrop-blur-sm p-0.5 rounded-xl border shadow-md gap-0"
-          >
+          {!showAiLoadingModal && (
+            <div
+              ref={menuRef}
+              className="header-actions-shell shrink-0 relative flex items-center backdrop-blur-sm p-0.5 rounded-xl border shadow-md gap-0"
+            >
             {/* Visualizzazione (Menu Unificato) */}
             <div className="relative">
               <button
@@ -466,6 +471,39 @@ const Header = memo(
                       </span>
                     </div>
                   </button>
+
+                  {aiEnabled && (
+                    <>
+                      <div className="h-[1px] bg-slate-100 my-1 mx-2"></div>
+                      <button
+                        onClick={() => {
+                          setViewMenuOpen(false);
+                          setPricesModalCaller("shopping-list");
+                          setShowPricesModal(true);
+                        }}
+                        className="w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors whitespace-nowrap"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                          <line x1="7" y1="7" x2="7.01" y2="7" />
+                        </svg>
+                        <span className="text-[10px] font-black uppercase tracking-wide">
+                          Scontrini e Scaffali
+                        </span>
+                      </button>
+                    </>
+                  )}
+
+                  <div className="h-[1px] bg-slate-100 my-1 mx-2"></div>
                 </div>
               )}
             </div>
@@ -753,6 +791,36 @@ const Header = memo(
 
                   <div className="h-[1px] bg-slate-100 my-1 mx-2"></div>
 
+                  {aiEnabled && (
+                    <>
+                      <button
+                        onClick={() => {
+                          setSettingsMenuOpen(false);
+                          setPricesModalCaller("settings");
+                          setShowPricesModal(true);
+                        }}
+                        className="w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                          <line x1="7" y1="7" x2="7.01" y2="7" />
+                        </svg>
+                        <span className="text-[10px] font-black uppercase tracking-wide">
+                          Gestione Prezzi
+                        </span>
+                      </button>
+                    </>
+                  )}
+
                   <button
                     onClick={() => {
                       setSettingsMenuOpen(false);
@@ -784,44 +852,33 @@ const Header = memo(
                     </span>
                   </button>
 
-                  <button
-                    onClick={() => {
-                      setSettingsMenuOpen(false);
-                      setShowSettings(true);
-                      setShowAiSettings(true);
-                    }}
-                    className="w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                    >
-                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.38 0 0 1-7.6 4.7 8.38 8.38 0 0 1-7.6-4.7 8.38 8.38 0 0 1-.9-3.8c0-4.6 3.8-8.3 8.5-8.3s8.5 3.7 8.5 8.3z" />
-                      <path d="M12 11.5a3.5 3.5 0 1 1-3.5-3.5 3.5 3.5 0 0 1 3.5 3.5z" />
-                    </svg>
-                    <span className="text-[10px] font-black uppercase tracking-wide whitespace-nowrap">
-                      Intelligenza artificiale
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setSettingsMenuOpen(false);
-                      setShowEconomicoModal(true);
-                    }}
-                    className="w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
-                  >
-                    <span className="text-lg font-black leading-none w-4 text-center">
-                      €
-                    </span>
-                    <span className="text-[10px] font-black uppercase tracking-wide">
-                      Gestione Economica
-                    </span>
-                  </button>
+                  {aiEnabled && (
+                    <>
+                      <button
+                        onClick={() => {
+                          setSettingsMenuOpen(false);
+                          setShowSettings(true);
+                          setShowAiSettings(true);
+                        }}
+                        className="w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                        >
+                          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.38 0 0 1-7.6 4.7 8.38 8.38 0 0 1-7.6-4.7 8.38 8.38 0 0 1-.9-3.8c0-4.6 3.8-8.3 8.5-8.3s8.5 3.7 8.5 8.3z" />
+                          <path d="M12 11.5a3.5 3.5 0 1 1-3.5-3.5 3.5 3.5 0 0 1 3.5 3.5z" />
+                        </svg>
+                        <span className="text-[10px] font-black uppercase tracking-wide whitespace-nowrap">
+                          Intelligenza artificiale
+                        </span>
+                      </button>
+                    </>
+                  )}
 
                   <div className="h-[1px] bg-slate-100 my-0.5 mx-2"></div>
 
@@ -1076,7 +1133,8 @@ const Header = memo(
               </>
             )}
           </div>
-        </div>
+        )}
+      </div>
 
         <div className="w-full text-left mt-1">
           <span
@@ -1085,6 +1143,7 @@ const Header = memo(
           >
             Lista della Spesa Assistita con intelligenza artificiale
           </span>
+        </div>
         </div>
       </div>
     );

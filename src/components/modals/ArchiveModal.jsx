@@ -128,7 +128,6 @@ const ArchiveModal = ({
           style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - 0.5rem)" }}
         >
           <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-500/10">
-            {renderModalHelpButton("archive-modal", "Aiuto: Archivio personale")}
             <h2 className="flex-1 justify-center text-center text-lg font-bold text-inherit flex items-center gap-2">
               <span>📖</span> ARCHIVIO PERSONALE
             </h2>
@@ -160,15 +159,6 @@ const ArchiveModal = ({
                 ))}
               </div>
             )}
-          </div>
-
-          <div className="p-4 lisa-surface border-t border-slate-100">
-            <button
-              onClick={() => setShowArchivioRicetteModal(false)}
-              className="w-full py-3 bg-slate-800 text-white rounded-xl font-bold active:scale-95 transition-transform"
-            >
-              CHIUDI
-            </button>
           </div>
         </div>
       </div>

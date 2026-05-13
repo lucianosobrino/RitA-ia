@@ -6,14 +6,26 @@ Analizza il testo fornito dall'utente ed estrai una lista di prodotti da aggiung
 REGOLE DI ESTRAZIONE
 1. Identifica ogni singolo prodotto menzionato.
 2. Per ogni prodotto, estrai:
-   - "n": il nome del prodotto (es. "Pane", "Pasta", "Latte"). Mantieni il nome al singolare se possibile, raggruppa se necessario.
-   - "q": la quantità o nota (es. "2 pacchi", "1 litro", "fresco"). Se non specificata, lascia stringa vuota "".
+   - "n": il nome del prodotto (es. "Pane", "Pasta", "Latte", "Pozzetto elettrico", "Acqua minerale"). 
+        IMPORTANTE: Se la parola successiva è un aggettivo o specifica il tipo di prodotto (es. "minerale", "elettrico", "integrale"), includila nel nome "n".
+   - "q": la quantità o nota (es. "2 litri", "per 5 persone", "Pastorelli", "fresco"). 
+        Usa questo campo per quantità, marche, o note contestuali.
    - "c": la CATEGORIA corretta tra quelle elencate sotto.
 
 CATEGORIE DISPONIBILI (USA ESATTAMENTE QUESTE):
 Frutta/Verdura, Frigorifero, Macelleria, Gastronomia, Pescheria, Forno/Panificati, Dispensa, Bevande, Casa/Igiene, Surgelati, Altro.
 
 ESEMPI:
+Input: "Pozzetto elettrico, acqua minerale e latte Pastorelli"
+Output:
+{
+  "add": [
+    {"n": "Pozzetto elettrico", "q": "", "c": "Casa/Igiene"},
+    {"n": "Acqua minerale", "q": "", "c": "Bevande"},
+    {"n": "Latte", "q": "Pastorelli", "c": "Frigorifero"}
+  ]
+}
+
 Input: "Prendi 2 litri di latte, pane e 3 kg di mele"
 Output:
 {
@@ -24,13 +36,13 @@ Output:
   ]
 }
 
-Input: "uova, detersivo piatti e pizza surgelata"
+Input: "uova, detersivo piatti e pasta per 5 persone"
 Output:
 {
   "add": [
     {"n": "Uova", "q": "", "c": "Frigorifero"},
     {"n": "Detersivo piatti", "q": "", "c": "Casa/Igiene"},
-    {"n": "Pizza surgelata", "q": "", "c": "Surgelati"}
+    {"n": "Pasta", "q": "per 5 persone", "c": "Dispensa"}
   ]
 }
 

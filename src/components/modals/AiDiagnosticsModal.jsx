@@ -4,7 +4,7 @@ import ReactDOM from 'react-dom';
 import { readAiDiagnosticsEntries, writeAiDiagnosticsEntries } from '../../utils/aiUtils';
 import { copyToClipboard } from '../../utils/capacitorUtils';
 
-const AiDiagnosticsModal = ({ onClose, refreshToken }) => {
+const AiDiagnosticsModal = ({ onClose, refreshToken, renderModalCloseButton }) => {
   const [entries, setEntries] = useState([]);
 
   useEffect(() => {
@@ -27,7 +27,7 @@ const AiDiagnosticsModal = ({ onClose, refreshToken }) => {
   };
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[1000000] flex items-center justify-center p-4">
       <div className="lisa-surface rounded-[2.5rem] w-full max-w-lg p-6 shadow-2xl flex flex-col max-h-[85vh]">
         <div className="flex justify-between items-center mb-4">
           <div className="flex flex-col">
@@ -36,15 +36,7 @@ const AiDiagnosticsModal = ({ onClose, refreshToken }) => {
             </h3>
             <span className="text-[10px] font-bold text-blue-500 uppercase">Diagnostica di sistema</span>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-slate-500/10 rounded-full transition-colors"
-          >
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
+          {typeof renderModalCloseButton === 'function' && renderModalCloseButton(onClose)}
         </div>
 
         <div className="flex-1 overflow-y-auto mb-4 bg-slate-500/5 border border-slate-200/10 rounded-2xl p-4 font-mono text-[10px] text-inherit space-y-2">

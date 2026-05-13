@@ -44,10 +44,9 @@ const ActiveCardsModal = ({
             "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - var(--lisa-safe-bottom, 0px) - 1.5rem)",
         }}
       >
+        {typeof renderModalCloseButton === 'function' && renderModalCloseButton(() => { typeof setExpandedActiveBarcode === 'function' && setExpandedActiveBarcode(null); setShowActiveCardsModal(false); }, "Chiudi tessere attive")}
         <div className="flex items-center justify-between mb-2 shrink-0">
-          {typeof renderModalHelpButton === 'function' && renderModalHelpButton("active-cards-modal", "Aiuto: Tessere attive")}
           <h4 className="flex-1 text-center text-sm font-black uppercase tracking-wide text-inherit">Tessere attive</h4>
-          {typeof renderModalCloseButton === 'function' && renderModalCloseButton(() => { typeof setExpandedActiveBarcode === 'function' && setExpandedActiveBarcode(null); setShowActiveCardsModal(false); }, "Chiudi tessere attive")}
         </div>
 
         <div className="flex-1 overflow-y-auto pr-1">

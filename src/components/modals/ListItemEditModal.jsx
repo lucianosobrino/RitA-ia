@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useSpeechRecognition } from '../../hooks/useSpeechRecognition';
 
 const ListItemEditModal = ({
   showListItemEditModal,
@@ -10,6 +11,13 @@ const ListItemEditModal = ({
   setListItemEditNoteDraft,
   saveListItemEdit
 }) => {
+  const [isRecording, setIsRecording] = useState(false);
+  const { speechRecognitionAvailable, toggleSpeechRecording } = useSpeechRecognition({
+    setTextInput: setListItemEditNoteDraft,
+    setIsRecording,
+    isRecording
+  });
+
   if (!showListItemEditModal) return null;
 
   return (
@@ -40,9 +48,32 @@ const ListItemEditModal = ({
           </div>
 
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-[0.14em] text-slate-500 mb-2">
-              Note
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label className="block text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">
+                Note
+              </label>
+              {speechRecognitionAvailable && (
+                <button
+                  type="button"
+                  onClick={toggleSpeechRecording}
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider transition-all shadow-sm ${
+                    isRecording 
+                      ? "bg-red-500 text-white animate-pulse" 
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                  title={isRecording ? "Ferma dettatura" : "Avvia dettatura vocale"}
+                  aria-label={isRecording ? "Ferma dettatura" : "Avvia dettatura vocale"}
+                >
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="23" />
+                    <line x1="8" y1="23" x2="16" y2="23" />
+                  </svg>
+                  {isRecording ? "In ascolto..." : "Detta"}
+                </button>
+              )}
+            </div>
             <textarea
               value={listItemEditNoteDraft}
               onChange={(e) => setListItemEditNoteDraft(e.target.value)}

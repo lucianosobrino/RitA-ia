@@ -132,13 +132,23 @@ export function useGeolocation() {
     );
 
     try {
-      await ensureGeolocationPermission();
-      const pos = await getCurrentPositionAsync();
-      const lat = Number(pos?.coords?.latitude);
-      const lon = Number(pos?.coords?.longitude);
+      let lat = NaN;
+      let lon = NaN;
+
+      try {
+        await ensureGeolocationPermission();
+        const pos = await getCurrentPositionAsync();
+        lat = Number(pos?.coords?.latitude);
+        lon = Number(pos?.coords?.longitude);
+      } catch (geoErr) {
+        console.warn("[loadShoppingNearbyStores] Errore geolocalizzazione:", geoErr);
+      }
+
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-        setShoppingStoreGeoMessage("Geolocalizzazione non disponibile.");
-        return;
+        setShoppingStoreGeoMessage("Geolocalizzazione non disponibile. Procedo senza posizione.");
+        setShoppingNearbyStores([]);
+        // Non ritorniamo per permettere al chiamante di proseguire se necessario
+        return { lat: null, lon: null, nearby: [], effectiveRadius: normalizedRadius };
       }
 
       let nearby = [];

@@ -24,9 +24,17 @@ const ShoppingStoreModal = ({
   userStores,
   selectableLoyaltyCards,
   onOpenLoyaltySelector,
-  settingsMode = false
+  settingsMode = false,
+  aiEnabled = true
 }) => {
   if (!showShoppingStoreModal || typeof document === 'undefined') return null;
+
+  const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
+
+  const displayedStores = useMemo(() => {
+    if (!showOnlyFavorites) return sortedShoppingStoreOptions;
+    return sortedShoppingStoreOptions.filter(s => s.preferred);
+  }, [sortedShoppingStoreOptions, showOnlyFavorites]);
 
   const findLoyaltyLogo = (store) => {
     // Se il negozio ha già un logoUrl (es. caricato dall'utente), lo usiamo
@@ -44,73 +52,96 @@ const ShoppingStoreModal = ({
   };
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[9990] flex items-center justify-center p-6">
-      <div className="relative lisa-surface rounded-[2rem] w-full max-w-md p-5 shadow-2xl max-h-[88vh] flex flex-col">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[100004] flex items-center justify-center p-6">
+      <div className="relative lisa-surface rounded-[2rem] w-full max-w-md p-5 shadow-2xl flex flex-col"
+           style={{ maxHeight: "calc(var(--lisa-vh, 100vh) * 0.9)" }}>
+        {typeof renderModalCloseButton === 'function' && renderModalCloseButton(() => setShowShoppingStoreModal(false), "Chiudi")}
         <div className="flex items-center justify-between mb-3 shrink-0">
-          {typeof renderModalHelpButton === 'function' && renderModalHelpButton("shopping-store-modal", "Aiuto: Selezione negozio")}
           <h4 className="flex-1 text-center text-sm font-black uppercase tracking-wide text-inherit">
             {settingsMode ? "elenco dei negozi" : "Seleziona negozio per la spesa"}
           </h4>
-          {typeof renderModalCloseButton === 'function' && renderModalCloseButton(() => setShowShoppingStoreModal(false), "Chiudi")}
         </div>
 
         <div className="overflow-y-auto pr-1 flex-1 space-y-4">
           <section>
-            <div className="text-[10px] font-black uppercase text-slate-500 mb-1">
-              Ricerca automatica (entro {(shoppingStoreRadiusMeters / 1000).toFixed(1)} km)
-            </div>
-            <div className="mb-2 flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
-              <button
-                onClick={async () => {
-                  setShoppingStoreRadiusMeters(500);
-                  await loadShoppingNearbyStores(500, {
-                    autoExpand: true,
-                    minStores: shoppingAutoMinStores,
-                  });
-                }}
-                className="px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase bg-indigo-600 text-white shadow-sm"
-                type="button"
-                disabled={isLoadingShoppingStoreOptions}
-                title={`Auto: allarga la ricerca finche trova almeno ${shoppingAutoMinStores} negozi`}
-              >
-                Auto ({shoppingAutoMinStores})
-              </button>
-              {[500, 1000, 2000, 5000].map((radius) => (
-                <button
-                  key={`shopping-radius-${radius}`}
-                  onClick={async () => {
-                    setShoppingStoreRadiusMeters(radius);
-                    await loadShoppingNearbyStores(radius);
-                  }}
-                  className={`px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all ${shoppingStoreRadiusMeters === radius ? "bg-blue-600 text-white shadow-sm" : "bg-white text-slate-600 border border-slate-200 hover:border-blue-300"}`}
-                  type="button"
-                  disabled={isLoadingShoppingStoreOptions}
-                >
-                  {radius >= 1000 ? `${(radius / 1000).toFixed(radius % 1000 === 0 ? 0 : 1)} km` : `${radius} m`}
-                </button>
-              ))}
-            </div>
-            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
-              <button
-                onClick={() => setNearbyStoreSortMode("distance")}
-                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all ${nearbyStoreSortMode === "distance" ? "bg-slate-800 text-white shadow-sm" : "bg-white text-slate-600 border border-slate-200"}`}
-                type="button"
-              >
-                Distanza
-              </button>
-              <button
-                onClick={() => setNearbyStoreSortMode("alphabetical")}
-                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase ml-1 transition-all ${nearbyStoreSortMode === "alphabetical" ? "bg-slate-800 text-white shadow-sm" : "bg-white text-slate-600 border border-slate-200"}`}
-                type="button"
-              >
-                A-Z
-              </button>
-            </div>
+            {aiEnabled ? (
+              <>
+                <div className="text-[10px] font-black uppercase text-slate-500 mb-1">
+                  Ricerca automatica (entro {(shoppingStoreRadiusMeters / 1000).toFixed(1)} km)
+                </div>
+                <div className="mb-2 flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+                  <button
+                    onClick={async () => {
+                      setShoppingStoreRadiusMeters(500);
+                      await loadShoppingNearbyStores(500, {
+                        autoExpand: true,
+                        minStores: shoppingAutoMinStores,
+                      });
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase bg-indigo-600 text-white shadow-sm"
+                    type="button"
+                    disabled={isLoadingShoppingStoreOptions}
+                    title={`Auto: allarga la ricerca finche trova almeno ${shoppingAutoMinStores} negozi`}
+                  >
+                    Auto ({shoppingAutoMinStores})
+                  </button>
+                  {[500, 1000, 2000, 5000].map((radius) => (
+                    <button
+                      key={`shopping-radius-${radius}`}
+                      onClick={async () => {
+                        setShoppingStoreRadiusMeters(radius);
+                        await loadShoppingNearbyStores(radius);
+                      }}
+                      className={`px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all ${shoppingStoreRadiusMeters === radius ? "bg-blue-600 text-white shadow-sm" : "bg-white text-slate-600 border border-slate-200 hover:border-blue-300"}`}
+                      type="button"
+                      disabled={isLoadingShoppingStoreOptions}
+                    >
+                      {radius >= 1000 ? `${(radius / 1000).toFixed(radius % 1000 === 0 ? 0 : 1)} km` : `${radius} m`}
+                    </button>
+                  ))}
+                </div>
+                <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+                  <button
+                    onClick={() => setNearbyStoreSortMode("distance")}
+                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all ${nearbyStoreSortMode === "distance" ? "bg-slate-800 text-white shadow-sm" : "bg-white text-slate-600 border border-slate-200"}`}
+                    type="button"
+                  >
+                    Distanza
+                  </button>
+                  <button
+                    onClick={() => setNearbyStoreSortMode("alphabetical")}
+                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase ml-1 transition-all ${nearbyStoreSortMode === "alphabetical" ? "bg-slate-800 text-white shadow-sm" : "bg-white text-slate-600 border border-slate-200"}`}
+                    type="button"
+                  >
+                    A-Z
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="p-4 rounded-xl border border-blue-100 bg-blue-50/50 text-center">
+                <div className="text-[10px] font-black uppercase text-blue-600 mb-1">
+                  Ricerca automatica disattivata
+                </div>
+                <div className="text-[11px] text-slate-600 leading-relaxed italic">
+                  La ricerca intelligente dei negozi vicini richiede l'IA attiva. Attivala per trovare i supermercati intorno a te.
+                </div>
+              </div>
+            )}
           </section>
 
           <section className="space-y-2">
             <div className="text-[10px] font-black uppercase text-slate-500 mb-1 flex items-center justify-between">
-              <span>Negozi disponibili</span>
+              <div className="flex items-center gap-2">
+                <span>Negozi disponibili</span>
+                <button
+                  onClick={() => setShowOnlyFavorites(!showOnlyFavorites)}
+                  className={`flex items-center gap-1 px-2 py-0.5 rounded-full border transition-all ${showOnlyFavorites ? "bg-amber-100 border-amber-300 text-amber-700 shadow-sm" : "bg-slate-50 border-slate-200 text-slate-500 hover:border-slate-300"}`}
+                  type="button"
+                >
+                  <span className="text-[10px]">{showOnlyFavorites ? "⭐" : "☆"}</span>
+                  <span className="text-[8px] font-black uppercase">Solo preferiti</span>
+                </button>
+              </div>
               {isLoadingShoppingStoreOptions && (
                 <span className="flex items-center gap-1.5 text-blue-600 animate-pulse lowercase font-bold">
                   <span className="w-2 h-2 bg-blue-600 rounded-full"></span>
@@ -134,9 +165,13 @@ const ShoppingStoreModal = ({
               <div className="text-xs text-slate-400 py-4 text-center">
                 Nessun negozio disponibile: aggiungi negozi scelti oppure abilita la geolocalizzazione.
               </div>
+            ) : displayedStores.length === 0 && !isLoadingShoppingStoreOptions ? (
+              <div className="text-xs text-slate-400 py-4 text-center">
+                Nessun negozio tra i preferiti corrisponde alla ricerca.
+              </div>
             ) : (
               <div className="space-y-2">
-                {sortedShoppingStoreOptions.map((store) => {
+                {displayedStores.map((store) => {
                   const isSelected = activeShoppingStore?.name === store.name;
                   const loyaltyLogo = findLoyaltyLogo(store);
                   

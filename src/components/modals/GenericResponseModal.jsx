@@ -10,53 +10,8 @@ const GenericResponseModal = ({
   setTempAppuntoText,
   setAppuntoTitle,
   setShowSaveAppuntoModal,
-  localProducts = [] }) => {
-  const [msg, setMsg] = React.useState("");
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [productSuggestions, setProductSuggestions] = useState([]);
-  const [selectedSuggestion, setSelectedSuggestion] = useState(null);
-  const suggestionBoxRef = useRef(null);
-
-  // Manage suggestions locally (same as InputArea)
-  useEffect(() => {
-    const trimmed = msg.trim();
-    if (trimmed.length < 2) {
-      setShowSuggestions(false);
-      setProductSuggestions([]);
-      return;
-    }
-
-    const lastWord = trimmed.split(/\s+/).pop().toLowerCase();
-    if (lastWord.length < 2) {
-      setShowSuggestions(false);
-      setProductSuggestions([]);
-      return;
-    }
-
-    const filtered = (localProducts || [])
-      .filter((p) => p.toLowerCase().startsWith(lastWord))
-      .sort();
-
-    if (filtered.length > 0) {
-      setProductSuggestions(filtered.slice(0, 8));
-      setShowSuggestions(true);
-    } else {
-      setShowSuggestions(false);
-      setProductSuggestions([]);
-    }
-  }, [msg, localProducts]);
-
-  const handleSuggestionClick = (prod) => {
-    // Sostituisci l'ultima parola digitata con il suggerimento e aggiungi ", "
-    const parts = msg.split(/\s+/);
-    parts[parts.length - 1] = prod;
-    const newText = parts.join(" ") + ", ";
-    setMsg(newText);
-    setShowSuggestions(false);
-    setProductSuggestions([]);
-    setSelectedSuggestion(null);
-  };
-
+  localProducts = [],
+  renderModalCloseButton }) => {
   const apiKeyRegistrationUrl = "https://aistudio.google.com/app/apikey";
   const hasApiKeyGuideLink =
     typeof risposta === "string" && risposta.includes(apiKeyRegistrationUrl);
@@ -215,9 +170,7 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
         <button
           key={`btn-${count}`}
           onClick={() => {
-            setAppuntoTitle(recipeTitle);
-            setTempAppuntoText(`Ricetta: ${recipeTitle}\n\n${text}`);
-            setShowSaveAppuntoModal(true);
+            onSend(`RICETTA ${recipeTitle}`);
           }}
           className="my-2 block w-full text-left bg-orange-600/10 border border-orange-500/20 rounded-xl p-3 hover:bg-orange-600/20 active:scale-[0.98] transition-all group"
         >
@@ -225,7 +178,7 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
             <span className="text-xl">👨‍🍳</span>
             <div className="flex-1">
               <div className="text-[10px] font-black uppercase text-orange-500 mb-0.5">
-                Salva Ricetta
+                Cerca Ricetta
               </div>
               <div className="text-sm font-bold text-inherit opacity-90 leading-tight">
                 {recipeTitle}
@@ -261,17 +214,7 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
               <span className="text-[10px] font-bold text-blue-500 uppercase">Supporto Configurazione</span>
             )}
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-slate-500/10 rounded-full transition-colors"
-            title="Chiudi"
-            aria-label="Chiudi"
-          >
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
+          {typeof renderModalCloseButton === 'function' && renderModalCloseButton(onClose)}
         </div>
 
         <div className="flex-1 overflow-y-auto p-6">
@@ -330,82 +273,6 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
           )}
         </div>
 
-        <div className="p-4 bg-slate-500/5 border-t border-slate-200/10 relative">
-          {showSuggestions && productSuggestions.length > 0 && (
-            <div
-              ref={suggestionBoxRef}
-              className="absolute left-4 bottom-[calc(100%+0.5rem)] w-2/3 max-w-xs lisa-list-surface border-2 border-slate-200/20 rounded-xl shadow-lg z-[210]"
-            >
-              {productSuggestions.map((prod, idx) => (
-                <div
-                  key={prod}
-                  className={`px-4 py-2 cursor-pointer hover:bg-blue-600/10 text-sm ${selectedSuggestion === idx ? "bg-blue-600/10 font-bold text-blue-500" : "text-inherit opacity-90 font-medium"}`}
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    handleSuggestionClick(prod);
-                  }}
-                >
-                  {prod}
-                </div>
-              ))}
-            </div>
-          )}
-          <div className="flex items-center gap-2 lisa-input-box rounded-2xl border border-slate-200/20 p-1 shadow-sm focus-within:border-blue-500/50 transition-colors">
-            <textarea
-              value={msg}
-              onChange={(e) => setMsg(e.target.value)}
-              placeholder="Chiedi altro..."
-              rows="1"
-              className="flex-1 bg-transparent px-3 py-2 text-sm font-bold text-inherit outline-none resize-none"
-              onKeyDown={(e) => {
-                if (showSuggestions && productSuggestions.length > 0) {
-                  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                    e.preventDefault();
-                    setSelectedSuggestion((prev) => {
-                      if (prev == null) return 0;
-                      if (e.key === "ArrowDown") return (prev + 1) % productSuggestions.length;
-                      if (e.key === "ArrowUp")
-                        return (prev - 1 + productSuggestions.length) % productSuggestions.length;
-                      return prev;
-                    });
-                    return;
-                  }
-                  if (e.key === "Tab" || e.key === "Enter" || e.key === "ArrowRight") {
-                    if (selectedSuggestion != null && productSuggestions[selectedSuggestion]) {
-                      e.preventDefault();
-                      handleSuggestionClick(productSuggestions[selectedSuggestion]);
-                      return;
-                    }
-                  }
-                }
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  if (msg.trim()) {
-                    onSend(msg);
-                    setMsg("");
-                  }
-                }
-              }}
-            />
-            <button
-              onClick={() => {
-                if (msg.trim()) {
-                  onSend(msg);
-                  setMsg("");
-                }
-              }}
-              className="lisa-bg-accent text-white p-2.5 rounded-xl hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 shadow-lg"
-              disabled={!msg.trim()}
-              title="Invia messaggio"
-              aria-label="Invia messaggio"
-            >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3">
-                <line x1="22" y1="2" x2="11" y2="13" />
-                <polygon points="22 2 15 22 11 13 2 9 22 2" />
-              </svg>
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

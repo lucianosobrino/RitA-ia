@@ -16,7 +16,8 @@ const InputArea = ({
   shoppingAutoMinStores,
   setShowActiveCardsModal,
   localProducts = [],
-  autoSubmitVoice = false
+  autoSubmitVoice = false,
+  suggestionDuration = 2
 }) => {
   const [isRecording, setIsRecording] = useState(false);
   const [micActionMode, setMicActionMode] = useState("voice");
@@ -29,6 +30,7 @@ const InputArea = ({
   const micLongPressTimerRef = useRef(null);
   const micLongPressTriggeredRef = useRef(false);
   const suggestionBoxRef = useRef(null);
+  const suggestionTimeoutRef = useRef(null);
 
   const { speechRecognitionAvailable, toggleSpeechRecording } = useSpeechRecognition({ 
     setTextInput, 
@@ -44,6 +46,7 @@ const InputArea = ({
     if (trimmed.length < 2) {
       setShowSuggestions(false);
       setProductSuggestions([]);
+      if (suggestionTimeoutRef.current) clearTimeout(suggestionTimeoutRef.current);
       return;
     }
 
@@ -51,20 +54,34 @@ const InputArea = ({
     if (lastWord.length < 2) {
       setShowSuggestions(false);
       setProductSuggestions([]);
+      if (suggestionTimeoutRef.current) clearTimeout(suggestionTimeoutRef.current);
       return;
     }
 
     const filtered = (localProducts || [])
-      .filter((p) => p.toLowerCase().startsWith(lastWord))
+      .filter((p) => p.toLowerCase().includes(lastWord))
       .sort();
 
     if (filtered.length > 0) {
       setProductSuggestions(filtered.slice(0, 8));
       setShowSuggestions(true);
+      
+      // Auto-close if no activity (if duration > 0)
+      if (suggestionTimeoutRef.current) clearTimeout(suggestionTimeoutRef.current);
+      if (suggestionDuration > 0) {
+        suggestionTimeoutRef.current = setTimeout(() => {
+          setShowSuggestions(false);
+        }, suggestionDuration * 1000);
+      }
     } else {
       setShowSuggestions(false);
       setProductSuggestions([]);
+      if (suggestionTimeoutRef.current) clearTimeout(suggestionTimeoutRef.current);
     }
+    
+    return () => {
+      if (suggestionTimeoutRef.current) clearTimeout(suggestionTimeoutRef.current);
+    };
   }, [textInput, localProducts]);
 
   const handleMicButtonTap = async () => {
@@ -145,12 +162,6 @@ const InputArea = ({
     return (
       <div className="fixed bottom-0 left-0 right-0 p-4 pb-14 lisa-bottom-fade z-[20]">
         <div className="max-w-md mx-auto relative">
-          {isLoading && (
-            <div className="absolute -top-12 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-4 py-2 rounded-full flex items-center gap-2 shadow-xl">
-              <div className="mini-loader"></div>
-              <span className="text-[10px] font-black uppercase">IA...</span>
-            </div>
-          )}
           <div className="lisa-input-box rounded-[2rem] shadow-2xl border p-2 flex items-end gap-2 pr-20 relative">
             <input
               ref={quickProductPhotoInputRef}
@@ -186,6 +197,15 @@ const InputArea = ({
                 if (showSuggestions && productSuggestions.length > 0) {
                   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                     e.preventDefault();
+                    
+                    // Reset timeout because user is interacting
+                    if (suggestionTimeoutRef.current) clearTimeout(suggestionTimeoutRef.current);
+                    if (suggestionDuration > 0) {
+                      suggestionTimeoutRef.current = setTimeout(() => {
+                        setShowSuggestions(false);
+                      }, suggestionDuration * 1000);
+                    }
+
                     setSelectedSuggestion((prev) => {
                       if (prev == null) return 0;
                       if (e.key === "ArrowDown") return (prev + 1) % productSuggestions.length;
@@ -208,7 +228,7 @@ const InputArea = ({
                   processWithAI(textInput);
                 }
               }}
-              placeholder={"Cosa serve?"}
+              placeholder={aiEnabled ? "Chiedimi quello che vuoi (IA attiva)" : "Elenca i prodotti da inserire (IA disattiva)"}
               className="flex-1 bg-transparent py-4 ml-4 mr-2 text-sm font-bold focus:outline-none resize-none text-inherit placeholder:text-slate-400"
               rows="1"
             />
@@ -284,12 +304,23 @@ const InputArea = ({
                   }
                 >
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                    <path d="M7.2 11.8a2.2 2.2 0 0 0 2.2-2.2V6.7a2.2 2.2 0 1 0-4.4 0v2.9a2.2 2.2 0 0 0 2.2 2.2z" />
-                    <path d="M11.4 9.8a4.2 4.2 0 0 1-8.4 0" />
-                    <line x1="7.2" y1="14" x2="7.2" y2="16.4" />
-                    <line x1="4.9" y1="16.4" x2="9.5" y2="16.4" />
-                    <path d="M12.8 8.4h3l1.2-1.3h2.1l1.1 1.3h1.1v7.6h-8.5z" />
-                    <circle cx="17" cy="12.3" r="1.8" />
+                    {aiEnabled ? (
+                      <>
+                        <path d="M7.2 11.8a2.2 2.2 0 0 0 2.2-2.2V6.7a2.2 2.2 0 1 0-4.4 0v2.9a2.2 2.2 0 0 0 2.2 2.2z" />
+                        <path d="M11.4 9.8a4.2 4.2 0 0 1-8.4 0" />
+                        <line x1="7.2" y1="14" x2="7.2" y2="16.4" />
+                        <line x1="4.9" y1="16.4" x2="9.5" y2="16.4" />
+                        <path d="M12.8 8.4h3l1.2-1.3h2.1l1.1 1.3h1.1v7.6h-8.5z" />
+                        <circle cx="17" cy="12.3" r="1.8" />
+                      </>
+                    ) : (
+                      <g transform="translate(4.8, 0)">
+                        <path d="M7.2 11.8a2.2 2.2 0 0 0 2.2-2.2V6.7a2.2 2.2 0 1 0-4.4 0v2.9a2.2 2.2 0 0 0 2.2 2.2z" />
+                        <path d="M11.4 9.8a4.2 4.2 0 0 1-8.4 0" />
+                        <line x1="7.2" y1="14" x2="7.2" y2="16.4" />
+                        <line x1="4.9" y1="16.4" x2="9.5" y2="16.4" />
+                      </g>
+                    )}
                   </svg>
                   {aiEnabled && !isRecording && (
                     <span className="absolute -bottom-1 -right-1 rounded-md bg-slate-900/90 px-1 py-[1px] text-[8px] font-black leading-none text-white">

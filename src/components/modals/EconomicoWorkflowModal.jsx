@@ -1,4 +1,5 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 
 const EconomicoWorkflowModal = ({
   showEconomicoWorkflowModal,
@@ -85,9 +86,9 @@ const EconomicoWorkflowModal = ({
     if (setEconomicoSelectedStore) setEconomicoSelectedStore(storeData.name);
   };
 
-  return (
+  return ReactDOM.createPortal(
     <div
-      className="fixed inset-0 z-[129] flex items-start justify-center p-2 sm:p-4"
+      className="fixed inset-0 z-[100001] flex items-start justify-center p-2 sm:p-4"
       style={{
         paddingTop: "calc(var(--lisa-safe-top, 0px) + 0.25rem)",
         paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.5rem)",
@@ -495,7 +496,8 @@ const EconomicoWorkflowModal = ({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

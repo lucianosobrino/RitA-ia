@@ -266,7 +266,7 @@ export const useLoyalty = ({
       name: "Nessuna Carta Fedelta",
       logoUrl: "cards/no_card.jpeg",
       barcode: "XXXXXXXXXX",
-      barcodeFormat: "CODE_128",
+      barcodeFormat: "code_128",
       storeType: "CartaFedelta",
       fidelityFrontPhoto: "",
       fidelityBackPhoto: "",

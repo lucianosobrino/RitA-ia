@@ -1,4 +1,5 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 import { calculateReceiptTotal } from '../../hooks/useReceipts';
 
 const EconomicoModal = ({
@@ -24,8 +25,8 @@ const EconomicoModal = ({
 }) => {
   if (!showEconomicoModal) return null;
 
-  return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[120] flex items-center justify-center p-3 sm:p-4">
+  return ReactDOM.createPortal(
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[1000000] flex items-center justify-center p-3 sm:p-4">
       <div
         className="relative bg-white rounded-[2.5rem] w-full max-w-2xl p-5 sm:p-6 shadow-2xl flex flex-col"
         style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - 0.75rem)" }}
@@ -182,7 +183,8 @@ const EconomicoModal = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

@@ -60,6 +60,8 @@ import RecipeConfirmModal from "./components/modals/RecipeConfirmModal";
 import SaveRecipeConfirmModal from "./components/modals/SaveRecipeConfirmModal";
 import SaveAppuntoModal from "./components/modals/SaveAppuntoModal";
 import AiDiagnosticsModal from "./components/modals/AiDiagnosticsModal";
+import PricesModal from "./components/modals/PricesModal";
+import ReceiptAnalysisResultModal from "./components/modals/ReceiptAnalysisResultModal";
 import { useReceipts } from "./hooks/useReceipts";
 import { useLoyalty } from "./hooks/useLoyalty";
 import ShoppingStoreModal from "./components/modals/ShoppingStoreModal";
@@ -167,7 +169,6 @@ if (!DEBUG_RUNTIME) {
 // Gestione errore autenticazione/CORS/429 bloccante
 // Lo stato ora viene gestito dentro il componente principale React
 let setAuthFatalError = () => {};
-
 
 if (DEBUG_RUNTIME) {
   window.addEventListener("error", (e) => {
@@ -369,10 +370,17 @@ const App = () => {
     }
   });
   const [tempSelectedStore, setTempSelectedStore] = useState(null);
-  const [nearbyStoreSortMode, setNearbyStoreSortMode] = useState("alphabetical");
+  const [nearbyStoreSortMode, setNearbyStoreSortMode] =
+    useState("alphabetical");
   const [manualActiveCardName, setManualActiveCardName] = useState("");
   const [authFatalError, setLocalAuthFatalError] = useState("");
-  const [confirmConfig, setConfirmConfig] = useState({ show: false, title: "", message: "", onConfirm: null, danger: false });
+  const [confirmConfig, setConfirmConfig] = useState({
+    show: false,
+    title: "",
+    message: "",
+    onConfirm: null,
+    danger: false,
+  });
   setAuthFatalError = setLocalAuthFatalError;
 
   // Hooks principali
@@ -388,12 +396,13 @@ const App = () => {
     setTempProductCategory,
     handleAddProduct,
     handleRemoveProduct,
-    registerProduct
+    registerProduct,
   } = useProductLibrary();
 
   const {
     items,
     setItems,
+    manualNames,
     localProducts,
     rememberProducts,
     deleteProductEverywhere: deleteProductFromLibrary,
@@ -410,7 +419,7 @@ const App = () => {
     setCopiedProducts,
     categoryMap,
     setCategoryMap,
-    registerProduct
+    registerProduct,
   });
 
   const handleDeleteProductCompletely = (productName) => {
@@ -422,18 +431,32 @@ const App = () => {
       danger: true,
       onConfirm: () => {
         handleRemoveProduct(productName);
-        setItems(prev => prev.filter(i => (i.name || "").toLowerCase().trim() !== norm));
-        setPriceRecords(prev => (prev || []).map(record => ({
-          ...record,
-          items: (record.items || []).filter(item => {
-            const itemDesc = (item.descrizione || "").toLowerCase().trim();
-            const itemAlt = (item.altDescription || item.descrizioneAlternativa || "").toLowerCase().trim();
-            const itemLinked = (item.linked || "").toLowerCase().trim();
-            return itemDesc !== norm && itemAlt !== norm && itemLinked !== norm;
-          })
-        })).filter(record => record.items.length > 0));
-        setConfirmConfig(prev => ({ ...prev, show: false }));
-      }
+        setItems((prev) =>
+          prev.filter((i) => (i.name || "").toLowerCase().trim() !== norm),
+        );
+        setPriceRecords((prev) =>
+          (prev || [])
+            .map((record) => ({
+              ...record,
+              items: (record.items || []).filter((item) => {
+                const itemDesc = (item.descrizione || "").toLowerCase().trim();
+                const itemAlt = (
+                  item.altDescription ||
+                  item.descrizioneAlternativa ||
+                  ""
+                )
+                  .toLowerCase()
+                  .trim();
+                const itemLinked = (item.linked || "").toLowerCase().trim();
+                return (
+                  itemDesc !== norm && itemAlt !== norm && itemLinked !== norm
+                );
+              }),
+            }))
+            .filter((record) => record.items.length > 0),
+        );
+        setConfirmConfig((prev) => ({ ...prev, show: false }));
+      },
     });
   };
 
@@ -442,14 +465,14 @@ const App = () => {
     setConfirmConfig({
       show: true,
       title: "Elimina Scontrino",
-      message: `Sei sicuro di voler eliminare lo scontrino di "${record.store || 'Sconosciuto'}" del ${record.date}? Questa azione cancellerà anche tutti i prezzi assegnati ai prodotti registrati in questo scontrino.`,
+      message: `Sei sicuro di voler eliminare lo scontrino di "${record.store || "Sconosciuto"}" del ${record.date}? Questa azione cancellerà anche tutti i prezzi assegnati ai prodotti registrati in questo scontrino.`,
       danger: true,
       onConfirm: () => {
         if (economico?.deleteReceiptRecord) {
           economico.deleteReceiptRecord(record.id);
         }
-        setConfirmConfig(prev => ({ ...prev, show: false }));
-      }
+        setConfirmConfig((prev) => ({ ...prev, show: false }));
+      },
     });
   };
 
@@ -524,7 +547,11 @@ const App = () => {
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
-  const [showProductStoreSettings, setShowProductStoreSettings] = useState(false);
+  const [showPricesModal, setShowPricesModal] = useState(false);
+  const [pricesModalCaller, setPricesModalCaller] = useState(null); // 'shopping-list' | 'settings'
+
+  const [showProductStoreSettings, setShowProductStoreSettings] =
+    useState(false);
   const [showAppearanceSettings, setShowAppearanceSettings] = useState(false);
   const [showAiSettings, setShowAiSettings] = useState(false);
   const [settingsCallerSection, setSettingsCallerSection] = useState(null);
@@ -581,6 +608,9 @@ const App = () => {
   const [autoSubmitVoice, setAutoSubmitVoice] = useState(() => {
     return localStorage.getItem("lisa_auto_submit_voice") === "true";
   });
+  const [showDepartmentIcons, setShowDepartmentIcons] = useState(() => {
+    return localStorage.getItem("lisa_show_department_icons") === "true";
+  });
   const [autoCheckPhoto, setAutoCheckPhoto] = useState(() => {
     return localStorage.getItem("lisa_auto_check_photo") === "true";
   });
@@ -589,6 +619,9 @@ const App = () => {
   });
   const [taxCode, setTaxCode] = useState(() => {
     return localStorage.getItem("chef_tax_code") || "";
+  });
+  const [suggestionDuration, setSuggestionDuration] = useState(() => {
+    return parseInt(localStorage.getItem("lisa_suggestion_duration") || "2");
   });
 
   const clampFontSize = (val) => {
@@ -601,6 +634,12 @@ const App = () => {
     const n = parseInt(val);
     if (isNaN(n)) return 15;
     return Math.min(Math.max(n, 0), 100);
+  };
+
+  const clampSuggestionDuration = (val) => {
+    const n = parseInt(val);
+    if (isNaN(n)) return 2;
+    return Math.min(Math.max(n, 0), 10);
   };
 
   const effectiveApiKey = apiKey || authSession?.user?.apiKey || "";
@@ -647,7 +686,7 @@ const App = () => {
   const [showProductPriceModal, setShowProductPriceModal] = useState(false);
   const [selectedProductPriceName, setSelectedProductPriceName] = useState("");
   const [selectedProductPriceMatchMode, setSelectedProductPriceMatchMode] =
-    useState("fuzzy");
+    useState("similar");
 
   const [showEconomicoModal, setShowEconomicoModal] = useState(false);
   const [priceRecords, setPriceRecords] = useState(() => {
@@ -716,11 +755,6 @@ const App = () => {
   const [showRecipeConfirmModal, setShowRecipeConfirmModal] = useState(false);
   const [tempRecipeData, setTempRecipeData] = useState(null);
   const [recipeTitle, setRecipeTitle] = useState("");
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [deleteModalData, setDeleteModalData] = useState({
-    found: [],
-    notFound: [],
-  });
 
   const [userCategories, setUserCategories] = useState(() => {
     try {
@@ -732,7 +766,9 @@ const App = () => {
 
   const [systemCategoryOverrides, setSystemCategoryOverrides] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("chef_system_category_overrides") || "{}");
+      return JSON.parse(
+        localStorage.getItem("chef_system_category_overrides") || "{}",
+      );
     } catch {
       return {};
     }
@@ -740,38 +776,46 @@ const App = () => {
 
   const [removedSystemCategories, setRemovedSystemCategories] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("chef_removed_system_categories") || "[]");
+      return JSON.parse(
+        localStorage.getItem("chef_removed_system_categories") || "[]",
+      );
     } catch {
       return [];
     }
   });
 
   useEffect(() => {
-    localStorage.setItem("chef_system_category_overrides", JSON.stringify(systemCategoryOverrides));
+    localStorage.setItem(
+      "chef_system_category_overrides",
+      JSON.stringify(systemCategoryOverrides),
+    );
   }, [systemCategoryOverrides]);
 
   useEffect(() => {
-    localStorage.setItem("chef_removed_system_categories", JSON.stringify(removedSystemCategories));
+    localStorage.setItem(
+      "chef_removed_system_categories",
+      JSON.stringify(removedSystemCategories),
+    );
   }, [removedSystemCategories]);
 
   const effectiveSystemCategories = useMemo(() => {
-    return CATEGORIES
-      .filter(c => !removedSystemCategories.includes(c.id))
-      .map(c => {
-        const override = systemCategoryOverrides[c.id];
-        if (typeof override === "object" && override !== null) {
-          return {
-            ...c,
-            name: override.name || c.name,
-            icon: override.icon || c.icon,
-            manualIcon: !!override.manualIcon
-          };
-        }
+    return CATEGORIES.filter(
+      (c) => !removedSystemCategories.includes(c.id),
+    ).map((c) => {
+      const override = systemCategoryOverrides[c.id];
+      if (typeof override === "object" && override !== null) {
         return {
           ...c,
-          name: override || c.name
+          name: override.name || c.name,
+          icon: override.icon || c.icon,
+          manualIcon: !!override.manualIcon,
         };
-      });
+      }
+      return {
+        ...c,
+        name: override || c.name,
+      };
+    });
   }, [systemCategoryOverrides, removedSystemCategories]);
 
   const categoryOptions = useMemo(() => {
@@ -803,7 +847,7 @@ const App = () => {
   const [quantityUnit, setQuantityUnit] = useState("");
   const [showPeopleInput, setShowPeopleInput] = useState(false);
   const [showSaveConfirmModal, setShowSaveConfirmModal] = useState(false);
-  const [selectionMode, setSelectionMode] = useState("substitution");
+  const [selectionMode, setSelectionMode] = useState(null);
   const [showRecipeUpdatedToast, setShowRecipeUpdatedToast] = useState(false);
   const [showVisibleRemoveToast, setShowVisibleRemoveToast] = useState(false);
   const [visibleRemovedItemName, setVisibleRemovedItemName] = useState("");
@@ -856,7 +900,8 @@ const App = () => {
   const getRecipePlatformLabel = (recipe) => {
     if (!recipe) return "Video";
     const url = (recipe.search_url || recipe.searchUrl || "").toLowerCase();
-    if (url.includes("youtube.com") || url.includes("youtu.be")) return "YouTube";
+    if (url.includes("youtube.com") || url.includes("youtu.be"))
+      return "YouTube";
     if (url.includes("instagram.com")) return "Instagram";
     if (url.includes("tiktok.com")) return "TikTok";
     if (url.includes("facebook.com")) return "Facebook";
@@ -866,7 +911,11 @@ const App = () => {
 
   const getRecipeExternalUrl = (recipe) => {
     if (!recipe) return "#";
-    return recipe.search_url || recipe.searchUrl || `https://www.google.com/search?q=${encodeURIComponent(recipe.title || "ricetta")}`;
+    return (
+      recipe.search_url ||
+      recipe.searchUrl ||
+      `https://www.google.com/search?q=${encodeURIComponent(recipe.title || "ricetta")}`
+    );
   };
 
   const presentationHistoryRef = useRef([]);
@@ -883,8 +932,10 @@ const App = () => {
   const [showSocialDeleteModal, setShowSocialDeleteModal] = useState(false);
   const [socialDeleteData, setSocialDeleteData] = useState(null);
   const [selectedAiRecipe, setSelectedAiRecipe] = useState(null);
-  const [loyaltySelectorTargetStore, setLoyaltySelectorTargetStore] = useState(null);
-  const [loyaltySelectorTargetCard, setLoyaltySelectorTargetCard] = useState(null);
+  const [loyaltySelectorTargetStore, setLoyaltySelectorTargetStore] =
+    useState(null);
+  const [loyaltySelectorTargetCard, setLoyaltySelectorTargetCard] =
+    useState(null);
 
   const [showArchivioRicetteModal, setShowArchivioRicetteModal] =
     useState(false);
@@ -903,10 +954,13 @@ const App = () => {
   const [errorModalActionBusy, setErrorModalActionBusy] = useState(false);
   const [showActiveCardsModal, setShowActiveCardsModal] = useState(false);
   const [showShoppingStoreModal, setShowShoppingStoreModal] = useState(false);
-  const [shoppingStoreSettingsMode, setShoppingStoreSettingsMode] = useState(false);
+  const [shoppingStoreSettingsMode, setShoppingStoreSettingsMode] =
+    useState(false);
   const [expandedActiveBarcode, setExpandedActiveBarcode] = useState(null);
   const activeBarcodeTapRef = useRef({ key: "", ts: 0 });
   const [showSaveAppuntoModal, setShowSaveAppuntoModal] = useState(false);
+  const [showAnalysisResultModal, setShowAnalysisResultModal] = useState(false);
+  const [analysisResultData, setAnalysisResultData] = useState(null);
   const [appuntoTitle, setAppuntoTitle] = useState("");
   const [tempAppuntoText, setTempAppuntoText] = useState("");
   const [activeRecipes, setActiveRecipes] = useState(() => {
@@ -926,16 +980,24 @@ const App = () => {
 
   const [tempStoreName, setTempStoreName] = useState("");
 
-
   const renderModalHelpButton = (topic, title) => (
-    <button className="modal-help" onClick={() => setHelpDoc(topic)} title={title}>
+    <button
+      className="modal-help"
+      onClick={() => setHelpDoc(topic)}
+      title={title}
+    >
       ?
     </button>
   );
 
-  const renderModalCloseButton = (onClick) => (
-    <button className="modal-close" onClick={onClick}>
-      ×
+  const renderModalCloseButton = (onClick, title = "Chiudi") => (
+    <button
+      onClick={onClick}
+      className="absolute top-4 right-4 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-lg transition-colors z-[110]"
+      title={title}
+      aria-label={title}
+    >
+      <span className="text-[11px] font-black uppercase tracking-tight">Chiudi</span>
     </button>
   );
 
@@ -946,7 +1008,7 @@ const App = () => {
     setModalContent,
     setErrorModal,
     selectedStoreDetail,
-    setSelectedStoreDetail
+    setSelectedStoreDetail,
   });
 
   const {
@@ -1020,23 +1082,27 @@ const App = () => {
     closeLinkCardChoiceModal,
     chooseLoyaltyCardForSelectedStore,
     handleStoreLogoClick,
-    deriveLoyaltyCardNameFromFile
+    deriveLoyaltyCardNameFromFile,
   } = loyalty;
 
   useEffect(() => {
     if (activeShoppingStore) {
-      localStorage.setItem("chef_active_shopping_store", JSON.stringify(activeShoppingStore));
+      localStorage.setItem(
+        "chef_active_shopping_store",
+        JSON.stringify(activeShoppingStore),
+      );
     }
   }, [activeShoppingStore]);
 
-  const [showConfirmDeleteFavoriteStore, setShowConfirmDeleteFavoriteStore] = useState(null);
+  const [showConfirmDeleteFavoriteStore, setShowConfirmDeleteFavoriteStore] =
+    useState(null);
 
   const handleToggleFavoriteStore = (store) => {
     const isPreferred = userStores.some(
       (s) =>
-        s.name.toLowerCase() === store.name.toLowerCase() &&
-        (s.address === store.address ||
-          (s.latitude === store.latitude && s.longitude === store.longitude)),
+        (s.name || "").toLowerCase() === (store?.name || "").toLowerCase() &&
+        (s.address === store?.address ||
+          (s.latitude === store?.latitude && s.longitude === store?.longitude)),
     );
 
     if (isPreferred) {
@@ -1050,15 +1116,20 @@ const App = () => {
     const combined = [
       ...userStores.map((s) => ({ ...s, preferred: true })),
       ...shoppingNearbyStores.filter(
-        (nearby) => !userStores.some((us) => us.name.toLowerCase() === nearby.name.toLowerCase() && us.address === nearby.address)
+        (nearby) =>
+          !userStores.some(
+            (us) =>
+              (us.name || "").toLowerCase() === (nearby.name || "").toLowerCase() &&
+              us.address === nearby.address,
+          ),
       ),
     ];
-    
+
     // Deduplicazione finale basata su nome e indirizzo
     const unique = [];
     const seen = new Set();
-    combined.forEach(s => {
-      const key = `${s.name.toLowerCase()}|${(s.address || '').toLowerCase()}`;
+    combined.forEach((s) => {
+      const key = `${(s.name || "").toLowerCase()}|${(s.address || "").toLowerCase()}`;
       if (!seen.has(key)) {
         seen.add(key);
         unique.push(s);
@@ -1066,12 +1137,18 @@ const App = () => {
     });
 
     if (nearbyStoreSortMode === "distance") {
-      return [...unique].sort((a, b) => (a.distanceKm || 9999) - (b.distanceKm || 9999));
+      return [...unique].sort(
+        (a, b) => (a.distanceKm || 9999) - (b.distanceKm || 9999),
+      );
     }
     return [...unique].sort((a, b) => a.name.localeCompare(b.name));
   }, [userStores, shoppingNearbyStores, nearbyStoreSortMode]);
 
-  const barcodeToSvgDataUrl = (barcodeValue, barcodeFormat, showValue = false) => {
+  const barcodeToSvgDataUrl = (
+    barcodeValue,
+    barcodeFormat,
+    showValue = false,
+  ) => {
     const value = (barcodeValue || "").toString().trim();
     if (!value) return "";
     if (!window.JsBarcode) return "";
@@ -1088,7 +1165,10 @@ const App = () => {
     };
     const jsFmt = formatMap[normalized] || "CODE128";
     const tryRender = (fmt) => {
-      const svgEl = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const svgEl = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg",
+      );
       window.JsBarcode(svgEl, value, {
         format: fmt,
         width: 2,
@@ -1124,24 +1204,36 @@ const App = () => {
 
   useEffect(() => {
     localStorage.setItem("lisa_watermark_intensity", watermarkIntensity);
-    
+
     // Calcolo opacità, contrasto e saturazione in base all'intensità (0-100)
     const factor = watermarkIntensity / 100;
     const opacity = 0.06 + factor * 0.58;
     const contrast = 0.35 + factor * 1.15;
     const saturate = 0.6 + factor * 0.8;
-    
-    document.documentElement.style.setProperty("--lisa-watermark-opacity", opacity.toFixed(3));
-    document.documentElement.style.setProperty("--lisa-watermark-contrast", contrast.toFixed(3));
-    document.documentElement.style.setProperty("--lisa-watermark-saturate", saturate.toFixed(3));
+
+    document.documentElement.style.setProperty(
+      "--lisa-watermark-opacity",
+      opacity.toFixed(3),
+    );
+    document.documentElement.style.setProperty(
+      "--lisa-watermark-contrast",
+      contrast.toFixed(3),
+    );
+    document.documentElement.style.setProperty(
+      "--lisa-watermark-saturate",
+      saturate.toFixed(3),
+    );
   }, [watermarkIntensity]);
 
   useEffect(() => {
     localStorage.setItem("lisa_theme_mode", themeMode);
     document.documentElement.setAttribute("data-theme", themeMode);
-    
+
     // Gestione classe dark sul body per stili globali
-    const isDark = themeMode === "dark" || (themeMode === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const isDark =
+      themeMode === "dark" ||
+      (themeMode === "auto" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
     if (isDark) {
       document.body.classList.add("lisa-dark");
     } else {
@@ -1149,34 +1241,47 @@ const App = () => {
     }
   }, [themeMode]);
 
+  useEffect(() => {
+    localStorage.setItem("lisa_suggestion_duration", suggestionDuration);
+  }, [suggestionDuration]);
+
   const activeShoppingStoreRecord = useMemo(() => {
     if (!activeShoppingStore?.name) return null;
     return (
       (userStores || []).find(
-        (store) => store.name.toLowerCase() === activeShoppingStore.name.toLowerCase(),
+        (store) =>
+          (store.name || "").toLowerCase() === (activeShoppingStore.name || "").toLowerCase(),
       ) || null
     );
   }, [activeShoppingStore, userStores]);
 
   const selectedLoyaltyStore = useMemo(() => {
     if (activeShoppingStore?.type && activeShoppingStore.type !== "neutral") {
-      if (activeShoppingStoreRecord && hasLoyaltyCardData(activeShoppingStoreRecord)) {
+      if (
+        activeShoppingStoreRecord &&
+        hasLoyaltyCardData(activeShoppingStoreRecord)
+      ) {
         return activeShoppingStoreRecord;
       }
       if (manualActiveCardName) {
         const manualCard = (selectableLoyaltyCards || []).find(
-          (store) => store.name.toLowerCase() === manualActiveCardName.toLowerCase(),
+          (store) =>
+            (store.name || "").toLowerCase() === (manualActiveCardName || "").toLowerCase(),
         );
         if (manualCard) return manualCard;
       }
-      const similarCard = getBestMatchingStandaloneLoyaltyCard(activeShoppingStore?.name || "", userStores);
+      const similarCard = getBestMatchingStandaloneLoyaltyCard(
+        activeShoppingStore?.name || "",
+        userStores,
+      );
       if (similarCard) return similarCard;
       return noLoyaltyCardOption;
     }
     if (!manualActiveCardName) return null;
     return (
       (selectableLoyaltyCards || []).find(
-        (store) => store.name.toLowerCase() === manualActiveCardName.toLowerCase(),
+        (store) =>
+          (store.name || "").toLowerCase() === (manualActiveCardName || "").toLowerCase(),
       ) || null
     );
   }, [
@@ -1194,8 +1299,12 @@ const App = () => {
 
   const isNoLoyaltyCardSelected = Boolean(
     selectedLoyaltyStore &&
-    (String(selectedLoyaltyStore?.name || "").trim().toLowerCase() === "nessuna carta fedelta" ||
-      /no_card\.(jpg|jpeg)$/i.test(String(selectedLoyaltyStore?.logoUrl || "").trim())),
+    (String(selectedLoyaltyStore?.name || "")
+      .trim()
+      .toLowerCase() === "nessuna carta fedelta" ||
+      /no_card\.(jpg|jpeg)$/i.test(
+        String(selectedLoyaltyStore?.logoUrl || "").trim(),
+      )),
   );
 
   const getLoyaltyCardDisplayLabel = (store) => {
@@ -1213,7 +1322,10 @@ const App = () => {
     const key = loyaltyCardIdentityKey(cardStore);
     if (!key) return [];
     const names = (storesWithoutStandaloneLoyalty || [])
-      .filter((store) => hasLoyaltyCardData(store) && loyaltyCardIdentityKey(store) === key)
+      .filter(
+        (store) =>
+          hasLoyaltyCardData(store) && loyaltyCardIdentityKey(store) === key,
+      )
       .map((store) => String(store.name || "").trim())
       .filter(Boolean);
     return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b, "it"));
@@ -1223,7 +1335,10 @@ const App = () => {
     if (!selectedLoyaltyStore) return "Carta fedelta";
     const linkedNames = getLoyaltyCardLinkedStoreNames(selectedLoyaltyStore);
     if (linkedNames.length > 0) return linkedNames.join(", ");
-    return String(selectedLoyaltyStore.name || "Carta fedelta").trim() || "Carta fedelta";
+    return (
+      String(selectedLoyaltyStore.name || "Carta fedelta").trim() ||
+      "Carta fedelta"
+    );
   }, [selectedLoyaltyStore, storesWithoutStandaloneLoyalty]);
 
   const economico = useReceipts({
@@ -1245,14 +1360,14 @@ const App = () => {
     requestGeminiContent,
     appendAiDiagnosticEntry,
     activeShoppingStore,
-    selectedLoyaltyStore
+    selectedLoyaltyStore,
   });
 
   const {
     productPriceHistoryIndex,
     findStoreByName,
     selectedProductPriceRows,
-    selectedProductPriceLevelByRowId
+    selectedProductPriceLevelByRowId,
   } = economico;
   // --- END ECONOMIC STATES ---
 
@@ -1262,7 +1377,13 @@ const App = () => {
   const [iconWasManuallyEdited, setIconWasManuallyEdited] = useState(false);
   const categoryIconDebounceRef = useRef(null);
 
-  const { identifyProductFromPhoto, processWithAI, suggestCategoryIcon, reassignProducts } = useAiProcessor({
+  const {
+    identifyProductFromPhoto,
+    processWithAI,
+    cancelAiProcessing,
+    suggestCategoryIcon,
+    reassignProducts,
+  } = useAiProcessor({
     isLoading,
     setIsLoading,
     setHistory,
@@ -1270,6 +1391,7 @@ const App = () => {
     apiKey: effectiveApiKey,
     categoryMap,
     items,
+    manualNames,
     copiedProducts,
     setItems,
     addItem,
@@ -1284,6 +1406,9 @@ const App = () => {
     handleGeminiUiFailure,
     showEmptyResponseBadge,
     callGenericFallback,
+    setShowModal,
+    setModalContent,
+    setModalTitle,
     setClassificationLabel,
     setShowClassifyToast,
     recipeChannels,
@@ -1292,47 +1417,55 @@ const App = () => {
     setShowRecipeConfirmModal,
     setTempRecipeData,
     setRecipeTitle,
-    setDeleteModalData,
-    setShowDeleteModal,
+    setPeopleCount,
     setErrorModal,
     categoryOptions,
     toggleItemBought,
     economicoSelectedStore: economico.economicoSelectedStore,
     saveProductPriceFromPhoto: economico.saveProductPriceFromPhoto,
-    autoCheckPhoto
+    autoCheckPhoto,
+    setConfirmConfig,
   });
 
   useEffect(() => {
     if (!tempCategoryName.trim() || !aiEnabled) return;
-    
-    if (categoryIconDebounceRef.current) clearTimeout(categoryIconDebounceRef.current);
-    
+
+    if (categoryIconDebounceRef.current)
+      clearTimeout(categoryIconDebounceRef.current);
+
     categoryIconDebounceRef.current = setTimeout(async () => {
       // NON attivare IA se l'icona è già presente (diversa da default) o se è stata modificata manualmente
-      if ((!tempCategoryIcon.trim() || tempCategoryIcon === "📁") && !iconWasManuallyEdited) {
+      if (
+        (!tempCategoryIcon.trim() || tempCategoryIcon === "📁") &&
+        !iconWasManuallyEdited
+      ) {
         const suggested = await suggestCategoryIcon(tempCategoryName);
         if (suggested) setTempCategoryIcon(suggested);
       }
     }, 1200);
 
     return () => {
-      if (categoryIconDebounceRef.current) clearTimeout(categoryIconDebounceRef.current);
+      if (categoryIconDebounceRef.current)
+        clearTimeout(categoryIconDebounceRef.current);
     };
   }, [tempCategoryName, aiEnabled, suggestCategoryIcon, iconWasManuallyEdited]);
-
 
   const activeShoppingStoreLabel =
     activeShoppingStore?.type === "neutral"
       ? "Nessun negozio in particolare"
       : activeShoppingStore?.name || "Nessun negozio in particolare";
 
-  const activeShoppingStoreDistanceLabel = Number.isFinite(activeShoppingStore?.distanceKm)
+  const activeShoppingStoreDistanceLabel = Number.isFinite(
+    activeShoppingStore?.distanceKm,
+  )
     ? `${Math.round(activeShoppingStore.distanceKm * 1000)} m`
     : "";
 
   const toggleExpandedActiveBarcode = (payload) => {
     if (!payload?.key || !payload?.src) return;
-    setExpandedActiveBarcode((prev) => (prev?.key === payload.key ? null : payload));
+    setExpandedActiveBarcode((prev) =>
+      prev?.key === payload.key ? null : payload,
+    );
   };
 
   const handleActiveBarcodeTouchEnd = (event, payload) => {
@@ -1357,6 +1490,10 @@ const App = () => {
   useEffect(() => {
     localStorage.setItem("lisa_auto_submit_voice", autoSubmitVoice);
   }, [autoSubmitVoice]);
+
+  useEffect(() => {
+    localStorage.setItem("lisa_show_department_icons", showDepartmentIcons);
+  }, [showDepartmentIcons]);
 
   useEffect(() => {
     localStorage.setItem("lisa_auto_check_photo", autoCheckPhoto);
@@ -1390,11 +1527,18 @@ const App = () => {
 
     const applyWatermark = () => {
       const isDarkActive = resolveDarkActive();
-      const fileName = isDarkActive ? "/img/LiSA_nero.jpg" : watermarkByAccent[accentColor] || watermarkByAccent.blue;
-      document.documentElement.style.setProperty("--lisa-watermark-image", `url('${fileName}')`);
-      
+      const fileName = isDarkActive
+        ? "/img/LiSA_nero.jpg"
+        : watermarkByAccent[accentColor] || watermarkByAccent.blue;
+      document.documentElement.style.setProperty(
+        "--lisa-watermark-image",
+        `url('${fileName}')`,
+      );
+
       const SB = window.Capacitor?.Plugins?.StatusBar;
-      const barColor = isDarkActive ? "#0f172a" : (accentColors700[accentColor] || "#1d4ed8");
+      const barColor = isDarkActive
+        ? "#0f172a"
+        : accentColors700[accentColor] || "#1d4ed8";
 
       if (SB) {
         // Usiamo DARK (icone bianche) dato che il colore di sfondo della testata è sempre scuro (accent-700 o slate-900)
@@ -1409,12 +1553,14 @@ const App = () => {
       }
 
       // Prova a impostare anche la NavigationBar se il plugin è disponibile
-      const NB = window.Capacitor?.Plugins?.NavigationBar || window.Capacitor?.Plugins?.SystemBars;
+      const NB =
+        window.Capacitor?.Plugins?.NavigationBar ||
+        window.Capacitor?.Plugins?.SystemBars;
       if (NB) {
         if (NB.setNavigationBarColor) {
-           NB.setNavigationBarColor({ color: barColor }).catch(() => {});
+          NB.setNavigationBarColor({ color: barColor }).catch(() => {});
         } else if (NB.setBackgroundColor && NB !== SB) {
-           NB.setBackgroundColor({ color: barColor }).catch(() => {});
+          NB.setBackgroundColor({ color: barColor }).catch(() => {});
         }
       }
     };
@@ -1493,7 +1639,10 @@ const App = () => {
 
   useEffect(() => {
     localStorage.setItem("chef_font_size", fontSize);
-    document.documentElement.style.setProperty("--chef-font-size", `${fontSize}px`);
+    document.documentElement.style.setProperty(
+      "--chef-font-size",
+      `${fontSize}px`,
+    );
   }, [fontSize]);
 
   useEffect(() => {
@@ -1513,7 +1662,10 @@ const App = () => {
   }, [userStores]);
 
   useEffect(() => {
-    localStorage.setItem("custom_recipe_channels", JSON.stringify(recipeChannels));
+    localStorage.setItem(
+      "custom_recipe_channels",
+      JSON.stringify(recipeChannels),
+    );
   }, [recipeChannels]);
 
   // Funzioni per gestione Carte Fedeltà spostate in useLoyalty.js
@@ -1523,10 +1675,14 @@ const App = () => {
     const newStore = normalizeStoreEntry(tempStoreName.trim());
     if (!newStore) return;
     setUserStores((prev) => {
-      if (prev.some((s) => s.name.toLowerCase() === newStore.name.toLowerCase())) {
+      if (
+        prev.some((s) => (s.name || "").toLowerCase() === (newStore.name || "").toLowerCase())
+      ) {
         return prev;
       }
-      return [...prev, newStore].sort((a, b) => a.name.localeCompare(b.name, "it"));
+      return [...prev, newStore].sort((a, b) =>
+        a.name.localeCompare(b.name, "it"),
+      );
     });
     setTempStoreName("");
   };
@@ -1550,7 +1706,8 @@ const App = () => {
             !(
               s.name.toLowerCase() === store.name.toLowerCase() &&
               (s.address === store.address ||
-                (s.latitude === store.latitude && s.longitude === store.longitude))
+                (s.latitude === store.latitude &&
+                  s.longitude === store.longitude))
             ),
         );
       }
@@ -1560,14 +1717,12 @@ const App = () => {
     });
   };
 
-
-
   const openDeleteCategoryConfirmModal = (cat) => setDeleteCategoryTarget(cat);
 
   const handleEditCategory = (catName) => {
     if (!catName) return;
     const all = [...effectiveSystemCategories, ...userCategories];
-    const cat = all.find(c => c.name === catName);
+    const cat = all.find((c) => c.name === catName);
     if (cat) {
       setEditingCategory(catName);
       setTempCategoryName(cat.name || "");
@@ -1579,7 +1734,7 @@ const App = () => {
 
   const handleAddCategory = () => {
     if (!tempCategoryName.trim()) return;
-    
+
     const newName = tempCategoryName.trim();
     const newIcon = tempCategoryIcon.trim() || "📁";
 
@@ -1589,20 +1744,36 @@ const App = () => {
       const newCat = newName;
 
       // Se è un reparto di sistema, aggiorniamo l'override
-      const sysCat = CATEGORIES.find(c => {
+      const sysCat = CATEGORIES.find((c) => {
         const ovr = systemCategoryOverrides[c.id];
-        const currentName = (typeof ovr === "object" && ovr !== null) ? ovr.name : (ovr || c.name);
+        const currentName =
+          typeof ovr === "object" && ovr !== null ? ovr.name : ovr || c.name;
         return currentName === oldCat;
       });
       if (sysCat) {
-        setSystemCategoryOverrides(prev => ({
+        setSystemCategoryOverrides((prev) => ({
           ...prev,
-          [sysCat.id]: { name: newCat, icon: newIcon, manualIcon: iconWasManuallyEdited }
+          [sysCat.id]: {
+            name: newCat,
+            icon: newIcon,
+            manualIcon: iconWasManuallyEdited,
+          },
         }));
       }
 
       // Aggiorniamo anche i reparti utente se presente
-      setUserCategories(prev => prev.map(c => c.name === oldCat ? { ...c, name: newCat, icon: newIcon, manualIcon: iconWasManuallyEdited } : c));
+      setUserCategories((prev) =>
+        prev.map((c) =>
+          c.name === oldCat
+            ? {
+                ...c,
+                name: newCat,
+                icon: newIcon,
+                manualIcon: iconWasManuallyEdited,
+              }
+            : c,
+        ),
+      );
 
       setCategoryMap((prev) => {
         const next = { ...prev };
@@ -1626,7 +1797,7 @@ const App = () => {
         id: "user_" + Date.now(),
         name: newName,
         icon: newIcon,
-        manualIcon: iconWasManuallyEdited
+        manualIcon: iconWasManuallyEdited,
       };
       setUserCategories((prev) => [...prev, newCat]);
     }
@@ -1650,10 +1821,12 @@ const App = () => {
   const registerLoyaltyCameraInputRef = useRef(null);
   const registerLoyaltyGalleryInputRef = useRef(null);
 
-  const [appVersion, setAppVersion] = useState(window.__LISA_VERSION || "26050808");
+  const [appVersion, setAppVersion] = useState(
+    window.__LISA_VERSION || "26051202",
+  );
 
   useEffect(() => {
-    if (window.location.protocol.startsWith('capacitor')) return;
+    if (window.location.protocol.startsWith("capacitor")) return;
     fetch("./versione.txt")
       .then((res) => res.text())
       .then((text) => {
@@ -1662,7 +1835,7 @@ const App = () => {
         }
       })
       .catch((err) => {
-        if (typeof isNativeCapacitor === 'function' && !isNativeCapacitor()) {
+        if (typeof isNativeCapacitor === "function" && !isNativeCapacitor()) {
           console.error("Error fetching version:", err);
         }
       });
@@ -1733,7 +1906,11 @@ const App = () => {
 
   const exportList = () => {
     if (items.length === 0) {
-      alert("La lista è vuota!");
+      setErrorModal({
+        show: true,
+        title: "Lista vuota",
+        message: "La lista è vuota!",
+      });
       return;
     }
     setExportMenuOpen(true);
@@ -1787,9 +1964,17 @@ const App = () => {
     }
 
     if (await copyToClipboard(text)) {
-      alert("Lista copiata negli appunti!");
+      setErrorModal({
+        show: true,
+        title: "Copia completata",
+        message: "Lista copiata negli appunti!",
+      });
     } else {
-      alert("Errore durante la condivisione. Prova il pulsante 'Copia'.");
+      setErrorModal({
+        show: true,
+        title: "Errore",
+        message: "Errore durante la condivisione. Prova il pulsante 'Copia'.",
+      });
     }
     setExportMenuOpen(false);
   };
@@ -1799,9 +1984,17 @@ const App = () => {
     if (!text) return;
 
     if (await copyToClipboard(text)) {
-      alert("Lista copiata negli appunti!");
+      setErrorModal({
+        show: true,
+        title: "Copia completata",
+        message: "Lista copiata negli appunti!",
+      });
     } else {
-      alert("Errore durante la copia.");
+      setErrorModal({
+        show: true,
+        title: "Errore",
+        message: "Errore durante la copia.",
+      });
     }
     setExportMenuOpen(false);
   };
@@ -1987,10 +2180,24 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
     rememberPresentationSuggestion(finalMessage);
   };
 
-  const confirmDeleteSocialSuggestion = () => {
+  const confirmDeleteSocialSuggestion = (removeIngredients = false) => {
     if (!socialDeleteData) return;
     const targetId = socialDeleteData.id;
     if (targetId) {
+      if (removeIngredients) {
+        setItems((prev) =>
+          prev.filter((item) => {
+            const refs = Array.isArray(item.recipeRefIds)
+              ? item.recipeRefIds
+              : item.recipeRefId
+                ? [item.recipeRefId]
+                : [];
+
+            if (!refs.includes(targetId)) return true;
+            return refs.length > 1;
+          }),
+        );
+      }
       removeActiveRecipe(targetId);
     }
     setShowSocialDeleteModal(false);
@@ -2044,16 +2251,20 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
       const newCat = renameCategoryNewName.trim();
 
       // Se è un reparto di sistema, aggiorniamo l'override
-      const sysCat = CATEGORIES.find(c => (systemCategoryOverrides[c.id] || c.name) === oldCat);
+      const sysCat = CATEGORIES.find(
+        (c) => (systemCategoryOverrides[c.id] || c.name) === oldCat,
+      );
       if (sysCat) {
-        setSystemCategoryOverrides(prev => ({
+        setSystemCategoryOverrides((prev) => ({
           ...prev,
-          [sysCat.id]: newCat
+          [sysCat.id]: newCat,
         }));
       }
 
       // Aggiorniamo anche i reparti utente se presente
-      setUserCategories(prev => prev.map(c => c.name === oldCat ? { ...c, name: newCat } : c));
+      setUserCategories((prev) =>
+        prev.map((c) => (c.name === oldCat ? { ...c, name: newCat } : c)),
+      );
 
       setCategoryMap((prev) => {
         const next = { ...prev };
@@ -2078,8 +2289,10 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
       const catToDelete = deleteCategoryTarget;
 
       // Trova i prodotti che appartengono a questo reparto per la riassegnazione IA
-      const productsToReassign = Object.keys(categoryMap).filter(name => categoryMap[name] === catToDelete);
-      
+      const productsToReassign = Object.keys(categoryMap).filter(
+        (name) => categoryMap[name] === catToDelete,
+      );
+
       // 1. Riassegnazione immediata a "Altro" (fallback sicuro)
       setCategoryMap((prev) => {
         const next = { ...prev };
@@ -2097,11 +2310,15 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
 
       // 2. Rimozione effettiva del reparto
       // Se è un reparto di sistema, lo aggiungiamo a quelli rimossi
-      const sysCat = CATEGORIES.find(c => (systemCategoryOverrides[c.id] || c.name) === catToDelete);
+      const sysCat = CATEGORIES.find(
+        (c) => (systemCategoryOverrides[c.id] || c.name) === catToDelete,
+      );
       if (sysCat) {
-        setRemovedSystemCategories(prev => Array.from(new Set([...prev, sysCat.id])));
+        setRemovedSystemCategories((prev) =>
+          Array.from(new Set([...prev, sysCat.id])),
+        );
       }
-      
+
       // Rimuoviamo anche dai reparti utente se presente
       setUserCategories((prev) => prev.filter((c) => c.name !== catToDelete));
 
@@ -2110,32 +2327,38 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
       // 3. Riassegnazione intelligente tramite IA (se abilitata)
       if (aiEnabled && productsToReassign.length > 0) {
         const otherCats = [
-          ...effectiveSystemCategories.filter(c => c.name !== catToDelete),
-          ...userCategories.filter(c => c.name !== catToDelete)
-        ].map(c => c.name);
+          ...effectiveSystemCategories.filter((c) => c.name !== catToDelete),
+          ...userCategories.filter((c) => c.name !== catToDelete),
+        ].map((c) => c.name);
 
         // Chiamata asincrona in background
-        reassignProducts(productsToReassign, otherCats).then(reassignments => {
-          if (reassignments && Object.keys(reassignments).length > 0) {
-            setCategoryMap(prev => {
-              const next = { ...prev };
-              Object.entries(reassignments).forEach(([prod, newCat]) => {
-                if (next[prod.toLowerCase().trim()] === "Altro") {
-                  next[prod.toLowerCase().trim()] = newCat;
-                }
+        reassignProducts(productsToReassign, otherCats).then(
+          (reassignments) => {
+            if (reassignments && Object.keys(reassignments).length > 0) {
+              setCategoryMap((prev) => {
+                const next = { ...prev };
+                Object.entries(reassignments).forEach(([prod, newCat]) => {
+                  if (next[prod.toLowerCase().trim()] === "Altro") {
+                    next[prod.toLowerCase().trim()] = newCat;
+                  }
+                });
+                return next;
               });
-              return next;
-            });
-            
-            setItems(prev => prev.map(item => {
-              const suggested = reassignments[item.name] || reassignments[item.name.toLowerCase().trim()];
-              if (item.category === "Altro" && suggested) {
-                return { ...item, category: suggested };
-              }
-              return item;
-            }));
-          }
-        });
+
+              setItems((prev) =>
+                prev.map((item) => {
+                  const suggested =
+                    reassignments[item.name] ||
+                    reassignments[item.name.toLowerCase().trim()];
+                  if (item.category === "Altro" && suggested) {
+                    return { ...item, category: suggested };
+                  }
+                  return item;
+                }),
+              );
+            }
+          },
+        );
       }
     }
   };
@@ -2229,24 +2452,30 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
     // accidentalmente dati del negozio (come l'indirizzo o il nome) se non necessario.
     const patch = loyaltyCardPatchFromStore(card);
     const updatedStore = mergeStoreEntry(loyaltySelectorTargetStore, patch);
-    
+
     // Persisti nei negozi utente
-    setUserStores(prev => {
+    setUserStores((prev) => {
       const list = Array.isArray(prev) ? prev : [];
       let found = false;
-      const newList = list.map(s => {
-        const isSame = s.name.toLowerCase() === loyaltySelectorTargetStore.name.toLowerCase() && 
-                      (s.address === loyaltySelectorTargetStore.address || (s.latitude === loyaltySelectorTargetStore.latitude && s.longitude === loyaltySelectorTargetStore.longitude));
+      const newList = list.map((s) => {
+        const isSame =
+          s.name.toLowerCase() ===
+            loyaltySelectorTargetStore.name.toLowerCase() &&
+          (s.address === loyaltySelectorTargetStore.address ||
+            (s.latitude === loyaltySelectorTargetStore.latitude &&
+              s.longitude === loyaltySelectorTargetStore.longitude));
         if (isSame) {
           found = true;
           return { ...updatedStore, preferred: true };
         }
         return s;
       });
-      
+
       if (!found) {
         // Se non era nei preferiti, lo aggiungiamo ora che ha una card
-        return [...newList, { ...updatedStore, preferred: true }].sort((a, b) => a.name.localeCompare(b.name, "it"));
+        return [...newList, { ...updatedStore, preferred: true }].sort((a, b) =>
+          a.name.localeCompare(b.name, "it"),
+        );
       }
       return newList;
     });
@@ -2360,7 +2589,9 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
     const isSettings = settingsMode === true;
     setShoppingStoreSettingsMode(isSettings);
     setShowShoppingStoreModal(true);
-    await loadShoppingNearbyStores(shoppingStoreRadiusMeters);
+    if (aiEnabled) {
+      await loadShoppingNearbyStores(shoppingStoreRadiusMeters);
+    }
   };
 
   const forgetCategory = (item) => {
@@ -2446,7 +2677,6 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
     return () => clearTimeout(timer);
   }, []);
 
-
   const isListInteractionMode = !isLoading && !categoryWizardOpen;
 
   const recipeIndexMap = useMemo(() => {
@@ -2481,16 +2711,18 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
     const itemRecipeRefIds = typeof item === "string" ? [] : item.recipeRefIds;
     const itemBought = typeof item === "object" ? !!item.bought : false;
 
-    // Aggiunge o aggiorna l'item con la nuova categoria. 
+    // Aggiunge o aggiorna l'item con la nuova categoria.
     // addItem gestisce internamente la prevenzione dei duplicati.
     addItem(itemName, itemNote, category, itemRecipeRefIds, itemBought);
-    
-    setPendingCategoryItems((prev) => prev.filter((_, idx) => idx !== currentPendingIndex));
+
+    setPendingCategoryItems((prev) =>
+      prev.filter((_, idx) => idx !== currentPendingIndex),
+    );
     if (currentPendingIndex >= pendingCategoryItems.length - 1) {
       setCategoryWizardOpen(false);
       setCurrentPendingIndex(0);
     }
-    // Non incrementiamo currentPendingIndex perché abbiamo rimosso l'elemento, 
+    // Non incrementiamo currentPendingIndex perché abbiamo rimosso l'elemento,
     // quindi il prossimo elemento slitta all'indice attuale.
   };
 
@@ -2533,14 +2765,30 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
       if (data.items) setItems(data.items);
       if (data.categoryMap) setCategoryMap(data.categoryMap);
       if (data.history) setHistory(data.history);
-      alert("Dati importati con successo!");
+      setErrorModal({
+        show: true,
+        title: "Importazione completata",
+        message: "Dati importati con successo!",
+      });
     } catch (err) {
       console.error("Errore importazione", err);
-      alert("Errore durante l'importazione dei dati.");
+      setErrorModal({
+        show: true,
+        title: "Errore",
+        message: "Errore durante l'importazione dei dati.",
+      });
     }
   };
 
-  const closeRecipeConfirmModal = () => setShowRecipeConfirmModal(false);
+  const closeRecipeConfirmModal = () => {
+    setShowRecipeConfirmModal(false);
+    setExcludedIngredientIndices([]);
+    setShowExcludeSelect(false);
+    setShowIngredientSelect(false);
+    setShowQuantitySelect(false);
+    setShowPeopleInput(false);
+    setSelectionMode(null);
+  };
   const confirmRecipeAdd = () => {
     if (pendingRecipeAdd && pendingRecipeAdd.add) {
       const nextId = lastRecipeId + 1;
@@ -2557,12 +2805,20 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
       setActiveRecipes((prev) => [...prev, recipeEntry]);
 
       if (pendingRecipeAdd.add && Array.isArray(pendingRecipeAdd.add)) {
-        pendingRecipeAdd.add.forEach((i) => {
-          addItem(i.n, i.q || "", i.c || "Altro", [nextId]);
+        pendingRecipeAdd.add.forEach((i, idx) => {
+          if (!excludedIngredientIndices.includes(idx)) {
+            addItem(i.n, i.q || "", i.c || "Altro", [nextId]);
+          }
         });
       }
 
       setShowRecipeConfirmModal(false);
+      setExcludedIngredientIndices([]);
+      setShowExcludeSelect(false);
+      setShowIngredientSelect(false);
+      setShowQuantitySelect(false);
+      setShowPeopleInput(false);
+      setSelectionMode(null);
       setPendingRecipeAdd(null);
       setTextInput("");
     }
@@ -2572,10 +2828,28 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
     setActiveRecipes((prev) => prev.filter((r) => r.id !== recipeId));
     setItems((prev) =>
       prev.map((item) => {
-        if (item.recipeRefIds && item.recipeRefIds.includes(recipeId)) {
+        let updated = false;
+        let newRefs = item.recipeRefIds;
+        let newRefId = item.recipeRefId;
+
+        if (
+          Array.isArray(item.recipeRefIds) &&
+          item.recipeRefIds.includes(recipeId)
+        ) {
+          newRefs = item.recipeRefIds.filter((id) => id !== recipeId);
+          updated = true;
+        }
+
+        if (item.recipeRefId === recipeId) {
+          newRefId = null;
+          updated = true;
+        }
+
+        if (updated) {
           return {
             ...item,
-            recipeRefIds: item.recipeRefIds.filter((id) => id !== recipeId),
+            recipeRefIds: newRefs,
+            recipeRefId: newRefId,
           };
         }
         return item;
@@ -2583,41 +2857,126 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
     );
   };
 
-  const toggleIngredientSelect = () =>
-    setShowIngredientSelect(!showIngredientSelect);
-  const toggleQuantitySelect = () => setShowQuantitySelect(!showQuantitySelect);
-  const togglePeopleInput = () => setShowPeopleInput(!showPeopleInput);
-  const toggleExcludeSelect = () => setShowExcludeSelect(!showExcludeSelect);
-
-  const recalcIngredientsForSubstitution = (index, newName) => {
-    // Logic for ingredient substitution
+  const toggleIngredientSelect = () => {
+    const nextVal = !showIngredientSelect;
+    setShowIngredientSelect(nextVal);
+    setSelectionMode(nextVal ? "ingredient" : null);
+    if (nextVal) {
+      setShowQuantitySelect(false);
+      setShowPeopleInput(false);
+      setShowExcludeSelect(false);
+      setSelectedIngredientIndex(null);
+      setAltIngredientName("");
+    }
+  };
+  const toggleQuantitySelect = () => {
+    const nextVal = !showQuantitySelect;
+    setShowQuantitySelect(nextVal);
+    setSelectionMode(nextVal ? "quantity" : null);
+    if (nextVal) {
+      setShowIngredientSelect(false);
+      setShowPeopleInput(false);
+      setShowExcludeSelect(false);
+      setSelectedQuantityIndex(null);
+      setQuantityValue("");
+      setQuantityUnit("");
+    }
+  };
+  const togglePeopleInput = () => {
+    const nextVal = !showPeopleInput;
+    setShowPeopleInput(nextVal);
+    setSelectionMode(nextVal ? "people" : null);
+    if (nextVal) {
+      setShowIngredientSelect(false);
+      setShowQuantitySelect(false);
+      setShowExcludeSelect(false);
+    }
+  };
+  const toggleExcludeSelect = () => {
+    const nextVal = !showExcludeSelect;
+    setShowExcludeSelect(nextVal);
+    setSelectionMode(nextVal ? "exclude" : null);
+    if (nextVal) {
+      setShowIngredientSelect(false);
+      setShowQuantitySelect(false);
+      setShowPeopleInput(false);
+    }
   };
 
-  const recalcIngredientsForQuantity = (index, newQty) => {
-    // Logic for quantity update
+  const recalcIngredientsForSubstitution = () => {
+    if (selectedIngredientIndex === null || !altIngredientName || !pendingRecipeAdd) return;
+    const oldIng = pendingRecipeAdd.add[selectedIngredientIndex].n;
+    const currentTitle = pendingRecipeAdd.recipes?.[0]?.title || "Ricetta";
+    const query = `Sostituisci ${oldIng} con ${altIngredientName} nella ricetta ${currentTitle}`;
+    setShowIngredientSelect(false);
+    setSelectedIngredientIndex(null);
+    setAltIngredientName("");
+    setSelectionMode(null);
+    // Visualizza immediatamente il gettone IA
+    setClassificationLabel("RICETTA");
+    setShowClassifyToast(true);
+    processWithAI(query);
   };
 
-  const recalcIngredientsForPeople = (newCount) => {
-    setPeopleCount(newCount);
-    // Logic to scale ingredients
+  const recalcIngredientsForQuantity = () => {
+    if (selectedQuantityIndex === null || !quantityValue || !pendingRecipeAdd) return;
+    const ingName = pendingRecipeAdd.add[selectedQuantityIndex].n;
+    const currentTitle = pendingRecipeAdd.recipes?.[0]?.title || "Ricetta";
+    const fullQty = `${quantityValue} ${quantityUnit}`.trim();
+    const query = `Modifica la quantità di ${ingName} in ${fullQty} nella ricetta ${currentTitle} e ricalcola il resto se necessario`;
+    setShowQuantitySelect(false);
+    setSelectedQuantityIndex(null);
+    setQuantityValue("");
+    setQuantityUnit("");
+    setSelectionMode(null);
+    // Visualizza immediatamente il gettone IA
+    setClassificationLabel("RICETTA");
+    setShowClassifyToast(true);
+    processWithAI(query);
+  };
+
+  const recalcIngredientsForPeople = () => {
+    if (!peopleCount || !pendingRecipeAdd) return;
+    const currentTitle = pendingRecipeAdd.recipes?.[0]?.title || "Ricetta";
+    const query = `Ricalcola la ricetta ${currentTitle} per ${peopleCount} persone`;
+    setShowPeopleInput(false);
+    setSelectionMode(null);
+    // Visualizza immediatamente il gettone IA
+    setClassificationLabel("RICETTA");
+    setShowClassifyToast(true);
+    processWithAI(query);
   };
 
   const recalcRecipeForChannel = (channel) => {
     if (!channel) return;
-    
+
     // Cerchiamo l'ultima query dell'utente nella history
-    const lastUserQuery = history.length > 0 ? history[history.length - 1].text : "";
+    const lastUserQuery =
+      history.length > 0 ? history[history.length - 1].text : "";
     if (!lastUserQuery) return;
 
     setShowRecipeConfirmModal(false);
-    
+
     // Costruiamo una nuova query che forza il canale
     const forcedQuery = `${lastUserQuery} su ${channel.domain || channel.label}`;
-    
-    processWithAI(forcedQuery, { 
+
+    // Visualizza immediatamente il gettone IA
+    setClassificationLabel("RICETTA");
+    setShowClassifyToast(true);
+
+    processWithAI(forcedQuery, {
       forcedRecipeSource: channel,
-      skipHistory: false // Vogliamo che la nuova query appaia in history
+      skipHistory: false, // Vogliamo che la nuova query appaia in history
     });
+  };
+
+  const recalcRecipeForMode = (mode) => {
+    const input =
+      pendingRecipeAdd?.original_input ||
+      (history.length > 0 ? history[history.length - 1].text : "");
+    if (!input) return;
+    setShowRecipeConfirmModal(false);
+    processWithAI(input, { forcedRecipeMode: mode, skipHistory: true });
   };
 
   const parseQuantityParts = (qty) => {
@@ -2628,7 +2987,13 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
 
   const authIsPasswordRecovery = authMode === "forgot";
   const authRecoveryNeedsCode = authResetPhase === "confirm";
-  const barcodeFormatLabel = (fmt) => normalizeBarcodeFormatValue(fmt);
+  const barcodeFormatLabel = (fmt) => {
+    const normalized = normalizeBarcodeFormatValue(fmt);
+    if (!normalized) return "Sconosciuto";
+    return normalized
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (char) => char.toUpperCase());
+  };
   const modalTopIconButtonClass =
     "p-2 hover:bg-slate-100 rounded-full transition-colors";
 
@@ -2641,7 +3006,7 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
       onConfirm: () => {
         clearBoughtItems();
         setConfirmConfig({ show: false });
-      }
+      },
     });
   };
 
@@ -2649,12 +3014,13 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
     setConfirmConfig({
       show: true,
       title: "Svuota Tutto?",
-      message: "Sei sicuro di voler eliminare TUTTI i prodotti dalla lista? Questa azione non può essere annullata.",
+      message:
+        "Sei sicuro di voler eliminare TUTTI i prodotti dalla lista? Questa azione non può essere annullata.",
       danger: true,
       onConfirm: () => {
         clearAllItems();
         setConfirmConfig({ show: false });
-      }
+      },
     });
   };
 
@@ -2670,17 +3036,84 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
     );
   }
 
+  const showAiLoadingModal = isLoading || showClassifyToast;
+
   return (
-    <>
+    <div className="flex flex-col h-full overflow-hidden">
+      <Header
+        isOffline={!appIsOnline}
+        shoppingListViewMode={shoppingListViewMode}
+        setShoppingListViewMode={setShoppingListViewMode}
+        hideBought={hideBought}
+        setHideBought={setHideBought}
+        toggleGlobalCollapse={toggleGlobalCollapse}
+        areAllCollapsed={areAllCollapsed}
+        clearMode={clearMode}
+        setClearMode={setClearMode}
+        clearListBought={handleClearBoughtItems}
+        clearListAll={handleClearAllItems}
+        viewMenuOpen={viewMenuOpen}
+        setViewMenuOpen={setViewMenuOpen}
+        openShoppingStoreModal={openShoppingStoreModal}
+        openActiveCardsModal={() => setShowActiveCardsModal(true)}
+        selectedLoyaltyStore={selectedLoyaltyStore}
+        selectedLoyaltyStoreLabel={selectedLoyaltyStoreLabel}
+        activeShoppingStoreLabel={activeShoppingStoreLabel}
+        exportMenuOpen={exportMenuOpen}
+        setExportMenuOpen={setExportMenuOpen}
+        exportListAsText={copyList}
+        shareListAsText={shareList}
+        requestAiToggle={requestAiToggle}
+        aiLockedByPlan={aiLockedByPlan}
+        aiEnabled={aiEnabled}
+        showAuthMenu={showAuthMenu}
+        setShowAuthMenu={setShowAuthMenu}
+        authMenuRef={authMenuRef}
+        openLicenseStatusModal={() => setShowLicenseStatusModal(true)}
+        openBackupRestoreModal={() => setShowBackupRestoreModal(true)}
+        handleAuthLogout={() => {
+          setShowAuthMenu(false);
+          setShowLicenseStatusModal(false);
+          logout();
+        }}
+        isListInteractionMode={isListInteractionMode}
+        helpDoc={helpDoc}
+        openModalHelp={openModalHelp}
+        openPresentationModal={openPresentationModal}
+        VERSIONE_CHEF_SPESA={VERSIONE_CHEF_SPESA}
+        licenseCompactLabel={licenseCompactLabel}
+        authSession={authSession}
+        getLicensePlanStatus={getLicensePlanStatus}
+        licenseStatus={licenseStatus}
+        settingsMenuOpen={settingsMenuOpen}
+        setSettingsMenuOpen={setSettingsMenuOpen}
+        setShowSettings={setSettingsOpen}
+        setShowHistory={setShowHistory}
+        setShowPricesModal={setShowPricesModal}
+        setPricesModalCaller={setPricesModalCaller}
+        setProductManagerOpen={setProductManagerOpen}
+        setCategoryManagerOpen={setCategoryManagerOpen}
+        openStoreManagerFromProductStore={(mode) => {
+          if (mode === "store") {
+            openShoppingStoreModal(true);
+          } else {
+            setStoreManagerOpen(true);
+            if (mode) setStoreManagerMode(mode);
+          }
+        }}
+        setShowAppearanceSettings={setShowAppearanceSettings}
+        setShowAiSettings={setShowAiSettings}
+        setShowEconomicoModal={setShowEconomicoModal}
+        setShowArchivioRicetteModal={setShowArchivioRicetteModal}
+        onShowAiLog={() => {
+          setAiDiagnosticsRefreshToken((token) => token + 1);
+          setShowAiDiagnosticsModal(true);
+        }}
+        onShowApiKeyGuide={() => setShowApiKeyGuide(true)}
+        showAiLoadingModal={showAiLoadingModal}
+      />
       <div className="max-w-md mx-auto w-full box-border px-4 pt-0 main-container flex flex-col">
-        <HelpOverlay
-          helpDoc={helpDoc}
-          setHelpDoc={setHelpDoc}
-          helpSrc={helpSrc}
-          setHelpSrc={setHelpSrc}
-          buildLocalHelpUrl={buildLocalHelpUrl}
-          handleHelpFrameError={handleHelpFrameError}
-        />
+        {/* HelpOverlay viene spostato in fondo per layering corretto */}
         <OfflineBanner
           appIsOnline={appIsOnline}
           hideOfflineBanner={hideOfflineBanner}
@@ -2723,6 +3156,7 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
           getRecipePlatformLabel={getRecipePlatformLabel}
           updateAvailable={false}
           recalcRecipeForChannel={recalcRecipeForChannel}
+          recalcRecipeForMode={recalcRecipeForMode}
           setTempRecipeData={setTempRecipeData}
           setRecipeTitle={setRecipeTitle}
           setShowSaveConfirmModal={setShowSaveConfirmModal}
@@ -2730,94 +3164,11 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
           selectionMode={selectionMode}
         />
 
-        <FeedbackOverlay
-          showClassifyToast={showClassifyToast}
-          classificationLabel={classificationLabel}
-          showEmptyResponseToast={showEmptyResponseToast}
-          showRecipeUpdatedToast={showRecipeUpdatedToast}
-          showVisibleRemoveToast={showVisibleRemoveToast}
-          visibleRemovedItemName={visibleRemovedItemName}
-          showSplash={showSplash}
-          closeSplash={closeSplash}
-          aiEnabled={aiEnabled}
-          VERSIONE_CHEF_SPESA={VERSIONE_CHEF_SPESA}
-        />
-
         <PresentationModal
           showPresentationModal={showPresentationModal}
           setShowPresentationModal={setShowPresentationModal}
           presentationMessage={presentationMessage}
           renderModalCloseButton={renderModalCloseButton}
-        />
-
-        <Header
-          isOffline={!appIsOnline}
-          shoppingListViewMode={shoppingListViewMode}
-          setShoppingListViewMode={setShoppingListViewMode}
-          hideBought={hideBought}
-          setHideBought={setHideBought}
-          toggleGlobalCollapse={toggleGlobalCollapse}
-          areAllCollapsed={areAllCollapsed}
-          clearMode={clearMode}
-          setClearMode={setClearMode}
-          clearListBought={handleClearBoughtItems}
-          clearListAll={handleClearAllItems}
-          viewMenuOpen={viewMenuOpen}
-          setViewMenuOpen={setViewMenuOpen}
-          openShoppingStoreModal={openShoppingStoreModal}
-          openActiveCardsModal={() => setShowActiveCardsModal(true)}
-          selectedLoyaltyStore={selectedLoyaltyStore}
-          selectedLoyaltyStoreLabel={selectedLoyaltyStoreLabel}
-          activeShoppingStoreLabel={activeShoppingStoreLabel}
-          exportMenuOpen={exportMenuOpen}
-          setExportMenuOpen={setExportMenuOpen}
-          exportListAsText={copyList}
-          shareListAsText={shareList}
-          requestAiToggle={requestAiToggle}
-          aiLockedByPlan={aiLockedByPlan}
-          aiEnabled={aiEnabled}
-          showAuthMenu={showAuthMenu}
-          setShowAuthMenu={setShowAuthMenu}
-          authMenuRef={authMenuRef}
-          openLicenseStatusModal={() => setShowLicenseStatusModal(true)}
-          openBackupRestoreModal={() => setShowBackupRestoreModal(true)}
-          handleAuthLogout={() => {
-            setShowAuthMenu(false);
-            setShowLicenseStatusModal(false);
-            logout();
-          }}
-          isListInteractionMode={isListInteractionMode}
-          helpDoc={helpDoc}
-          openModalHelp={openModalHelp}
-          openPresentationModal={openPresentationModal}
-          VERSIONE_CHEF_SPESA={VERSIONE_CHEF_SPESA}
-          licenseCompactLabel={licenseCompactLabel}
-          authSession={authSession}
-          getLicensePlanStatus={getLicensePlanStatus}
-          licenseStatus={licenseStatus}
-          settingsMenuOpen={settingsMenuOpen}
-          setSettingsMenuOpen={setSettingsMenuOpen}
-          setShowSettings={setSettingsOpen}
-          setShowHistory={setShowHistory}
-          setProductManagerOpen={setProductManagerOpen}
-          setCategoryManagerOpen={setCategoryManagerOpen}
-          openStoreManagerFromProductStore={(mode) => {
-            if (mode === 'store') {
-              openShoppingStoreModal(true);
-            } else {
-              setStoreManagerOpen(true);
-              if (mode) setStoreManagerMode(mode);
-            }
-          }}
-          setShowAppearanceSettings={setShowAppearanceSettings}
-          setShowAiSettings={setShowAiSettings}
-          setShowEconomicoModal={setShowEconomicoModal}
-          setShowArchivioRicetteModal={setShowArchivioRicetteModal}
-          onShowAiLog={() => {
-            setAiDiagnosticsRefreshToken(token => token + 1);
-            setShowAiDiagnosticsModal(true);
-          }}
-          onShowApiKeyGuide={() => setShowApiKeyGuide(true)}
         />
 
         <ProductList
@@ -2850,6 +3201,8 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
           forgetCategory={forgetCategory}
           aiRecipes={activeRecipes}
           toggleAllCategories={toggleGlobalCollapse}
+          showDepartmentIcons={showDepartmentIcons}
+          userCategories={userCategories}
         >
           <WaitingList
             showSocial={showSocial}
@@ -2863,13 +3216,15 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
             setSelectedAiRecipe={(recipe) => {
               setPendingRecipeAdd({
                 source_note: "",
-                recipes: [{
-                  title: recipe.title,
-                  full_text: recipe.full_text,
-                  platform: recipe.source,
-                  social_links: recipe.links
-                }],
-                add: []
+                recipes: [
+                  {
+                    title: recipe.title,
+                    full_text: recipe.full_text,
+                    platform: recipe.source,
+                    social_links: recipe.links,
+                  },
+                ],
+                add: [],
               });
               setShowRecipeConfirmModal(true);
             }}
@@ -2893,6 +3248,7 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         setShowActiveCardsModal={setShowActiveCardsModal}
         localProducts={localProducts}
         autoSubmitVoice={autoSubmitVoice}
+        suggestionDuration={suggestionDuration}
       />
 
       {/* Portals and Modals Area */}
@@ -2961,6 +3317,7 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
       />
 
       <KeysModal
+        renderModalStandardCloseButton={renderModalCloseButton}
         showSettings={settingsOpen}
         setShowSettings={setSettingsOpen}
         showHistory={showHistory}
@@ -2971,6 +3328,8 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         setShowAppearanceSettings={setShowAppearanceSettings}
         showAiSettings={showAiSettings}
         setShowAiSettings={setShowAiSettings}
+        setShowPricesModal={setShowPricesModal}
+        setPricesModalCaller={setPricesModalCaller}
         modalTopIconButtonClass={modalTopIconButtonClass}
         renderModalHelpButton={renderModalHelpButton}
         fontSize={fontSize}
@@ -2983,8 +3342,13 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         setThemeMode={setThemeMode}
         accentColor={accentColor}
         setAccentColor={setAccentColor}
+        suggestionDuration={suggestionDuration}
+        setSuggestionDuration={setSuggestionDuration}
+        clampSuggestionDuration={clampSuggestionDuration}
         autoSubmitVoice={autoSubmitVoice}
         setAutoSubmitVoice={setAutoSubmitVoice}
+        showDepartmentIcons={showDepartmentIcons}
+        setShowDepartmentIcons={setShowDepartmentIcons}
         autoCheckPhoto={autoCheckPhoto}
         setAutoCheckPhoto={setAutoCheckPhoto}
         aiEnabled={aiEnabled}
@@ -3027,7 +3391,6 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
           setStoreManagerOpen(true);
           if (mode) setStoreManagerMode(mode);
         }}
-        setShowEconomicoModal={setShowEconomicoModal}
         setShowArchivioRicetteModal={(val) => {
           if (val) setSettingsOpen(false);
           setShowArchivioRicetteModal(val);
@@ -3044,13 +3407,11 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         setTextInput={setTextInput}
         processWithAI={processWithAI}
         onShowAiLog={() => {
-          setAiDiagnosticsRefreshToken(token => token + 1);
+          setAiDiagnosticsRefreshToken((token) => token + 1);
           setShowAiDiagnosticsModal(true);
         }}
         onShowApiKeyGuide={() => setShowApiKeyGuide(true)}
       />
-
-
 
       <CategoryManagerModal
         showCategoryManager={categoryManagerOpen}
@@ -3087,6 +3448,11 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         handleRemoveProduct={handleDeleteProductCompletely}
         categories={userCategories}
         CATEGORIES={effectiveSystemCategories}
+        aiEnabled={aiEnabled}
+        getPriceHistoryForProduct={(name, mode) => getPriceHistoryForProduct(name, productPriceHistoryIndex, mode)}
+        setSelectedProductPriceMatchMode={setSelectedProductPriceMatchMode}
+        setSelectedProductPriceName={setSelectedProductPriceName}
+        setShowProductPriceModal={setShowProductPriceModal}
       />
 
       <LicenseStatusModal
@@ -3103,7 +3469,7 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         licenseStatusLoading={licenseStatusLoading}
         onOpenBackupRestore={() => setShowBackupRestoreModal(true)}
         onShowAiLog={() => {
-          setAiDiagnosticsRefreshToken(token => token + 1);
+          setAiDiagnosticsRefreshToken((token) => token + 1);
           setShowAiDiagnosticsModal(true);
         }}
       />
@@ -3189,7 +3555,9 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         newCardLibraryRemoteUrl={newCardLibraryRemoteUrl}
         importCardImageFromRemoteUrl={importCardImageFromRemoteUrl}
         newCardLibraryImageUrl={newCardLibraryImageUrl}
-        addCardLibraryEntryFromCurrentInputs={addCardLibraryEntryFromCurrentInputs}
+        addCardLibraryEntryFromCurrentInputs={
+          addCardLibraryEntryFromCurrentInputs
+        }
         removeCardLibraryEntry={removeCardLibraryEntry}
       />
 
@@ -3213,35 +3581,6 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
       <AiRecipeModal
         selectedAiRecipe={selectedAiRecipe}
         setSelectedAiRecipe={setSelectedAiRecipe}
-      />
-
-      <ReceiptManager
-        economico={economico}
-        showEconomicoModal={showEconomicoModal}
-        setShowEconomicoModal={setShowEconomicoModal}
-        renderModalHelpButton={renderModalHelpButton}
-        renderModalCloseButton={renderModalCloseButton}
-        aiEnabled={aiEnabled}
-        apiKey={effectiveApiKey}
-        userStores={userStores}
-        priceRecords={priceRecords}
-        setPriceRecords={setPriceRecords}
-        formatEuroAmount={formatting.formatEuroAmount}
-        showApiKeyGuideModal={() => setShowApiKeyGuide(true)}
-        setShowSettings={() => setSettingsOpen(true)}
-        rememberProducts={rememberProducts}
-        deleteProductEverywhere={deleteProductFromLibrary}
-        deleteReceiptRecord={handleDeleteReceiptWithConfirmation}
-        receiptPhotoCacheByRecordId={receiptPhotoCacheByRecordId}
-        setReceiptPhotoCacheByRecordId={setReceiptPhotoCacheByRecordId}
-        deleteReceiptPhotoFromDb={deleteReceiptPhotoFromDb}
-        setCopiedProducts={setCopiedProducts}
-        showProductPriceModal={showProductPriceModal}
-        setShowProductPriceModal={setShowProductPriceModal}
-        selectedProductPriceName={selectedProductPriceName}
-        selectedProductPriceMatchMode={selectedProductPriceMatchMode}
-        setSelectedProductPriceMatchMode={setSelectedProductPriceMatchMode}
-        shoppingAutoMinStores={shoppingAutoMinStores}
       />
 
       <LogoCropModal
@@ -3287,7 +3626,7 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         recipeChannels={recipeChannels}
         setRecipeChannels={setRecipeChannels}
         DEFAULT_CHANNELS={DEFAULT_CHANNELS}
-        modalTopIconButtonClass={modalTopIconButtonClass}
+        renderModalCloseButton={renderModalCloseButton}
       />
 
       {/* Mostra la modale IA solo se autenticato (come nel legacy) */}
@@ -3306,6 +3645,7 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
           setAppuntoTitle={setAppuntoTitle}
           setShowSaveAppuntoModal={setShowSaveAppuntoModal}
           localProducts={localProducts}
+          renderModalCloseButton={renderModalCloseButton}
         />
       )}
 
@@ -3343,8 +3683,6 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         expandedActiveBarcode={expandedActiveBarcode}
       />
 
-
-
       <SaveAppuntoModal
         showSaveAppuntoModal={showSaveAppuntoModal}
         setShowSaveAppuntoModal={setShowSaveAppuntoModal}
@@ -3370,21 +3708,7 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         renderModalCloseButton={renderModalCloseButton}
       />
 
-      {showApiKeyGuide && (
-        <ApiKeyGuideModal
-          onClose={() => setShowApiKeyGuide(false)}
-          setTempAppuntoText={setTempAppuntoText}
-          setAppuntoTitle={setAppuntoTitle}
-          setShowSaveAppuntoModal={setShowSaveAppuntoModal}
-        />
-      )}
-
-      {showAiDiagnosticsModal && (
-        <AiDiagnosticsModal
-          onClose={() => setShowAiDiagnosticsModal(false)}
-          refreshToken={aiDiagnosticsRefreshToken}
-        />
-      )}
+      {/* ApiKeyGuideModal e AiDiagnosticsModal vengono spostate in fondo per layering corretto */}
 
       <ShoppingStoreModal
         showShoppingStoreModal={showShoppingStoreModal}
@@ -3408,25 +3732,26 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         selectableLoyaltyCards={selectableLoyaltyCards}
         onOpenLoyaltySelector={handleOpenLoyaltySelectorForStore}
         settingsMode={shoppingStoreSettingsMode}
+        aiEnabled={aiEnabled}
       />
 
       <StoreLoyaltyManagerModal
-        showStoreManager={storeManagerOpen && storeManagerMode === 'store'}
+        showStoreManager={storeManagerOpen && storeManagerMode === "store"}
         setShowStoreManager={(val) => {
           if (!val) {
-             if (storeManagerMode === 'store') setStoreManagerOpen(false);
+            if (storeManagerMode === "store") setStoreManagerOpen(false);
           } else {
-             setStoreManagerOpen(true);
-             setStoreManagerMode('store');
+            setStoreManagerOpen(true);
+            setStoreManagerMode("store");
           }
         }}
-        showLoyaltyManager={storeManagerOpen && storeManagerMode === 'loyalty'}
+        showLoyaltyManager={storeManagerOpen && storeManagerMode === "loyalty"}
         setShowLoyaltyManager={(val) => {
           if (!val) {
-             if (storeManagerMode === 'loyalty') setStoreManagerOpen(false);
+            if (storeManagerMode === "loyalty") setStoreManagerOpen(false);
           } else {
-             setStoreManagerOpen(true);
-             setStoreManagerMode('loyalty');
+            setStoreManagerOpen(true);
+            setStoreManagerMode("loyalty");
           }
         }}
         renderModalCloseButton={renderModalCloseButton}
@@ -3464,7 +3789,9 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         closeRegisterLoyaltyCardModal={closeRegisterLoyaltyCardModal}
         registerLoyaltyCameraInputRef={registerLoyaltyCameraInputRef}
         registerLoyaltyGalleryInputRef={registerLoyaltyGalleryInputRef}
-        detectBarcodeForLoyaltyRegistration={detectBarcodeForLoyaltyRegistration}
+        detectBarcodeForLoyaltyRegistration={
+          detectBarcodeForLoyaltyRegistration
+        }
         registerLoyaltyEditTargetKey={registerLoyaltyEditTargetKey}
         renderModalHelpButton={renderModalHelpButton}
         renderModalCloseButton={renderModalCloseButton}
@@ -3482,7 +3809,9 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         registerLoyaltyBarcodeFormat={registerLoyaltyBarcodeFormat}
         setRegisterLoyaltyBarcodeFormat={setRegisterLoyaltyBarcodeFormat}
         isDetectingRegisterLoyaltyBarcode={isDetectingRegisterLoyaltyBarcode}
-        handleConfirmLoyaltyCardRegistration={handleConfirmLoyaltyCardRegistration}
+        handleConfirmLoyaltyCardRegistration={
+          handleConfirmLoyaltyCardRegistration
+        }
       />
 
       <ConfirmDeleteLoyaltyCardModal
@@ -3500,7 +3829,119 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         onCancel={() => setConfirmConfig({ ...confirmConfig, show: false })}
         danger={confirmConfig.danger}
       />
-    </>
+      {/* Overlay/modal finali sempre sopra tutto */}
+      <HelpOverlay
+        helpDoc={helpDoc}
+        setHelpDoc={setHelpDoc}
+        helpSrc={helpSrc}
+        setHelpSrc={setHelpSrc}
+        buildLocalHelpUrl={buildLocalHelpUrl}
+        handleHelpFrameError={handleHelpFrameError}
+      />
+      {showApiKeyGuide && (
+        <ApiKeyGuideModal
+          onClose={() => setShowApiKeyGuide(false)}
+          setTempAppuntoText={setTempAppuntoText}
+          setAppuntoTitle={setAppuntoTitle}
+          setShowSaveAppuntoModal={setShowSaveAppuntoModal}
+          renderModalCloseButton={renderModalCloseButton}
+        />
+      )}
+      {showAiDiagnosticsModal && (
+        <AiDiagnosticsModal
+          onClose={() => setShowAiDiagnosticsModal(false)}
+          refreshToken={aiDiagnosticsRefreshToken}
+          renderModalCloseButton={renderModalCloseButton}
+        />
+      )}
+
+      <ReceiptManager
+        economico={economico}
+        showEconomicoModal={showEconomicoModal}
+        setShowEconomicoModal={setShowEconomicoModal}
+        renderModalHelpButton={renderModalHelpButton}
+        renderModalCloseButton={renderModalCloseButton}
+        aiEnabled={aiEnabled}
+        apiKey={effectiveApiKey}
+        userStores={userStores}
+        priceRecords={priceRecords}
+        setPriceRecords={setPriceRecords}
+        formatEuroAmount={formatting.formatEuroAmount}
+        showApiKeyGuideModal={() => setShowApiKeyGuide(true)}
+        setShowSettings={setSettingsOpen}
+        rememberProducts={rememberProducts}
+        deleteProductEverywhere={deleteProductFromLibrary}
+        deleteReceiptRecord={economico.deleteReceiptRecord}
+        receiptPhotoCacheByRecordId={receiptPhotoCacheByRecordId}
+        setReceiptPhotoCacheByRecordId={setReceiptPhotoCacheByRecordId}
+        deleteReceiptPhotoFromDb={deleteReceiptPhotoFromDb}
+        setCopiedProducts={setCopiedProducts}
+        showProductPriceModal={showProductPriceModal}
+        setShowProductPriceModal={setShowProductPriceModal}
+        selectedProductPriceName={selectedProductPriceName}
+        selectedProductPriceMatchMode={selectedProductPriceMatchMode}
+        setSelectedProductPriceMatchMode={setSelectedProductPriceMatchMode}
+        shoppingAutoMinStores={shoppingAutoMinStores}
+      />
+
+      <PricesModal
+        show={showPricesModal}
+        caller={pricesModalCaller}
+        setCaller={setPricesModalCaller}
+        onClose={() => setShowPricesModal(false)}
+        modalTopIconButtonClass={modalTopIconButtonClass}
+        aiEnabled={aiEnabled}
+        apiKey={apiKey}
+        categoryOptions={categoryOptions}
+        requestGeminiContent={requestGeminiContent}
+        appendAiDiagnosticEntry={appendAiDiagnosticEntry}
+        userStores={userStores}
+        priceRecords={priceRecords}
+        setPriceRecords={setPriceRecords}
+        registerProduct={registerProduct}
+        activeShoppingStore={activeShoppingStore}
+        handleGeminiUiFailure={handleGeminiUiFailure}
+        formatEuroAmount={formatEuroAmount}
+        renderModalCloseButton={renderModalCloseButton}
+        setShowAnalysisResultModal={setShowAnalysisResultModal}
+        setAnalysisResultData={setAnalysisResultData}
+        isAnalysisModalOpen={showAnalysisResultModal}
+        setConfirmConfig={setConfirmConfig}
+        setErrorModal={setErrorModal}
+      />
+
+      <ReceiptAnalysisResultModal
+        show={showAnalysisResultModal}
+        onClose={() => setShowAnalysisResultModal(false)}
+        data={analysisResultData}
+        categoryOptions={categoryOptions}
+        userStores={userStores}
+        priceRecords={priceRecords}
+        registerProduct={registerProduct}
+        setPriceRecords={setPriceRecords}
+        formatEuroAmount={formatEuroAmount}
+        renderModalCloseButton={renderModalCloseButton}
+        onPhotoProcessed={() => {
+          // Forza un ricaricamento se necessario, o gestito dal padre PricesModal
+        }}
+        setConfirmConfig={setConfirmConfig}
+        setErrorModal={setErrorModal}
+      />
+      <FeedbackOverlay
+        isLoading={isLoading}
+        cancelAiProcessing={cancelAiProcessing}
+        showClassifyToast={showClassifyToast}
+        classificationLabel={classificationLabel}
+        showEmptyResponseToast={showEmptyResponseToast}
+        showRecipeUpdatedToast={showRecipeUpdatedToast}
+        showVisibleRemoveToast={showVisibleRemoveToast}
+        visibleRemovedItemName={visibleRemovedItemName}
+        showSplash={showSplash}
+        closeSplash={closeSplash}
+        aiEnabled={aiEnabled}
+        VERSIONE_CHEF_SPESA={VERSIONE_CHEF_SPESA}
+      />
+    </div>
   );
 };
 

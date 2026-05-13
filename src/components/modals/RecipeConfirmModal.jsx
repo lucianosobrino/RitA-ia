@@ -36,6 +36,7 @@ const RecipeConfirmModal = ({
   getRecipePlatformLabel,
   updateAvailable,
   recalcRecipeForChannel,
+  recalcRecipeForMode,
   setTempRecipeData,
   setRecipeTitle,
   setShowSaveConfirmModal,
@@ -45,7 +46,7 @@ const RecipeConfirmModal = ({
   if (!showRecipeConfirmModal || !pendingRecipeAdd) return null;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[120] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[3000000] flex items-center justify-center p-6">
       <div className="bg-white rounded-[1.75rem] w-full max-w-sm p-4 shadow-2xl flex flex-col max-h-[80vh]">
         <h3 className="font-black uppercase mb-2 flex items-center gap-2 italic text-[calc(var(--chef-font-size,16px)*1)]">
           <span className="text-[calc(var(--chef-font-size,16px)*1.2)]">👨‍🍳</span> Ingredienti
@@ -58,6 +59,37 @@ const RecipeConfirmModal = ({
         )}
 
         <div className="flex-1 overflow-y-auto pr-1" ref={recipeModalContentRef}>
+          {/* Selettore complessità */}
+          <div className="mb-3 flex flex-wrap gap-2 items-center">
+            <span className="font-black text-slate-400 uppercase text-[calc(var(--chef-font-size,16px)*0.45)]">
+              Cambia complessità:
+            </span>
+            {pendingRecipeAdd.used_recipe_mode !== "short" && (
+              <button
+                onClick={() => recalcRecipeForMode("short")}
+                className="px-2 py-1 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 font-black uppercase text-[calc(var(--chef-font-size,16px)*0.5)] hover:bg-blue-100 active:scale-[0.98] transition shadow-sm"
+              >
+                BREVE
+              </button>
+            )}
+            {pendingRecipeAdd.used_recipe_mode !== "medium" && (
+              <button
+                onClick={() => recalcRecipeForMode("medium")}
+                className="px-2 py-1 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 font-black uppercase text-[calc(var(--chef-font-size,16px)*0.5)] hover:bg-blue-100 active:scale-[0.98] transition shadow-sm"
+              >
+                MEDIA
+              </button>
+            )}
+            {pendingRecipeAdd.used_recipe_mode !== "full" && (
+              <button
+                onClick={() => recalcRecipeForMode("full")}
+                className="px-2 py-1 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 font-black uppercase text-[calc(var(--chef-font-size,16px)*0.5)] hover:bg-blue-100 active:scale-[0.98] transition shadow-sm"
+              >
+                COMPLETA
+              </button>
+            )}
+          </div>
+
           {pendingRecipeAdd.source_note && (
             <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[calc(var(--chef-font-size,16px)*0.62)] font-semibold text-amber-900 leading-relaxed">
               Avviso fonte: {pendingRecipeAdd.source_note}
@@ -192,54 +224,86 @@ const RecipeConfirmModal = ({
                 </div>
               ))}
 
-              {((pendingRecipeAdd?.selected_channel) || (Array.isArray(pendingRecipeAdd?.alternative_channels) && pendingRecipeAdd.alternative_channels.length > 0)) && (
+              {(pendingRecipeAdd?.selected_channel ||
+                pendingRecipeAdd?.source_found === false ||
+                (Array.isArray(pendingRecipeAdd?.alternative_channels) &&
+                  pendingRecipeAdd.alternative_channels.length > 0)) && (
                 <div className="mt-2">
                   <div className="font-black text-slate-500 uppercase mb-1 text-[calc(var(--chef-font-size,16px)*0.56)]">
-                    Canali trovati:
+                    {pendingRecipeAdd.source_found ? "Fonte della risposta:" : "Info elaborazione:"}
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {/* Canale Attuale */}
-                    {pendingRecipeAdd?.selected_channel && (
-                      <div className="px-2 py-1 rounded-lg bg-emerald-600 text-white font-black uppercase text-[calc(var(--chef-font-size,16px)*0.5)] shadow-sm flex items-center gap-1">
-                        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="4">
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                        <span>{pendingRecipeAdd.selected_channel.label || pendingRecipeAdd.selected_channel.domain || "Fonte attuale"}</span>
-                        <span className="ml-1 text-[calc(var(--chef-font-size,16px)*0.4)] opacity-80">
-                          {pendingRecipeAdd.selected_channel.found ? "IA" : "PRIORITÀ"}
-                        </span>
+
+                  {/* Badge Fonte o Messaggio IA Interna */}
+                  <div className="mb-2">
+                    {pendingRecipeAdd.source_found ? (
+                      pendingRecipeAdd.selected_channel && (
+                        <div className="inline-flex px-2 py-1 rounded-lg bg-emerald-600 text-white font-black uppercase text-[calc(var(--chef-font-size,16px)*0.5)] shadow-sm items-center gap-1">
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="10"
+                            height="10"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          >
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                          <span>
+                            {pendingRecipeAdd.selected_channel.label ||
+                              pendingRecipeAdd.selected_channel.domain ||
+                              "Fonte attuale"}
+                          </span>
+                          <span className="ml-1 text-[calc(var(--chef-font-size,16px)*0.4)] opacity-80">
+                            {pendingRecipeAdd.selected_channel.found ? "IA" : "PRIORITÀ"}
+                          </span>
+                        </div>
+                      )
+                    ) : (
+                      <div className="px-2 py-1 rounded-lg bg-blue-100 text-blue-700 font-black uppercase text-[calc(var(--chef-font-size,16px)*0.5)] flex items-center gap-2 border border-blue-200">
+                        <span className="text-[1.2em]">🤖</span>
+                        <span>Elaborazione effettuata interamente dalla IA</span>
                       </div>
                     )}
-
-                    {/* Altri canali */}
-                    {Array.isArray(pendingRecipeAdd?.alternative_channels) &&
-                      pendingRecipeAdd.alternative_channels
-                        .filter(ch => {
-                          if (!pendingRecipeAdd.selected_channel) return true;
-                          const currentDomain = pendingRecipeAdd.selected_channel.domain || "";
-                          const chDomain = ch.domain || "";
-                          return currentDomain !== chDomain;
-                        })
-                        .slice(0, 5).map((ch, idx) => (
-                        <button
-                          key={`${ch.domain || ch.label || "alt"}-${idx}`}
-                          type="button"
-                          onClick={() => recalcRecipeForChannel(ch)}
-                          className="px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 font-black uppercase text-[calc(var(--chef-font-size,16px)*0.5)] hover:bg-blue-100 active:scale-[0.98] transition flex items-center"
-                        >
-                          <span>{ch.label || ch.domain || "Canale"}</span>
-                          <span
-                            className={`ml-1 inline-flex items-center rounded-full px-1.5 py-0.5 text-[calc(var(--chef-font-size,16px)*0.42)] font-black ${
-                              ch.found
-                                ? "bg-emerald-100 text-emerald-700"
-                                : "bg-amber-100 text-amber-700"
-                            }`}
-                          >
-                            {ch.found ? "IA" : "Priorità"}
-                          </span>
-                        </button>
-                      ))}
                   </div>
+
+                  {/* Altri canali */}
+                  {Array.isArray(pendingRecipeAdd?.alternative_channels) &&
+                    pendingRecipeAdd.alternative_channels.length > 0 && (
+                      <div className="mt-2">
+                        <div className="font-black text-slate-400 uppercase mb-1 text-[calc(var(--chef-font-size,16px)*0.5)]">
+                          Altri canali:
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {pendingRecipeAdd.alternative_channels
+                            .filter((ch) => {
+                              if (!pendingRecipeAdd.selected_channel) return true;
+                              const currentDomain = pendingRecipeAdd.selected_channel.domain || "";
+                              const chDomain = ch.domain || "";
+                              return currentDomain !== chDomain;
+                            })
+                            .slice(0, 5)
+                            .map((ch, idx) => (
+                              <button
+                                key={`${ch.domain || ch.label || "alt"}-${idx}`}
+                                type="button"
+                                onClick={() => recalcRecipeForChannel(ch)}
+                                className="px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 font-black uppercase text-[calc(var(--chef-font-size,16px)*0.5)] hover:bg-blue-100 active:scale-[0.98] transition flex items-center"
+                              >
+                                <span>{ch.label || ch.domain || "Canale"}</span>
+                                <span
+                                  className={`ml-1 inline-flex items-center rounded-full px-1.5 py-0.5 text-[calc(var(--chef-font-size,16px)*0.42)] font-black ${
+                                    ch.found
+                                      ? "bg-emerald-100 text-emerald-700"
+                                      : "bg-amber-100 text-amber-700"
+                                  }`}
+                                >
+                                  {ch.found ? "IA" : "Priorità"}
+                                </span>
+                              </button>
+                            ))}
+                        </div>
+                      </div>
+                    )}
                 </div>
               )}
             </div>

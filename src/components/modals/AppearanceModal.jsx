@@ -14,6 +14,7 @@ const AppearanceModal = ({
   setThemeMode,
   accentColor,
   setAccentColor,
+  renderModalCloseButton,
 }) => {
   if (!showAppearanceSettings) return null;
 
@@ -26,29 +27,13 @@ const AppearanceModal = ({
             "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - 0.75rem)",
         }}
       >
-        {/* Close button */}
-        <button
-          onClick={() => setShowAppearanceSettings(false)}
-          className="absolute top-3 right-3"
-          title="Chiudi impostazioni"
-          aria-label="Chiudi impostazioni"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-          >
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
+        {typeof renderModalCloseButton === "function" &&
+          renderModalCloseButton(
+            () => setShowAppearanceSettings(false),
+            "Chiudi impostazioni",
+          )}
 
         <div className="flex items-center justify-between mb-4">
-          {renderModalHelpButton &&
-            renderModalHelpButton("appearance-modal", "Aiuto: Aspetto e tema")}
           <h3 className="flex-1 text-left ml-4 text-lg font-black text-inherit uppercase italic">
             Aspetto e temi
           </h3>
