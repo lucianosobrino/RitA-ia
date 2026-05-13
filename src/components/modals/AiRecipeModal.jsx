@@ -30,7 +30,7 @@ const AiRecipeModal = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[110] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[3000000] flex items-center justify-center p-6">
       <div className="lisa-surface rounded-[2.5rem] w-full max-w-sm p-8 shadow-2xl flex flex-col max-h-[80vh]">
         <h3 className="text-lg font-black uppercase mb-4 flex items-center gap-2 italic text-inherit">
           <span className="text-2xl">👨‍🍳</span> {selectedAiRecipe.title}

@@ -3122,56 +3122,6 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
           setHideOfflineBanner={setHideOfflineBanner}
           handleOfflineBannerTap={handleOfflineBannerTap}
         />
-        <RecipeConfirmModal
-          showRecipeConfirmModal={showRecipeConfirmModal}
-          pendingRecipeAdd={pendingRecipeAdd}
-          peopleCount={peopleCount}
-          setPeopleCount={setPeopleCount}
-          recipeModalContentRef={recipeModalContentRef}
-          showExcludeSelect={showExcludeSelect}
-          excludedIngredientIndices={excludedIngredientIndices}
-          setExcludedIngredientIndices={setExcludedIngredientIndices}
-          showIngredientSelect={showIngredientSelect}
-          selectedIngredientIndex={selectedIngredientIndex}
-          setSelectedIngredientIndex={setSelectedIngredientIndex}
-          showQuantitySelect={showQuantitySelect}
-          selectedQuantityIndex={selectedQuantityIndex}
-          setSelectedQuantityIndex={setSelectedQuantityIndex}
-          closeRecipeConfirmModal={closeRecipeConfirmModal}
-          confirmRecipeAdd={confirmRecipeAdd}
-          toggleIngredientSelect={toggleIngredientSelect}
-          toggleQuantitySelect={toggleQuantitySelect}
-          togglePeopleInput={togglePeopleInput}
-          toggleExcludeSelect={toggleExcludeSelect}
-          altIngredientName={altIngredientName}
-          setAltIngredientName={setAltIngredientName}
-          recalcIngredientsForSubstitution={recalcIngredientsForSubstitution}
-          quantityValue={quantityValue}
-          setQuantityValue={setQuantityValue}
-          quantityUnit={quantityUnit}
-          setQuantityUnit={setQuantityUnit}
-          recalcIngredientsForQuantity={recalcIngredientsForQuantity}
-          showPeopleInput={showPeopleInput}
-          setShowPeopleInput={setShowPeopleInput}
-          recalcIngredientsForPeople={recalcIngredientsForPeople}
-          isLoading={isLoading}
-          getRecipePlatformLabel={getRecipePlatformLabel}
-          updateAvailable={false}
-          recalcRecipeForChannel={recalcRecipeForChannel}
-          recalcRecipeForMode={recalcRecipeForMode}
-          setTempRecipeData={setTempRecipeData}
-          setRecipeTitle={setRecipeTitle}
-          setShowSaveConfirmModal={setShowSaveConfirmModal}
-          parseQuantityParts={parseQuantityParts}
-          selectionMode={selectionMode}
-        />
-
-        <PresentationModal
-          showPresentationModal={showPresentationModal}
-          setShowPresentationModal={setShowPresentationModal}
-          presentationMessage={presentationMessage}
-          renderModalCloseButton={renderModalCloseButton}
-        />
 
         <ProductList
           groupedItems={groupedItems}
@@ -3588,6 +3538,57 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
       <AiRecipeModal
         selectedAiRecipe={selectedAiRecipe}
         setSelectedAiRecipe={setSelectedAiRecipe}
+      />
+
+      <RecipeConfirmModal
+        showRecipeConfirmModal={showRecipeConfirmModal}
+        pendingRecipeAdd={pendingRecipeAdd}
+        peopleCount={peopleCount}
+        setPeopleCount={setPeopleCount}
+        recipeModalContentRef={recipeModalContentRef}
+        showExcludeSelect={showExcludeSelect}
+        excludedIngredientIndices={excludedIngredientIndices}
+        setExcludedIngredientIndices={setExcludedIngredientIndices}
+        showIngredientSelect={showIngredientSelect}
+        selectedIngredientIndex={selectedIngredientIndex}
+        setSelectedIngredientIndex={setSelectedIngredientIndex}
+        showQuantitySelect={showQuantitySelect}
+        selectedQuantityIndex={selectedQuantityIndex}
+        setSelectedQuantityIndex={setSelectedQuantityIndex}
+        closeRecipeConfirmModal={closeRecipeConfirmModal}
+        confirmRecipeAdd={confirmRecipeAdd}
+        toggleIngredientSelect={toggleIngredientSelect}
+        toggleQuantitySelect={toggleQuantitySelect}
+        togglePeopleInput={togglePeopleInput}
+        toggleExcludeSelect={toggleExcludeSelect}
+        altIngredientName={altIngredientName}
+        setAltIngredientName={setAltIngredientName}
+        recalcIngredientsForSubstitution={recalcIngredientsForSubstitution}
+        quantityValue={quantityValue}
+        setQuantityValue={setQuantityValue}
+        quantityUnit={quantityUnit}
+        setQuantityUnit={setQuantityUnit}
+        recalcIngredientsForQuantity={recalcIngredientsForQuantity}
+        showPeopleInput={showPeopleInput}
+        setShowPeopleInput={setShowPeopleInput}
+        recalcIngredientsForPeople={recalcIngredientsForPeople}
+        isLoading={isLoading}
+        getRecipePlatformLabel={getRecipePlatformLabel}
+        updateAvailable={false}
+        recalcRecipeForChannel={recalcRecipeForChannel}
+        recalcRecipeForMode={recalcRecipeForMode}
+        setTempRecipeData={setTempRecipeData}
+        setRecipeTitle={setRecipeTitle}
+        setShowSaveConfirmModal={setShowSaveConfirmModal}
+        parseQuantityParts={parseQuantityParts}
+        selectionMode={selectionMode}
+      />
+
+      <PresentationModal
+        showPresentationModal={showPresentationModal}
+        setShowPresentationModal={setShowPresentationModal}
+        presentationMessage={presentationMessage}
+        renderModalCloseButton={renderModalCloseButton}
       />
 
       <LogoCropModal
