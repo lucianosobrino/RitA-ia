@@ -18,6 +18,7 @@
   - [Gestione Profilo e Licenze](#gestione-profilo-e-licenze)
   - [Backup e Ripristino Cloud](#backup-e-ripristino-cloud)
   - [Privacy e Sicurezza](#privacy-e-sicurezza-1)
+- [Prossimi Sviluppi (Versione Premium)](#prossimi-sviluppi-versione-premium)
 - [Diagnostica AI](#diagnostica-ai)
 - [FAQ / Risoluzione Problemi](#faq--risoluzione-problemi)
 - [Sezione Segnaposti Immagini](#sezione-segnaposti-immagini)
@@ -139,6 +140,8 @@ Una volta salvata, LiSA diventerà molto più intelligente e pronta ad aiutarti!
 ### Gestione Lista Spesa
 
 - **Aggiunta rapida**: Inizia a scrivere e LiSA ti suggerirà i prodotti che ha già imparato dalle tue spese precedenti.
+- **Inserimento Multiplo**: Se l'IA è **disattivata**, puoi inserire più prodotti contemporaneamente separandoli con una **virgola** (`,`), un **punto e virgola** (`;`), un **punto** (`.`) o semplicemente usando la parola "**e**". Se l'IA è **attiva**, puoi scrivere in modo del tutto naturale (es. *"Prendimi del pane, un po' di latte e anche le uova"*): l'assistente capirà da sola come dividere la lista.
+- **Quantità e Note**: Se scrivi una quantità dopo il prodotto (es. *"Latte 2 litri"*), LiSA lo riconoscerà automaticamente spostando la specifica tra parentesi: *Latte (2 litri)*.
 - **Organizzazione**: I prodotti vengono divisi automaticamente per reparto, così risparmi tempo tra le corsie.
 - **Spunta e vai**: Segna i prodotti man mano che li metti nel carrello. LiSA terrà traccia di quello che hai già preso.
 - [INSERIRE SCREENSHOT: Aggiunta prodotto alla lista spesa]
@@ -270,6 +273,16 @@ In questa sezione trovi i link rapidi a tutti i documenti legali e alle informat
 - **Cancellazione Account**: Il link diretto per richiedere la rimozione totale e definitiva di ogni tuo dato dai nostri sistemi.
 
 > [INSERIRE SCREENSHOT: Sezione Account e Backup Cloud]
+
+---
+
+## Prossimi Sviluppi (Versione Premium)
+
+Stiamo lavorando per rendere LiSA ancora più completa. Ecco alcune delle funzionalità previste per la futura versione Premium:
+
+1. **Profilo Family**: Consente di condividere la configurazione generale (prodotti, reparti, ecc.) con i membri della famiglia già registrati. La lista della spesa sarà sincronizzata in tempo reale tra tutti i componenti del gruppo.
+2. **Ottimizzazione Cloud**: Spostamento delle risorse più pesanti (immagini e voci d'archivio) sul Cloud per liberare spazio sul telefono, mantenendo una cache locale intelligente per garantire la massima velocità di utilizzo.
+3. **Analisi Condivisa e Statistiche**: Un sistema collaborativo (nel pieno rispetto della privacy) per condividere i prezzi rilevati nei supermercati, rendendo l'analisi degli scontrini istantanea se già effettuata da altri utenti e fornendo statistiche dettagliate sulle proprie abitudini di spesa.
 
 ---
 

@@ -1,0 +1,124 @@
+# Manuale Utente LiSA (Versione Base)
+
+Questa guida illustra le funzionalità di LiSA utilizzabili senza l'ausilio dell'assistente intelligente (IA).
+
+## Indice dei contenuti
+
+- [Introduzione](#introduzione)
+- [Panoramica dell’interfaccia](#panoramica-dellinterfaccia)
+- [Guida alla configurazione](#guida-alla-configurazione)
+- [Guida alle Funzionalità](#guida-alle-funzionalità)
+  - [Gestione Lista Spesa](#gestione-lista-spesa)
+  - [Gestione Negozi e Carte Fedeltà](#gestione-negozi-e-carte-fedeltà)
+- [Impostazioni](#impostazioni)
+- [Account](#account)
+  - [Gestione Profilo e Licenze](#gestione-profilo-e-licenze)
+  - [Backup e Ripristino Cloud](#backup-e-ripristino-cloud)
+  - [Privacy e Sicurezza](#privacy-e-sicurezza)
+- [Prossimi Sviluppi (Versione Premium)](#prossimi-sviluppi-versione-premium)
+
+---
+
+## Introduzione
+
+Benvenuto in **LiSA**, la tua assistente personale per la spesa!
+In questa versione base, LiSA ti aiuta a organizzare la tua lista della spesa, gestire i tuoi negozi preferiti e tenere a portata di mano tutte le tue carte fedeltà in modo semplice e veloce.
+
+---
+
+## Panoramica dell’interfaccia
+
+### Header (La barra in alto)
+- Qui trovi il logo LiSA e il pulsante per le impostazioni e lo stato del tuo account.
+- Se sei senza internet, troverai un piccolo avviso.
+
+### Barra delle funzioni (In alto a destra)
+- **Lista della Spesa (Icona lista)**: Gestisci la visualizzazione della lista, seleziona il **Negozio** o la **Carta Fedeltà**.
+- **Cancellazione (Icona cestino)**: Rimuovi i prodotti presi o svuota completamente la lista.
+- **Condivisione (Icona freccia)**: Copia la lista come testo o condividila via WhatsApp/Telegram.
+- **Impostazioni (Icona ingranaggio)**: Gestione prodotti, reparti e cronologia.
+- **Account (Icona omino)**: Profilo, backup cloud e licenze.
+
+### Area di lavoro centrale
+- **I tuoi prodotti**: Articoli ordinati per **Reparto** (Frutta, Surgelati, ecc.).
+- **Interazione**: Un tocco per "spuntare" il prodotto, tre puntini per modificare quantità o note.
+- **Chiusura reparti**: Tocca il titolo di un reparto per collassarlo e risparmiare spazio.
+
+### Barra di inserimento
+In fondo allo schermo inserisci i prodotti:
+- **Scrittura Rapida**: Digita il nome e premi invio. LiSA suggerirà i prodotti già noti nella tua libreria personale.
+
+---
+
+## Guida alla configurazione
+
+### Primo avvio
+1. **Apri l'app** e segui la procedura di creazione profilo.
+2. **Crea il tuo account** con email e password per sincronizzare i dati.
+
+### Requisiti e Permessi
+- **Fotocamera**: Necessaria per scansionare i codici a barre delle carte fedeltà.
+- **Internet**: Necessario per il backup cloud e la sincronizzazione.
+
+---
+
+## Guida alle Funzionalità
+
+### Gestione Lista Spesa
+- **Aggiunta**: Inizia a scrivere e seleziona i suggerimenti dalla tua libreria.
+- **Inserimento Multiplo**: Puoi inserire più prodotti contemporaneamente separandoli con una **virgola** (`,`), un **punto e virgola** (`;`), un **punto** (`.`) o usando la parola "**e**" (es. *"Pane, latte e 2 chili di mele"*).
+- **Quantità e Note**: Se scrivi una quantità dopo il prodotto (es. *"Pasta 500g"*), LiSA lo riconoscerà automaticamente spostando la specifica tra parentesi: *Pasta (500g)*.
+- **Reparti**: I prodotti vengono divisi automaticamente per facilitare il percorso nel negozio.
+- **Spunta**: Segna i prodotti man mano che li acquisti.
+
+### Gestione Negozi e Carte Fedeltà
+- **I tuoi negozi**: Aggiungi i supermercati abituali e associa i relativi loghi.
+- **Carte Fedeltà**: Scansiona il codice a barre delle tue tessere. LiSA ti mostrerà automaticamente la carta corretta quando selezioni il negozio corrispondente.
+
+---
+
+## Impostazioni
+
+#### 📦 Prodotti
+Gestisci la tua libreria personale: cerca, filtra o elimina articoli che non usi più.
+
+#### 🗂️ Reparti
+Personalizza i nomi e le icone (emoji) dei reparti per adattarli al tuo supermercato.
+
+#### 🏪 Negozi
+Cerca negozi vicini tramite GPS e salva i tuoi preferiti con la stella ⭐.
+
+#### 💳 Carte Fedeltà
+Memorizza tutte le tue tessere scansionando il codice a barre.
+
+#### 🎨 Aspetto e Tema
+Regola la dimensione del carattere, il colore dell'app (Blu, Verde, ecc.) e scegli tra tema Chiaro o Scuro.
+
+---
+
+## Account
+
+#### Gestione Profilo e Licenze
+Visualizza il tuo stato piano e aggiorna le informazioni del profilo.
+
+#### Backup e Ripristino Cloud
+- **Sicurezza**: Backup crittografati in AES-256.
+- **Crea Backup**: Salva lista, ricette manuali, negozi e carte sul cloud.
+- **Ripristina**: Recupera i tuoi dati in caso di cambio telefono.
+
+#### Privacy e Sicurezza
+Link rapidi alla **Privacy Policy**, informativa fotocamera e richiesta di cancellazione account.
+
+---
+
+## Prossimi Sviluppi (Versione Premium)
+
+Stiamo lavorando per rendere LiSA ancora più completa. Ecco alcune delle funzionalità previste per la futura versione Premium:
+
+1. **Profilo Family**: Consente di condividere la configurazione generale (prodotti, reparti, ecc.) con i membri della famiglia già registrati. La lista della spesa sarà sincronizzata in tempo reale tra tutti i componenti del gruppo.
+2. **Ottimizzazione Cloud**: Spostamento delle risorse più pesanti (immagini e voci d'archivio) sul Cloud per liberare spazio sul telefono, mantenendo una cache locale intelligente per garantire la massima velocità di utilizzo.
+3. **Analisi Condivisa e Statistiche**: Un sistema collaborativo (nel pieno rispetto della privacy) per condividere i prezzi rilevati nei supermercati, rendendo l'analisi degli scontrini istantanea (anche in versione manuale) e fornendo statistiche dettagliate sulle proprie abitudini di spesa.
+
+---
+
+*Nota: Le funzioni avanzate di analisi fotografica scontrini e ricette automatiche richiedono l'attivazione della chiave Gemini (IA) non trattata in questo manuale.*

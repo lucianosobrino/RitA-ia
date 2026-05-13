@@ -1822,7 +1822,7 @@ const App = () => {
   const registerLoyaltyGalleryInputRef = useRef(null);
 
   const [appVersion, setAppVersion] = useState(
-    window.__LISA_VERSION || "26051202",
+    window.__LISA_VERSION || "26051304",
   );
 
   useEffect(() => {
