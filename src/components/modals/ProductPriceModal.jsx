@@ -51,7 +51,7 @@ const ProductPriceModal = ({
   return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100000] flex items-center justify-center p-3 sm:p-4">
       <div 
-        className="bg-white w-full max-w-lg rounded-[2rem] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative bg-white w-full max-w-lg rounded-[2rem] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - var(--lisa-safe-bottom, 0px) - 2rem)" }}
       >
         <div className="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 shrink-0">
@@ -137,7 +137,9 @@ const ProductPriceModal = ({
                       </div>
                       <div className="text-right shrink-0">
                         <div className="font-black text-slate-900">{formatEuroAmount(row.totalPrice)}</div>
-                        <div className="text-[9px] font-bold text-slate-400 mt-0.5">{row.unitPrice || "-"}</div>
+                        <div className="text-[9px] font-bold text-slate-400 mt-0.5">
+                          {row.unitPrice ? (typeof row.unitPrice === 'number' ? formatEuroAmount(row.unitPrice) : row.unitPrice) : "-"}
+                        </div>
                       </div>
                     </div>
                   );
@@ -147,15 +149,6 @@ const ProductPriceModal = ({
           )}
         </div>
 
-        <div className="px-5 pb-5 pt-3 border-t border-slate-100 bg-white shrink-0">
-          <button 
-            type="button" 
-            onClick={() => setShowProductPriceModal(false)} 
-            className="w-full rounded-2xl bg-slate-900 py-3.5 text-xs font-black uppercase tracking-widest text-white shadow-lg active:scale-95 transition-all"
-          >
-            Chiudi
-          </button>
-        </div>
       </div>
     </div>,
     document.body

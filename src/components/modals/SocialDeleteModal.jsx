@@ -1,4 +1,5 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 
 const SocialDeleteModal = ({
   showSocialDeleteModal,
@@ -9,7 +10,7 @@ const SocialDeleteModal = ({
 }) => {
   if (!showSocialDeleteModal || !socialDeleteData) return null;
 
-  return (
+  return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[3000000] flex items-center justify-center p-6">
       <div className="bg-white rounded-[2.5rem] w-full max-w-sm p-8 text-center shadow-2xl">
         <h3 className="text-xl font-black mb-2 uppercase">Eliminare suggerimento?</h3>
@@ -55,7 +56,8 @@ const SocialDeleteModal = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

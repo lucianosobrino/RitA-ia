@@ -3538,6 +3538,7 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
       <AiRecipeModal
         selectedAiRecipe={selectedAiRecipe}
         setSelectedAiRecipe={setSelectedAiRecipe}
+        renderModalCloseButton={renderModalCloseButton}
       />
 
       <RecipeConfirmModal

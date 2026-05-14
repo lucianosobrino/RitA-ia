@@ -1,4 +1,5 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 
 const ErrorModal = ({
   errorModal,
@@ -8,7 +9,7 @@ const ErrorModal = ({
 }) => {
   if (!errorModal.show) return null;
 
-  return (
+  return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[3000000] flex items-center justify-center p-6">
       <div className="lisa-surface rounded-[2.5rem] w-full max-w-xs p-8 text-center error-shake shadow-2xl">
         <h3 className="text-xl font-black mb-2 uppercase italic text-inherit">{errorModal.title}</h3>
@@ -61,7 +62,8 @@ const ErrorModal = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

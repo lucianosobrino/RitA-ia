@@ -1,9 +1,10 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 
 const PresentationModal = ({ showPresentationModal, setShowPresentationModal, presentationMessage, renderModalCloseButton }) => {
   if (!showPresentationModal) return null;
 
-  return (
+  return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[230] flex items-center justify-center p-6">
       <div className="relative lisa-surface rounded-[2rem] w-full max-w-md p-6 shadow-2xl">
         <div className="flex items-center justify-between mb-3">
@@ -17,7 +18,8 @@ const PresentationModal = ({ showPresentationModal, setShowPresentationModal, pr
           {presentationMessage}
         </p>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 
 const RecipeConfirmModal = ({
   showRecipeConfirmModal,
@@ -45,7 +46,7 @@ const RecipeConfirmModal = ({
 }) => {
   if (!showRecipeConfirmModal || !pendingRecipeAdd) return null;
 
-  return (
+  return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[3000000] flex items-center justify-center p-6">
       <div className="bg-white rounded-[1.75rem] w-full max-w-sm p-4 shadow-2xl flex flex-col max-h-[80vh]">
         <h3 className="font-black uppercase mb-2 flex items-center gap-2 italic text-[calc(var(--chef-font-size,16px)*1)]">
@@ -566,7 +567,8 @@ const RecipeConfirmModal = ({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
+import ReactDOM from 'react-dom';
 
 const GenericResponseModal = ({   
   risposta,
@@ -202,9 +203,9 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
     return parts.length > 0 ? parts : linkifyTextChunk(text, "txt-fallback");
   }
 
-  return (
+  return ReactDOM.createPortal(
     <div className="fixed inset-0 z-[3000000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="lisa-surface w-full max-w-md rounded-[2.5rem] shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
+      <div className="relative lisa-surface w-full max-w-md rounded-[2.5rem] shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
         <div className="p-6 border-b border-slate-200/10 flex justify-between items-center bg-slate-500/5">
           <div className="flex flex-col">
             <h3 className="text-sm font-black uppercase tracking-tight text-inherit">
@@ -274,7 +275,8 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
         </div>
 
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
