@@ -1,6 +1,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import * as storage from '../utils/storage';
+import { CapacitorHttp } from '@capacitor/core';
 
 const NOTIFICATIONS_URL = "https://www.sobrino.it/LiSA/notifiche.md";
 const STORAGE_KEY = "lisa_last_notification_id";
@@ -14,18 +15,36 @@ export const useNotifications = (isOnline, appVersion) => {
   const checkNotifications = useCallback(async () => {
     if (!isOnline) return;
     try {
-      const response = await fetch(`${NOTIFICATIONS_URL}?t=${Date.now()}`);
-      if (!response.ok) return;
+      const url = `${NOTIFICATIONS_URL}?t=${Date.now()}`;
+      let text = "";
+
+      // Usiamo CapacitorHttp se disponibile per bypassare CORS su device
+      // In ambiente browser (localhost) CapacitorHttp potrebbe non essere presente o fallire
+      try {
+        if (CapacitorHttp) {
+          const options = { url };
+          const response = await CapacitorHttp.get(options);
+          if (response.status === 200) {
+            text = response.data;
+          }
+        }
+      } catch (e) {
+        // Fallback al fetch standard se CapacitorHttp fallisce o non è disponibile
+      }
+
+      if (!text) {
+        const response = await fetch(url);
+        if (!response.ok) return;
+        text = await response.text();
+      }
+
+      if (!text || typeof text !== 'string') return;
       
-      const text = await response.text();
-      console.log("Notifications fetched text:", text);
       const lines = text.split('\n').filter(line => line.trim() && line.includes('|'));
-      console.log("Parsed lines:", lines);
       
       if (lines.length === 0) return;
 
       const currentVersionInt = parseInt(appVersion, 10) || 0;
-      console.log("Current version int:", currentVersionInt);
 
       const notifications = lines.map(line => {
         const parts = line.split('|');
@@ -36,18 +55,14 @@ export const useNotifications = (isOnline, appVersion) => {
         const version = parseInt(parts[2].trim(), 10);
         const content = parts.slice(3).join('|').trim();
 
-        const notif = {
+        return {
           id,
           date,
           version,
           content,
           isPertinent: currentVersionInt < version
         };
-        console.log("Mapped notification:", notif);
-        return notif;
       }).filter(n => n !== null && !isNaN(n.id) && !isNaN(n.version));
-
-      console.log("Final notifications array:", notifications);
 
       if (notifications.length === 0) {
         setAllNotifications([]);

@@ -387,7 +387,7 @@ const App = () => {
   setAuthFatalError = setLocalAuthFatalError;
 
   const [appVersion, setAppVersion] = useState(
-    window.__LISA_VERSION || "26051514",
+    window.__LISA_VERSION || "26051515",
   );
 
   useEffect(() => {
