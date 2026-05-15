@@ -387,7 +387,7 @@ const App = () => {
   setAuthFatalError = setLocalAuthFatalError;
 
   const [appVersion, setAppVersion] = useState(
-    window.__LISA_VERSION || "26051515",
+    window.__LISA_VERSION || "26051516",
   );
 
   useEffect(() => {
@@ -509,6 +509,7 @@ const App = () => {
     showNotification,
     setShowNotification,
     dismissNotification,
+    deleteNotification,
     showSpecificNotification,
     lastSeenId,
   } = useNotifications(appIsOnline, appVersion);
@@ -3412,6 +3413,7 @@ ${previousAttempt ? `\nERRORE PRECEDENTE (NON RIPETERE): ${previousAttempt}` : "
           setShowNotificationsHistory(false);
           showSpecificNotification(notif);
         }}
+        onDeleteNotification={deleteNotification}
         renderModalCloseButton={renderModalCloseButton}
       />
 

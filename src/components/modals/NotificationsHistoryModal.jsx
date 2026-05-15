@@ -1,24 +1,47 @@
 
 import React from 'react';
 
-function NotificationRow({ notification, isRead, onSelect }) {
+function NotificationRow({ notification, isRead, onSelect, onDelete }) {
   return (
     <div 
-      className={`lisa-list-surface p-4 rounded-2xl border shadow-sm active:scale-[0.98] transition-all relative cursor-pointer ${isRead ? 'opacity-80' : 'border-blue-500/50 bg-blue-50/50'}`}
-      onClick={() => onSelect(notification)}
+      className={`lisa-list-surface p-4 rounded-2xl border shadow-sm active:scale-[0.98] transition-all relative flex flex-col gap-2 ${isRead ? 'opacity-80' : 'border-blue-500/50 bg-blue-50/50'}`}
     >
-      <div className="flex justify-between items-start mb-2">
-        <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${isRead ? 'bg-slate-100/20 text-slate-500 border-slate-500/20' : 'bg-blue-100/20 text-blue-600 border-blue-500/20'}`}>
-          {isRead ? 'Letta' : 'Nuova'}
-        </span>
-        <span className="text-[10px] text-slate-400 font-mono">{notification.date}</span>
-      </div>
-      <div className="flex items-center justify-between">
-        <div className="flex-1">
-          <div className="text-sm font-semibold truncate max-w-[90%] mb-1" dangerouslySetInnerHTML={{ __html: notification.content.substring(0, 100) + (notification.content.length > 100 ? '...' : '') }} />
-          <div className="text-[10px] text-slate-400 uppercase font-bold">Versione: {notification.version}</div>
+      <div className="flex justify-between items-start">
+        <div className="flex gap-2 items-center">
+          <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${isRead ? 'bg-slate-100/20 text-slate-500 border-slate-500/20' : 'bg-blue-100/20 text-blue-600 border-blue-500/20'}`}>
+            {isRead ? 'Letta' : 'Nuova'}
+          </span>
+          <span className="text-[10px] text-slate-400 font-mono">{notification.date}</span>
         </div>
-        <div className="text-blue-500 text-lg">›</div>
+        <button 
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(notification.id);
+          }}
+          className="p-1 hover:bg-red-50 text-slate-300 hover:text-red-500 transition-colors rounded"
+          title="Elimina notifica"
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+        </button>
+      </div>
+      
+      <div 
+        className="cursor-pointer group"
+        onClick={() => onSelect(notification)}
+      >
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex-1 overflow-hidden">
+            <div 
+              className="text-sm font-semibold text-slate-800 line-clamp-2 leading-snug break-words" 
+              dangerouslySetInnerHTML={{ __html: notification.content }} 
+            />
+            <div className="text-[10px] text-slate-400 uppercase font-bold mt-1">Versione: {notification.version}</div>
+          </div>
+          <div className="text-blue-500 text-lg group-hover:translate-x-1 transition-transform">›</div>
+        </div>
       </div>
     </div>
   );
@@ -30,6 +53,7 @@ const NotificationsHistoryModal = ({
   notifications,
   lastSeenId,
   onSelectNotification,
+  onDeleteNotification,
   renderModalCloseButton
 }) => {
   if (!show) return null;
@@ -67,6 +91,7 @@ const NotificationsHistoryModal = ({
                   notification={n}
                   isRead={n.id <= lastSeenId}
                   onSelect={onSelectNotification}
+                  onDelete={onDeleteNotification}
                 />
               ))}
             </div>
