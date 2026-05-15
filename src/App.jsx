@@ -385,6 +385,28 @@ const App = () => {
   });
   setAuthFatalError = setLocalAuthFatalError;
 
+  const [appVersion, setAppVersion] = useState(
+    window.__LISA_VERSION || "26051304",
+  );
+
+  useEffect(() => {
+    if (window.location.protocol.startsWith("capacitor")) return;
+    fetch("./versione.txt")
+      .then((res) => res.text())
+      .then((text) => {
+        if (text && text.trim()) {
+          setAppVersion(text.trim());
+        }
+      })
+      .catch((err) => {
+        if (typeof isNativeCapacitor === "function" && !isNativeCapacitor()) {
+          console.error("Error fetching version:", err);
+        }
+      });
+  }, []);
+
+  const VERSIONE_CHEF_SPESA = appVersion;
+
   // Hooks principali
   const {
     productLibrary,
@@ -1757,28 +1779,6 @@ const App = () => {
   const registerLoyaltyCustomCardInputRef = useRef(null);
   const registerLoyaltyCameraInputRef = useRef(null);
   const registerLoyaltyGalleryInputRef = useRef(null);
-
-  const [appVersion, setAppVersion] = useState(
-    window.__LISA_VERSION || "26051304",
-  );
-
-  useEffect(() => {
-    if (window.location.protocol.startsWith("capacitor")) return;
-    fetch("./versione.txt")
-      .then((res) => res.text())
-      .then((text) => {
-        if (text && text.trim()) {
-          setAppVersion(text.trim());
-        }
-      })
-      .catch((err) => {
-        if (typeof isNativeCapacitor === "function" && !isNativeCapacitor()) {
-          console.error("Error fetching version:", err);
-        }
-      });
-  }, []);
-
-  const VERSIONE_CHEF_SPESA = appVersion;
 
   const user = authSession?.user || null;
   const isPremium = hasPaidSubscription(licenseStatus);
