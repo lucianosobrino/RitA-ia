@@ -223,16 +223,6 @@ const LicenseStatusModal = ({
               </p>
             </div>
           </div>
-          
-          <div className="mt-4 pt-4 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={() => setShowLicenseStatusModal(false)}
-              className="w-full rounded-xl bg-slate-100 text-slate-500 py-3 text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 transition-colors active:scale-95"
-            >
-              Chiudi Finestra
-            </button>
-          </div>
         </div>
       </div>
     </div>,
