@@ -387,7 +387,7 @@ const App = () => {
   setAuthFatalError = setLocalAuthFatalError;
 
   const [appVersion, setAppVersion] = useState(
-    window.__LISA_VERSION || "26051513",
+    window.__LISA_VERSION || "26051514",
   );
 
   useEffect(() => {
@@ -3228,6 +3228,7 @@ ${previousAttempt ? `\nERRORE PRECEDENTE (NON RIPETERE): ${previousAttempt}` : "
         setShowAiSettings={setShowAiSettings}
         setShowEconomicoModal={setShowEconomicoModal}
         setShowArchivioRicetteModal={setShowArchivioRicetteModal}
+        onShowNotifications={() => setShowNotificationsHistory(true)}
         onShowAiLog={() => {
           setAiDiagnosticsRefreshToken((token) => token + 1);
           setShowAiDiagnosticsModal(true);

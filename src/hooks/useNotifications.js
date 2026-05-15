@@ -18,11 +18,14 @@ export const useNotifications = (isOnline, appVersion) => {
       if (!response.ok) return;
       
       const text = await response.text();
+      console.log("Notifications fetched text:", text);
       const lines = text.split('\n').filter(line => line.trim() && line.includes('|'));
+      console.log("Parsed lines:", lines);
       
       if (lines.length === 0) return;
 
       const currentVersionInt = parseInt(appVersion, 10) || 0;
+      console.log("Current version int:", currentVersionInt);
 
       const notifications = lines.map(line => {
         const parts = line.split('|');
@@ -33,14 +36,18 @@ export const useNotifications = (isOnline, appVersion) => {
         const version = parseInt(parts[2].trim(), 10);
         const content = parts.slice(3).join('|').trim();
 
-        return {
+        const notif = {
           id,
           date,
           version,
           content,
           isPertinent: currentVersionInt < version
         };
+        console.log("Mapped notification:", notif);
+        return notif;
       }).filter(n => n !== null && !isNaN(n.id) && !isNaN(n.version));
+
+      console.log("Final notifications array:", notifications);
 
       if (notifications.length === 0) {
         setAllNotifications([]);
