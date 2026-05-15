@@ -56,6 +56,8 @@ const Header = memo(
     onShowAiLog,
     onShowApiKeyGuide,
     showAiLoadingModal,
+    toggleExpandedActiveBarcode,
+    barcodeToSvgDataUrl,
   }) => {
     const {
       authSession,
@@ -134,6 +136,39 @@ const Header = memo(
     const exportMenuRef = React.useRef(null);
     const settingsToggleRef = React.useRef(null);
     const settingsMenuRef = React.useRef(null);
+
+    const logoTapRef = React.useRef({ ts: 0 });
+
+    const handleLogoTouchEnd = (e) => {
+      const now = Date.now();
+      const previousTs = logoTapRef.current.ts;
+      const isDoubleTap = now - previousTs <= 350;
+
+      if (isDoubleTap) {
+        if (e.cancelable) e.preventDefault();
+        logoTapRef.current = { ts: 0 };
+        if (
+          selectedLoyaltyStore?.barcode &&
+          selectedLoyaltyStore?.barcodeFormat &&
+          barcodeToSvgDataUrl &&
+          toggleExpandedActiveBarcode
+        ) {
+          const src = barcodeToSvgDataUrl(
+            selectedLoyaltyStore.barcode,
+            selectedLoyaltyStore.barcodeFormat
+          );
+          toggleExpandedActiveBarcode({
+            key: selectedLoyaltyStore.name || "loyalty",
+            src,
+            title: selectedLoyaltyStore.name,
+            barcode: selectedLoyaltyStore.barcode,
+            format: selectedLoyaltyStore.barcodeFormat,
+          });
+        }
+        return;
+      }
+      logoTapRef.current = { ts: now };
+    };
 
     React.useEffect(() => {
       const handleClickOutside = (e) => {
@@ -235,7 +270,13 @@ const Header = memo(
                   key={selectedLoyaltyStore.logoUrl}
                   src={selectedLoyaltyStore.logoUrl}
                   alt=""
-                  className={`absolute top-1/2 transition-all duration-700 ${animateLogo ? "opacity-40" : "opacity-0"}`}
+                  onClick={openActiveCardsModal}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    handleLogoTouchEnd(e);
+                  }}
+                  onTouchEnd={handleLogoTouchEnd}
+                  className={`absolute top-1/2 transition-all duration-700 pointer-events-auto cursor-pointer ${animateLogo ? "opacity-40" : "opacity-0"}`}
                   style={{
                     left: logoCenterX,
                     height: logoScaleHeight,
@@ -251,13 +292,13 @@ const Header = memo(
               </div>
             )}
 
-          <div className="flex items-center justify-between relative z-10">
+          <div className="flex items-center justify-between relative z-10 pointer-events-none">
           <div className="flex items-center gap-3">
             {/* Titolo */}
             <button
               ref={lisaRef}
               onClick={openPresentationModal}
-              className="shrink-0 text-left"
+              className="shrink-0 text-left pointer-events-auto"
             >
               <h1
                 className="font-black text-white italic uppercase hover:underline text-[calc(var(--chef-font-size,16px)*1.4)]"
@@ -272,7 +313,7 @@ const Header = memo(
           {!showAiLoadingModal && (
             <div
               ref={menuRef}
-              className="header-actions-shell shrink-0 relative flex items-center backdrop-blur-sm p-0.5 rounded-xl border shadow-md gap-0"
+              className="header-actions-shell shrink-0 relative flex items-center backdrop-blur-sm p-0.5 rounded-xl border shadow-md gap-0 pointer-events-auto"
             >
             {/* Visualizzazione (Menu Unificato) */}
             <div className="relative">

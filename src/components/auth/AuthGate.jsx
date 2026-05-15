@@ -27,7 +27,9 @@ const AuthGate = ({
   setAuthError,
   setAuthInfo,
   resetAuthRecoveryState,
-  setAuthResetPhase
+  setAuthResetPhase,
+  handlePurchaseBasePlan,
+  purchaseLoading
 }) => {
   if (!AUTH_MVP_CONFIG.enabled || (!authCheckingSession && !mustAuthGate)) {
     return null;
@@ -69,9 +71,20 @@ const AuthGate = ({
               </div>
             )}
             {!isLicenseAccessAllowed(licenseStatus) && (
-              <p className="text-[11px] text-red-600 font-black text-center uppercase">
-                Trial scaduto: attiva l'abbonamento per continuare.
-              </p>
+              <div className="space-y-3">
+                <p className="text-[11px] text-red-600 font-black text-center uppercase">
+                  Trial scaduto: attiva l'abbonamento per continuare.
+                </p>
+                <button
+                  type="button"
+                  onClick={handlePurchaseBasePlan}
+                  disabled={purchaseLoading}
+                  className="w-full bg-emerald-600 text-white rounded-xl py-3 text-xs font-black uppercase tracking-wider shadow-lg active:scale-95 transition-all border-b-4 border-emerald-800"
+                >
+                  {purchaseLoading ? "Attendi..." : "⭐ Attiva Piano Base"}
+                </button>
+                <div className="h-px bg-slate-100 my-4" />
+              </div>
             )}
 
             <div>

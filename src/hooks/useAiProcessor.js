@@ -53,7 +53,17 @@ export const useAiProcessor = ({
   economicoSelectedStore,
   saveProductPriceFromPhoto,
   autoCheckPhoto,
-  setConfirmConfig
+  setConfirmConfig,
+  clearBoughtItems,
+  toggleGlobalCollapse,
+  selectLoyaltyCardAndResetStore,
+  setShowActiveCardsModal,
+  setAccentColor,
+  selectableLoyaltyCards,
+  setExpandedActiveBarcode,
+  barcodeToSvgDataUrl,
+  lotteryNumber,
+  taxCode
 }) => {
   const abortControllerRef = useRef(null);
 
@@ -246,6 +256,112 @@ export const useAiProcessor = ({
     const skipHistoryAppend = options?.skipHistory === true;
     if (!query || isLoading) return;
 
+    const low = query.toLowerCase();
+
+    // COMANDI VELOCI (Voice / Fast Actions)
+    // 1. Pulisci presi
+    if (/^(?:pulisci|rimuovi|elimina|togli)\s+(?:i\s+)?presi\b/i.test(low)) {
+      if (clearBoughtItems) clearBoughtItems();
+      setTextInput("");
+      return;
+    }
+
+    // 2. Riduci / Espandi reparti
+    if (/^(?:riduci|chiudi|collassa)\s+(?:i\s+)?reparti\b/i.test(low)) {
+      if (toggleGlobalCollapse) toggleGlobalCollapse(); // Se vogliamo forzare chiusura dovremmo avere parametro, ma toggle va bene se l'utente lo dice
+      setTextInput("");
+      return;
+    }
+    if (/^(?:espandi|apri)\s+(?:i\s+)?reparti\b/i.test(low)) {
+      if (toggleGlobalCollapse) toggleGlobalCollapse();
+      setTextInput("");
+      return;
+    }
+
+    // 3. Utilizza il colore <colore>
+    const colorMatch = low.match(/^(?:utilizza|usa|imposta|cambia|metti)\s+(?:il\s+)?colore\s+(\w+)\b/i);
+    if (colorMatch) {
+      const colorMap = {
+        blu: "blue", azzurro: "blue",
+        verde: "green",
+        viola: "violet",
+        arancio: "orange", arancione: "orange",
+        rosso: "rose", rosa: "rose",
+        bianco: "white",
+        nero: "black"
+      };
+      const requestedColor = colorMap[colorMatch[1].toLowerCase()];
+      if (requestedColor && setAccentColor) {
+        setAccentColor(requestedColor);
+        setTextInput("");
+        return;
+      }
+    }
+
+    // 4. Mostra la carta di <negozio> / Codice Lotteria / Codice Fiscale
+    const lotteryMatch = low.match(/^(?:mostra|apri|fammi\s+vedere)\s+(?:il\s+)?codice\s+lotteria\b/i);
+    if (lotteryMatch) {
+      if (lotteryNumber && barcodeToSvgDataUrl && setExpandedActiveBarcode) {
+        const src = barcodeToSvgDataUrl(lotteryNumber, "CODE128");
+        setExpandedActiveBarcode({ key: "lottery", src, title: "Codice Lotteria" });
+        if (setShowActiveCardsModal) setShowActiveCardsModal(true);
+      } else {
+        setModalTitle("Codice Lotteria non trovato");
+        setModalContent("Non hai ancora configurato il tuo codice lotteria scontrini nelle impostazioni.");
+        setShowModal(true);
+      }
+      setTextInput("");
+      return;
+    }
+
+    const taxMatch = low.match(/^(?:mostra|apri|fammi\s+vedere)\s+(?:il\s+)?codice\s+fiscale\b/i);
+    if (taxMatch) {
+      if (taxCode && barcodeToSvgDataUrl && setExpandedActiveBarcode) {
+        const src = barcodeToSvgDataUrl(taxCode, "CODE128");
+        setExpandedActiveBarcode({ key: "taxcode", src, title: "Codice Fiscale" });
+        if (setShowActiveCardsModal) setShowActiveCardsModal(true);
+      } else {
+        setModalTitle("Codice Fiscale non trovato");
+        setModalContent("Non hai ancora configurato il tuo codice fiscale nelle impostazioni.");
+        setShowModal(true);
+      }
+      setTextInput("");
+      return;
+    }
+
+    const cardMatch = low.match(/^(?:mostra|apri|fammi\s+vedere|mostrami)\s+(?:la\s+)?carta\s+(?:fedelt[àa]\s+)?(?:di\s+|del\s+|della\s+)?(.+)$/i);
+    if (cardMatch) {
+      const storeName = cardMatch[1].trim();
+      const foundCard = (selectableLoyaltyCards || []).find(c => 
+        (c.name || "").toLowerCase().includes(storeName.toLowerCase())
+      );
+      if (foundCard && selectLoyaltyCardAndResetStore) {
+        selectLoyaltyCardAndResetStore(foundCard.name);
+        if (setShowActiveCardsModal) setShowActiveCardsModal(true);
+        
+        // Apertura automatica a tutto schermo (simula doppio click)
+        if (foundCard.barcode && foundCard.barcodeFormat && barcodeToSvgDataUrl && setExpandedActiveBarcode) {
+          const src = barcodeToSvgDataUrl(foundCard.barcode, foundCard.barcodeFormat);
+          setExpandedActiveBarcode({ 
+            key: foundCard.name, 
+            src, 
+            title: foundCard.name,
+            barcode: foundCard.barcode,
+            format: foundCard.barcodeFormat
+          });
+        }
+        
+        setTextInput("");
+        return;
+      } else {
+        setModalTitle("Carta fedeltà non trovata");
+        setModalContent(`Non ho trovato nessuna carta fedeltà associata a "${storeName}". Assicurati di averla registrata nella sezione "Carta Fedeltà".`);
+        setShowModal(true);
+        setTextInput("");
+        return;
+      }
+    }
+
     if (!skipHistoryAppend) {
       setHistory((prev) => [
         ...prev,
@@ -310,6 +426,8 @@ export const useAiProcessor = ({
       const low = textInput.toLowerCase();
       const deleteKeywords =
         /\b(elimina|togli|cancella|rimuovi|butta|togliamo|togliete|tolgo|tolto|rimosso|cancellato|eliminato|buttare|buttato|leva|levare|leviamo|levo|sparire|scomparire|togliere|levato|spunt|spunta|spuntare|spuntato|fatto|preso|ho\s*(?:gia|già)?\s*(?:comprat(?:o|i)?|preso))\b/i;
+      const deleteActionRegex =
+        /^(?:elimina|togli|cancella|rimuovi|butta|leva|levare|togliere|spunta|spuntare|cancella|rimuovi|togliamo|leviamo|levo|tolgo|tolto|preso|fatto|comprato)\b/i;
       const recipeKeywords =
         /\b(ricetta|ingredienti|preparazione|procedimento|cottura|forno|mescola|recipe|ingredients|preparation|procedure|cooking|oven|mix|persone|pers)\b/;
       const genericTriggerRegex =
@@ -457,26 +575,26 @@ export const useAiProcessor = ({
 
       if (
         classification?.categoria !== "ELIMINAZIONE" &&
-        deleteKeywords.test(low)
+        deleteKeywords.test(low) &&
+        !isInterrogative &&
+        !genericTriggerRegex.test(textInput)
       ) {
         classification = { categoria: "ELIMINAZIONE" };
         setClassificationLabel("ELIMINAZIONE");
         setShowClassifyToast(true);
       }
 
-      if (classification?.categoria !== "ELIMINAZIONE") {
-        const hasGenericTriggerWord = genericTriggerRegex.test(textInput);
-        if (hasGenericTriggerWord || isInterrogative) {
-          classification = { categoria: "GENERICA" };
-          setClassificationLabel("GENERICA");
-          setShowClassifyToast(true);
-        } else {
-          if (hasKnownProductMention) {
-            if (classification?.categoria !== "RICETTA") {
-              classification = { categoria: "LISTA" };
-              setClassificationLabel("LISTA");
-              setShowClassifyToast(true);
-            }
+      const hasGenericTriggerWord = genericTriggerRegex.test(textInput);
+      if (hasGenericTriggerWord || isInterrogative) {
+        classification = { categoria: "GENERICA" };
+        setClassificationLabel("GENERICA");
+        setShowClassifyToast(true);
+      } else if (classification?.categoria !== "ELIMINAZIONE") {
+        if (hasKnownProductMention) {
+          if (classification?.categoria !== "RICETTA") {
+            classification = { categoria: "LISTA" };
+            setClassificationLabel("LISTA");
+            setShowClassifyToast(true);
           }
         }
       }

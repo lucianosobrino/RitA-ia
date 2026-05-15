@@ -13,6 +13,8 @@ const LicenseStatusModal = ({
   licenseStatusError,
   fetchLicenseStatus,
   licenseStatusLoading,
+  handlePurchaseBasePlan,
+  purchaseLoading,
   renderModalCloseButton,
   onOpenBackupRestore,
   onShowAiLog,
@@ -28,6 +30,8 @@ const LicenseStatusModal = ({
 
   const aiStats = getAiUsageStatsToday();
   const isTrial = isTrialActiveFromLicense(licenseStatus);
+  const isPaid = licenseStatus?.planStatus === 'active';
+  const canBuy = !isPaid;
 
   return ReactDOM.createPortal(
     <div 
@@ -184,6 +188,16 @@ const LicenseStatusModal = ({
               )}
 
               <div className="flex flex-col gap-2 pt-2">
+                {canBuy && (
+                  <button
+                    type="button"
+                    onClick={handlePurchaseBasePlan}
+                    disabled={purchaseLoading}
+                    className="w-full rounded-xl bg-blue-600 text-white py-3 text-[10px] font-black uppercase tracking-wider shadow-lg active:scale-95 transition-all border-b-4 border-blue-800"
+                  >
+                    {purchaseLoading ? "Attendi..." : "⭐ Attiva Piano Base"}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={fetchLicenseStatus}

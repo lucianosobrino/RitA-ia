@@ -393,6 +393,88 @@ export const useAuth = () => {
   const [expiredAccessUnlocked, setExpiredAccessUnlocked] = useState(false);
   const [licenseStatusLoading, setLicenseStatusLoading] = useState(false);
   const [licenseStatusError, setLicenseStatusError] = useState("");
+  const [purchaseLoading, setPurchaseLoading] = useState(false);
+
+  // --- GOOGLE PLAY BILLING INTEGRATION ---
+  const handlePurchaseBasePlan = useCallback(async () => {
+    if (!AUTH_MVP_IS_NATIVE) {
+      alert("Gli acquisti in-app sono disponibili solo nella versione Android.");
+      return;
+    }
+
+    if (!window.CdvPurchase) {
+      alert("Errore: Libreria acquisti non pronta. Riprova tra poco.");
+      return;
+    }
+
+    const { store, ProductType, Platform } = window.CdvPurchase;
+    setPurchaseLoading(true);
+
+    try {
+      // Inizializzazione (se non già fatta)
+      if (store.state === "uninitialized") {
+        store.register([{
+          type: ProductType.NON_CONSUMABLE,
+          id: "it.sobrino.LiSA",
+          platform: Platform.GOOGLE_PLAY,
+        }]);
+        await store.initialize([Platform.GOOGLE_PLAY]);
+      }
+
+      const product = store.get("it.sobrino.LiSA", Platform.GOOGLE_PLAY);
+      if (!product) {
+        throw new Error("Prodotto 'it.sobrino.LiSA' non trovato nello Store.");
+      }
+
+      // Gestore per il successo del pagamento
+      const onApproved = async (transaction) => {
+        try {
+          // Comunica al server l'avvenuto acquisto
+          const result = await authApiRequest("/license/activate", {
+            method: "POST",
+            body: JSON.stringify({
+              productId: product.id,
+              purchaseToken: transaction.transactionId || "native-transaction",
+            }),
+          });
+          
+          if (result.ok) {
+            saveLicenseStatus(result.license);
+            transaction.finish();
+            alert("Piano Base attivato con successo! Grazie per il supporto.");
+          }
+        } catch (err) {
+          console.error("Errore attivazione licenza su server:", err);
+          alert("Pagamento riuscito, ma errore nell'attivazione sul server. Contatta l'assistenza.");
+        } finally {
+          setPurchaseLoading(false);
+          // Rimuovi listener
+          store.off(onApproved);
+        }
+      };
+
+      store.when().approved(onApproved);
+      
+      store.when().cancelled(() => {
+        setPurchaseLoading(false);
+        store.off(onApproved);
+      });
+
+      store.when().error((err) => {
+        console.error("Store Error:", err);
+        alert(`Errore Store: ${err.message}`);
+        setPurchaseLoading(false);
+        store.off(onApproved);
+      });
+
+      // Avvia l'ordine
+      product.order();
+    } catch (err) {
+      console.error("Purchase Error:", err);
+      alert(`Errore durante l'acquisto: ${err.message}`);
+      setPurchaseLoading(false);
+    }
+  }, [authApiRequest, saveLicenseStatus]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1017,6 +1099,8 @@ export const useAuth = () => {
     logout,
     forgotPassword,
     fetchLicenseStatus,
+    handlePurchaseBasePlan,
+    purchaseLoading,
     toggleBiometric,
     clearAuthSession,
     saveAuthSession,

@@ -4,12 +4,17 @@ OBIETTIVO
 Analizza il testo fornito dall'utente e restituisci ESATTAMENTE una delle 4 categorie: RICETTA, LISTA, ELIMINAZIONE o GENERICA.
 
 !!!!! IMPORTANTE MASSIMA PRIORITÀ !!!!!
-Se il testo CONTIENE UNO DI QUESTI VERBI/ESPRESSIONI → SEMPRE ELIMINAZIONE:
+Se il testo CONTIENE UNO DI QUESTI VERBI/ESPRESSIONI → ELIMINAZIONE, MA SOLO SE NON È UNA DOMANDA:
 "elimina", "togli", "cancella", "rimuovi", "butta", "togliamo", "togliez", "leva", "leva", "levare", "levato", "leviamo", "levo", "togliere", "tolgo", "tolto", "rimosso", "cancellato", "eliminato", "buttare", "buttato", "spunta", "spuntare", "spuntato", "ho comprato", "ho già comprato", "ho gia comprato", "ho preso", "ho già preso", "ho gia preso", "comprato"
 
-QUESTA REGOLA HA MASSIMA PRIORITÀ. Se il testo contiene uno di questi verbi, NON guardare nient'altro, rispondi ELIMINAZIONE.
+REGOLE DI ESCLUSIONE PER ELIMINAZIONE:
+- Se il testo è una DOMANDA (contiene "?" o inizia con come, dove, cosa, perché, etc.), classifica come RICETTA o GENERICA anche se contiene i verbi sopra.
+- Esempio: "Come si leva una macchia?" -> GENERICA (non è una richiesta di cancellazione dalla lista).
+- Esempio: "Leva il pane" -> ELIMINAZIONE (è un comando diretto).
 
-REGOLE DETTAGLIATE (SOLO se NON ci sono i verbi sopra)
+QUESTA REGOLA HA MASSIMA PRIORITÀ. Se il testo è un comando diretto di eliminazione, rispondi ELIMINAZIONE.
+
+REGOLE DETTAGLIATE (SOLO se NON è un comando di eliminazione)
 1. Considera `RICETTA` quando:
    - L'utente chiede come preparare/cucinare un piatto
    - Fornisce ingredienti collegati a una ricetta

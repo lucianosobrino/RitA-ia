@@ -11,6 +11,8 @@
   - [Gestione Lista Spesa](#gestione-lista-spesa)
   - [Gestione Ricette](#gestione-ricette)
   - [Gestione Negozi e Carte Fedeltà](#gestione-negozi-e-carte-fedeltà)
+    - [Codice Fiscale e Lotteria degli Scontrini](#codice-fiscale-e-lotteria-degli-scontrini)
+  - [Utilizzo dei codici alla Cassa](#utilizzo-dei-codici-alla-cassa)
   - [Gestione Scontrini e Prezzi](#gestione-scontrini-e-prezzi)
     - [Consigli per l'AI (Migliori risultati)](#consigli-per-lai-migliori-risultati)
 - [Impostazioni](#impostazioni)
@@ -20,6 +22,8 @@
   - [Privacy e Sicurezza](#privacy-e-sicurezza-1)
 - [Prossimi Sviluppi (Versione Premium)](#prossimi-sviluppi-versione-premium)
 - [Diagnostica AI](#diagnostica-ai)
+- [Azioni Rapide e Comandi Vocali](#azioni-rapide-e-comandi-vocali)
+- [Consigli ed esempi di utilizzo](#consigli-ed-esempi-di-utilizzo)
 - [FAQ / Risoluzione Problemi](#faq--risoluzione-problemi)
 - [Sezione Segnaposti Immagini](#sezione-segnaposti-immagini)
 - [Appendice Tecnica](#appendice-tecnica)
@@ -41,6 +45,7 @@ L’interfaccia di LiSA è pensata per essere semplice e immediata. Ecco come or
 ### Header (La barra in alto)
 
 - Qui trovi il logo LiSA e il nome dell’app.
+- **Visualizzazione dinamica**: Quando selezioni un negozio che ha una carta fedeltà associata, il **logo della carta** apparirà direttamente nell'header. Questo ti permette di avere la tua tessera sempre a vista e pronta all'uso senza dover navigare tra i menu.
 - Sulla destra trovi i pulsanti rapidi per le impostazioni e per controllare lo stato del tuo account.
 - Se sei senza internet o ci sono novità, troverai dei piccoli avvisi proprio qui.
 
@@ -60,7 +65,7 @@ LiSA non usa un singolo menu a scomparsa, ma ti offre tutto quello che serve dir
 
 ### Area di lavoro centrale
 
-È il cuore pulsante di LiSA, dove gestisci la tua **Lista della Spesa**.
+È il cuore pulsante di LiSA, induve gestisci la tua **Lista della Spesa**.
 
 - **I tuoi prodotti**: Qui vedi tutti gli articoli che hai aggiunto, ordinati automaticamente per **Reparto** (Frutta, Surgelati, Dispensa, ecc.) così da seguirti naturalmente nel percorso tra le corsie.
 - **Interazione semplice**: Basta un tocco sul nome di un prodotto per "spuntarlo" quando lo metti nel carrello. Se hai bisogno di cambiare quantità o aggiungere una nota, tocca i tre puntini a destra di ogni articolo.
@@ -175,126 +180,159 @@ Questo numero ha una funzione di **rimando logico**: serve a farti capire immedi
 
 ### Gestione Negozi e Carte Fedeltà
 
-- **I tuoi negozi**: Aggiungi i supermercati dove vai di solito. Puoi anche salvare il loro logo per riconoscerli subito.
-- **Mai più portafogli gonfi**: Registra le tue carte fedeltà scansionando il codice a barre. In cassa, ti basterà mostrare il telefono!
-- [INSERIRE SCREENSHOT: Gestione carte fedeltà]
+LiSA integra un sistema avanzato per gestire i tuoi punti vendita e le relative tessere fedeltà, eliminando la necessità di portafogli ingombranti e velocizzando il momento del pagamento.
+
+- **Geolocalizzazione Intelligente**: Non devi cercare manualmente il negozio in cui ti trovi. Grazie al GPS, LiSA individua automaticamente i supermercati nelle tue vicinanze. Puoi definire i tuoi **Negozi Preferiti** (contrassegnandoli con una stella ⭐) per averli sempre in cima alla lista.
+- **Associazione Negozio-Carta**: Questa è una delle funzioni più comode. Una volta configurata, LiSA "aggancia" automaticamente la carta fedeltà corretta allo specifico negozio. Quando selezioni il negozio nella lista della spesa, l'icona della carta apparirà immediatamente sia nella barra delle funzioni che **direttamente nella testata (header)** del programma, pronta per essere mostrata in cassa con un solo tocco.
+- **Riconoscimento Codici Universale**: Il sistema di scansione è estremamente sofisticato: basta inquadrare la tessera e LiSA riconoscerà automaticamente il formato corretto (EAN, Code 128, etc.) e persino i moderni **QR Code**. Se il codice è rovinato, puoi sempre inserirlo manualmente.
+- **Personalizzazione Estetica e Ricerca Logo IA**: Non accontentarti di una tessera anonima. Puoi cambiare l'immagine della carta per riconoscerla al volo:
+	- **Ricerca Web Assistita**: Se sei connesso a internet, LiSA può cercare automaticamente il logo ufficiale della catena (es. Conad, Coop, Esselunga) sul web, scaricandolo e applicandolo alla tua carta digitale con un solo click.
+	- **Foto Personalizzata**: In alternativa, puoi scattare una foto direttamente alla tua carta fisica per usarla come icona.
+- [INSERIRE SCREENSHOT: Gestione negozi e associazione carte fedeltà]
+
+#### Codice Fiscale e Lotteria degli Scontrini
+
+Oltre alle tessere dei supermercati, LiSA ti permette di memorizzare due codici fondamentali per i tuoi acquisti quotidiani:
+
+- **Codice Fiscale**: Indispensabile se usi LiSA anche in **Farmacia** o in altri negozi dove è necessario registrare la spesa per detrazioni fiscali o fatturazione. Averlo in LiSA ti evita di dover cercare ogni volta la tessera sanitaria nel portafoglio.
+- **Lotteria degli Scontrini**: LiSA ti permette di salvare il tuo **Codice Lotteria** personale. Partecipare alla lotteria è importante perché ti offre la possibilità di vincere premi in denaro semplicemente effettuando acquisti con pagamenti elettronici. Per maggiori dettagli sul funzionamento e su come generare il tuo codice, puoi consultare il [sito ufficiale dell'Agenzia delle Entrate](https://www.agenziaentrate.gov.it/portale/lotteria-degli-scontrini1) o il [portale dedicato](https://www.lotteriadegliscontrini.gov.it/).
+
+Questi codici sono trattati come "carte speciali" e sono sempre a portata di mano insieme alle tue carte fedeltà.
+
+### Utilizzo dei codici alla Cassa
+
+Quando sei arrivato al momento del pagamento, LiSA rende tutto semplicissimo:
+
+1. **Accesso Rapido**: Se hai selezionato il negozio corretto, il logo della carta fedeltà (o il pulsante della Lotteria/Codice Fiscale) sarà già visibile nell'header o nella barra delle funzioni.
+2. **Visualizzazione a tutto schermo**: Tocca l'icona del codice che ti serve. Per facilitare la lettura da parte degli scanner dei negozi (che a volte faticano a leggere attraverso il vetro dello smartphone), fai **doppio click** sul codice a barre o sul QR Code: questo si aprirà a **tutto schermo** e la luminosità del telefono aumenterà automaticamente per garantire una scansione perfetta.
+3. **Passaggio Rapido**: Se devi mostrare sia la carta fedeltà che il codice lotteria, puoi scorrere lateralmente o usare i tasti rapidi nella finestra del codice a tutto schermo.
 
 ### Gestione Scontrini e Prezzi
 
-- **Fotografa e analizza**: Scatta una foto allo scontrino e LiSA estrarrà automaticamente prodotti e prezzi.
-- **Occhio al risparmio**: Confronta quanto costano i prodotti nei diversi negozi e guarda come cambiano i prezzi nel tempo.
-- **Il Semaforo dei Prezzi**: Quando consulti lo storico di un prodotto, LiSA usa un sistema a colori per aiutarti a capire al volo la convenienza:
-    - **Verde**: Il prezzo è tra i più bassi rilevati (Ottimo affare!).
-    - **Giallo**: Il prezzo è nella media.
-    - **Rosso**: Il prezzo è tra i più alti (Forse conviene aspettare o cambiare negozio).
-- [INSERIRE SCREENSHOT: Analisi scontrino e storico prezzi con semaforo]
+LiSA ti aiuta a capire quanto spendi e dove conviene comprare.
 
-#### Consigli per l'Assistente AI (Migliori risultati)
+- **Analisi Scontrino**: Scatta una foto allo scontrino della spesa. LiSA leggerà tutti i prodotti e i relativi prezzi, aggiornando automaticamente la tua cronologia personale.
+- **Storico Prezzi**: Per ogni prodotto, LiSA tiene traccia di quanto lo hai pagato l'ultima volta e in quale negozio. Questo ti permette di vedere subito se un'offerta è reale o se il prezzo è aumentato.
+- **Semaforo del Risparmio**: Quando guardi un prodotto, LiSA ti mostrerà un indicatore colorato:
+	- **Verde**: Il prezzo è ottimo rispetto ai tuoi acquisti passati.
+	- **Giallo**: Prezzo nella media.
+	- **Rosso**: Attenzione, lo hai già pagato meno in precedenza!
 
-Per far sì che LiSA legga perfettamente i tuoi scontrini:
+#### Consigli per l'AI (Migliori risultati)
 
-1. **Luce**: Cerca di fotografare in un posto ben illuminato.
-2. **Superficie piana**: Appoggia lo scontrino su un tavolo e cerca di non farlo piegare.
-3. **Messa a fuoco**: Tieni il telefono fermo finché l'immagine non è nitida.
-4. **Scontrini lunghi**: Se lo scontrino è chilometrico, prova a fare la foto da un po' più lontano o dividila in più scatti se possibile.
+Per far sì che LiSA legga correttamente gli scontrini:
+1. **Luce buona**: Evita ombre eccessive sullo scontrino.
+2. **Inquadratura**: Cerca di tenere lo scontrino ben dritto e piatto. Se lo scontrino è molto lungo, scatta più foto a pezzi diversi.
+3. **Fuoco**: Assicurati che le scritte dei prezzi siano ben leggibili sullo schermo prima di scattare.
 
-### Impostazioni
+---
 
-L'area delle **Impostazioni** (icona ingranaggio) ti permette di cucire LiSA su misura per le tue esigenze. Ogni voce apre una finestra dedicata con funzioni specifiche:
+## Impostazioni
 
-#### 📦 Prodotti
-In questa sezione puoi gestire la tua **libreria personale**.
-- **Cerca e Filtra**: Trova velocemente un prodotto scrivendo il nome o filtrando per reparto.
-- **Personalizzazione**: Gli articoli che aggiungi manualmente o tramite scontrino finiscono qui. Puoi eliminarli per "pulire" i suggerimenti dell'intelligenza artificiale se non li usi più.
-- **Impatto sull'app**: Più ricca è la tua libreria, più LiSA sarà veloce a suggerirti i prodotti mentre scrivi.
+Dalla sezione Impostazioni puoi personalizzare la tua esperienza:
+- **Gestione Reparti**: Aggiungi, rinomina o cambia l'ordine dei reparti per adattarli al tuo supermercato di fiducia.
+- **Libreria Prodotti**: Gestisci l'elenco dei prodotti che LiSA ha imparato a conoscere.
+- **Aspetto**: Cambia i colori dell'app o la dimensione dei testi per renderla più leggibile.
+- **Database**: Svuota la cronologia dei prezzi o i prodotti suggeriti se vuoi ricominciare da capo.
 
-#### 🗂️ Reparti
-LiSA divide la spesa in reparti (Frutta, Surgelati, ecc.) per farti risparmiare tempo.
-- **Rinomina e Icone**: Puoi cambiare il nome di un reparto o assegnargli un'emoji diversa per riconoscerlo al volo.
-- **Personalizzazione**: Adatta i reparti alla disposizione reale del tuo supermercato preferito.
+---
 
-#### 🏪 Negozi
-Gestisci i luoghi dove fai la spesa abitualmente.
-- **Cerca Vicini**: Usa il GPS per trovare i supermercati intorno a te. La funzione **"Auto"** espande automaticamente il raggio finché non trova i negozi più vicini.
-- **Negozi Preferiti**: Salva i tuoi negozi abituali (contrassegnati con una stella ⭐) per trovarli subito nella lista rapida.
+## Account
 
-#### 💳 Carte Fedeltà
-Dimentica il portafoglio pieno di plastica.
-- **Scansione Barcode**: Inquadra il codice a barre della tua tessera per memorizzarla.
-- **Associazione Intelligente**: Puoi collegare una carta specifica a un negozio. Quando selezioni quel negozio nella lista spesa, LiSA ti mostrerà automaticamente la carta corretta da passare in cassa.
+### Gestione Profilo e Licenze
+Qui puoi gestire i tuoi dati personali e controllare lo stato del tuo abbonamento LiSA. L'account ti permette di sincronizzare i tuoi dati su più dispositivi.
 
-#### 🏷️ Gestione Prezzi
-(Richiede l'Assistente AI attivo)
-- **Archivio Scontrini e Scaffali**: Qui trovi tutte le foto che hai scattato e i dati estratti.
-- **Controllo Totale**: Puoi rivedere i prezzi registrati, correggere eventuali errori dell'IA o eliminare vecchi rilevamenti.
+### Backup e Ripristino Cloud
+Non rischiare di perdere la tua lista e la cronologia dei prezzi! LiSA offre un sistema di backup automatico:
+- **Backup Manuale**: Salva i tuoi dati sul cloud in qualunque momento.
+- **Ripristino**: Se cambi telefono, ti basta accedere al tuo account per ritrovare tutto esattamente come lo avevi lasciato.
 
-#### 🎨 Aspetto e Tema
-Rendi LiSA bella da vedere.
-- **Carattere e Testo**: Regola la dimensione dei caratteri (da 14px a 18px) per leggere comodamente anche senza occhiali.
-- **Filigrana**: Puoi decidere quanto "pesante" deve essere lo sfondo dell'app.
-- **Colori**: Scegli il tuo colore preferito (Blu, Verde, Viola, Arancio, Rosa) e decidi tra il tema **Chiaro**, **Scuro** (ottimo per la sera) o lascia che l'app segua le impostazioni del tuo telefono.
-
-#### 🧠 Intelligenza Artificiale
-Configura come deve comportarsi il tuo Assistente Gemini.
-- **Modalità Chef**: Scegli se vuoi ricette **Brevi** (solo ingredienti e passaggi rapidi), **Medie** o **Complete** (con consigli tecnici e varianti).
-- **Social Network**: Attiva o disattiva le fonti (YouTube, Instagram, TikTok, Facebook, Pinterest). LiSA cercherà i consigli solo sui canali che preferisci.
-- **Canali Ricette**: Gestisci l'ordine di priorità delle tue fonti preferite (es. Giallo Zafferano al primo posto).
-- **Invio Vocale Automatico**: Se attivo, LiSA esegue il comando subito dopo che hai smesso di parlare, senza dover premere pulsanti.
-
-#### 📖 Archivio e 📜 Cronologia
-- **Archivio**: Qui ritrovi tutte le ricette che hai salvato e i tuoi appunti personali.
-- **Cronologia**: Un registro di tutto quello che hai scritto o dettato. Puoi **riutilizzare** un vecchio inserimento con un tocco (icona freccia circolare) per aggiungerlo di nuovo alla lista attuale.
-
-### Account
-
-Toccando l'icona dell'omino (in alto a destra), accedi al tuo centro di controllo personale. Qui puoi gestire la tua identità in LiSA e la sicurezza dei tuoi dati.
-
-#### Gestione Profilo e Licenze
-- **Stato Piano**: Qui trovi il tuo indirizzo email e lo stato della tua licenza (Trial o Attiva). Se hai appena acquistato o attivato un piano, puoi forzare l'aggiornamento con il tasto "Aggiorna Stato".
-- **Statistiche IA**: LiSA tiene traccia dell'utilizzo giornaliero dell'intelligenza artificiale per aiutarti a gestire le tue quote. Puoi vedere quante richieste hai fatto per:
-    - Inserimento prodotti in lista.
-    - Ricerca e creazione ricette.
-    - Domande generiche allo Chef.
-    - Analisi di scontrini e scaffali.
-- **Reset Notturno**: Ricorda che tutti i limiti giornalieri si resettano automaticamente a mezzanotte.
-
-#### Backup e Ripristino Cloud
-Proteggere i tuoi dati è fondamentale per non perdere le tue preziose ricette o la cronologia dei tuoi prezzi.
-- **Crittografia Sicura**: LiSA utilizza lo standard AES-256 per proteggere i tuoi backup sul cloud. I dati sono leggibili solo tramite il tuo account.
-- **Protezione Privacy**: Per la tua massima sicurezza, le chiavi API personali (come quella di Gemini) e il tuo Codice Fiscale **NON vengono mai salvati nel backup cloud**. Dovrai reinserirli manualmente in caso di cambio dispositivo.
-- **Crea Backup**: Salva istantaneamente la tua situazione attuale (lista, ricette, impostazioni, negozi e carte) sul cloud.
-- **Ripristina**: Scegli uno dei backup salvati per riportare l'app a uno stato precedente. **Attenzione**: il ripristino sovrascrive tutti i dati attuali e riavvia automaticamente l'applicazione.
-
-#### Privacy e Sicurezza
-In questa sezione trovi i link rapidi a tutti i documenti legali e alle informative per l'uso dell'app:
-- **[Privacy Policy](https://www.lisa-spesa.it/privacy)**: Il documento completo su come gestiamo i tuoi dati.
-- **Informativa Fotocamera**: Dettagli su come e quando usiamo la fotocamera per scontrini e codici a barre.
-- **Policy Intelligenza Artificiale**: Come l'IA di Google Gemini interagisce con le tue richieste.
-- **Cancellazione Account**: Il link diretto per richiedere la rimozione totale e definitiva di ogni tuo dato dai nostri sistemi.
-
-> [INSERIRE SCREENSHOT: Sezione Account e Backup Cloud]
+### Privacy e Sicurezza
+I tuoi dati della spesa sono privati. LiSA non condivide le tue abitudini di acquisto con terze parti per scopi pubblicitari. Le analisi AI vengono effettuate utilizzando protocolli sicuri.
 
 ---
 
 ## Prossimi Sviluppi (Versione Premium)
 
-Stiamo lavorando per rendere LiSA ancora più completa. Ecco alcune delle funzionalità previste per la futura versione Premium:
-
-1. **Profilo Family**: Consente di condividere la configurazione generale (prodotti, reparti, ecc.) con i membri della famiglia già registrati. La lista della spesa sarà sincronizzata in tempo reale tra tutti i componenti del gruppo.
-2. **Ottimizzazione Cloud**: Spostamento delle risorse più pesanti (immagini e voci d'archivio) sul Cloud per liberare spazio sul telefono, mantenendo una cache locale intelligente per garantire la massima velocità di utilizzo.
-3. **Analisi Condivisa e Statistiche**: Un sistema collaborativo (nel pieno rispetto della privacy) per condividere i prezzi rilevati nei supermercati, rendendo l'analisi degli scontrini istantanea se già effettuata da altri utenti e fornendo statistiche dettagliate sulle proprie abitudini di spesa.
+Stiamo lavorando per rendere LiSA ancora più utile:
+- **Condivisione Real-Time**: Gestisci la stessa lista con i membri della tua famiglia in tempo reale.
+- **Statistiche Avanzate**: Grafici dettagliati sulle tue spese mensili divisi per categoria.
+- **Volantini Intelligenti**: Ricevi avvisi sulle offerte dei prodotti che hai solitamente in lista.
 
 ---
 
-### Diagnostica AI
+## Diagnostica AI
 
-Questa sezione è uno strumento tecnico pensato per aiutarti a capire cosa succede "dietro le quinte" quando parli con LiSA. È molto utile se riscontri errori o se l'assistente non risponde come previsto.
-
-- **Log Attività**: Puoi vedere un elenco di tutte le ultime operazioni fatte dall'intelligenza artificiale, inclusi i modelli utilizzati e gli eventuali messaggi di errore restituiti dal sistema.
-- **Supporto Tecnico**: Se hai un problema che non riesci a risolvere, puoi usare il tasto **Copia Log** per copiare tutte queste informazioni tecniche e inviarle all'assistenza. Questo ci aiuterà a capire esattamente cosa è andato storto.
-- **Privacy e Pulizia**: I log vengono salvati solo sul tuo telefono. Puoi cancellarli in qualsiasi momento usando il tasto **Cancella** per svuotare la cronologia tecnica.
+In caso di problemi con l'assistente intelligente, puoi consultare la sezione Diagnostica dal menu Account. Qui troverai i log delle comunicazioni con l'IA per capire se ci sono errori di connessione o problemi con la tua chiave API.
 
 > [INSERIRE SCREENSHOT: Schermata Log Attività IA]
+
+---
+
+## Azioni Rapide e Comandi Vocali
+
+LiSA permette di eseguire alcune operazioni comuni istantaneamente tramite comandi vocali o testuali nella barra di inserimento. Queste azioni non richiedono l'intervento dell'IA generativa e vengono eseguite immediatamente.
+
+### Comandi disponibili:
+
+1. **Pulisci presi**: Rimuove istantaneamente dalla lista tutti i prodotti già contrassegnati come acquistati.
+   - *Esempi*: "Pulisci i presi", "Elimina presi", "Togli prodotti presi".
+   
+2. **Mostra la carta di [Nome Negozio]**: Seleziona automaticamente la carta fedeltà associata al negozio e la apre direttamente a tutto schermo (codice a barre).
+   - *Esempi*: "Mostra la carta di Conad", "Apri carta Coop", "Mostrami la carta Esselunga", "Fammi vedere la carta della Lidl".
+   
+3. **Mostra Codice Lotteria / Codice Fiscale**: Apre istantaneamente a tutto schermo il codice relativo per la scansione in cassa.
+   - *Esempi*: "Mostra codice lotteria", "Apri il mio codice fiscale", "Fammi vedere il codice lotteria scontrini".
+
+4. **Riduci o Espandi i reparti**: Permette di chiudere o aprire tutti i raggruppamenti per reparto nella lista della spesa.
+   - *Esempi*: "Riduci reparti", "Collassa i reparti", "Espandi reparti", "Apri reparti".
+
+5. **Utilizza il colore [Colore]**: Cambia istantaneamente il colore principale dell'interfaccia di LiSA.
+   - *Colori supportati*: Blu, Verde, Viola, Arancio, Rosso (o Rosa), Bianco, Nero.
+   - *Esempi*: "Usa il colore verde", "Imposta colore viola", "Cambia il colore in arancio".
+
+---
+
+### Scorciatoie nell'Header
+
+Se hai selezionato un negozio con una carta fedeltà associata, il logo della carta appare nell'header dell'app. Oltre al click singolo per aprire la gestione carte, puoi usare queste scorciatoie:
+- **Doppio Click (o pressione prolungata)** sul logo: apre direttamente il codice a barre della carta a tutto schermo, pronto per la scansione in cassa.
+
+---
+
+## Consigli ed esempi di utilizzo
+
+Per sfruttare al massimo LiSA, specialmente se hai attivato l'Assistente AI, prova a interagire in modo naturale. Ecco alcuni esempi di quello che puoi fare:
+
+### 📝 Compilazione Intelligente della Lista
+Invece di inserire un prodotto alla volta, prova a scrivere (o dettare) intere frasi:
+- *"Aggiungi latte, uova, farina e un chilo di zucchero"*
+- *"Prendi tutto il necessario per fare una torta di mele stasera"*
+- *"Mi servono le cose per le pulizie di casa: sgrassatore, candeggina e spugne"*
+
+### 👨‍🍳 Lo Chef Personale
+Ricorda di usare la parola **RICETTA** per attivare l'analisi completa:
+- *"Ricetta lasagne alla bolognese per 6 persone"*
+- *"Cosa posso cucinare con zucchine e gamberetti? Dammi la ricetta"*
+- *"Ricetta tiramisù senza uova"*
+
+### 💡 Assistenza e Suggerimenti
+Puoi chiedere a LiSA consigli che vadano oltre la semplice lista:
+- *"Quali sono i prodotti di stagione a Maggio?"*
+- *"Suggeriscimi una cena leggera e veloce"*
+- *"Come posso pulire le macchie di vino rosso dal tappeto?"*
+
+### 📸 Fotografia di Scaffali ed Etichette
+Uno degli strumenti più potenti di LiSA è l'analisi fotografica:
+- **Scaffali Interi**: Inquadra una corsia o uno scaffale: LiSA è in grado di leggere e memorizzare un numero elevato di prodotti, prezzi e descrizioni in un unico scatto.
+- **Prodotti Confezionati ed Etichette**: Scatta una foto all'etichetta di un singolo prodotto impacchettato (come prosciutto, formaggi o carne). L'analisi dell'etichetta permette di registrare il prezzo esatto al dettaglio presso quello specifico negozio, rendendolo facilmente consultabile per i tuoi confronti futuri.
+- Questo ti permette di creare un database dettagliato e preciso dei prodotti del tuo negozio preferito in pochi secondi, senza dover inserire nulla manualmente.
+
+### 💰 Risparmio e Confronto Prezzi
+Usa le funzioni di analisi per tenere sotto controllo il portafoglio:
+- Scatta una foto allo scontrino appena uscito dal negozio per aggiornare i prezzi e i prodotti.
+- **Confronto tra Negozi**: Consulta la cronologia dei prezzi per capire se il prodotto che stai guardando è più conveniente nel negozio dove ti trovi o se solitamente lo acquisti a meno altrove.
+- **Il Semaforo dei Prezzi**: Usa gli indicatori colorati nella cronologia per decidere istantaneamente se l'acquisto è un affare o se conviene aspettare un'offerta.
 
 ---
 
@@ -308,6 +346,15 @@ R: Succede se la foto è mossa o c'è poca luce. Prova a rifare la foto seguendo
 
 **D: Ho un nuovo telefono, come riprendo i miei dati?**
 R: Se usavi il backup cloud, fai il login e scegli "Ripristina". Se avevi un backup sul telefono, dovrai spostare il file sul nuovo dispositivo.
+
+**D: Perché il programma non riconosce automaticamente i reparti dei prodotti?**
+R: Il riconoscimento automatico dei reparti è una funzione legata all'Intelligenza Artificiale. Se l'Assistente AI non è attivo o non è stata inserita una chiave API valida, LiSA non può determinare autonomamente la categoria di un nuovo prodotto. In questo caso, il programma ti chiederà esplicitamente di selezionare manualmente il reparto di appartenenza durante l'inserimento.
+
+**D: Ho chiesto a LiSA come preparare un piatto (es. la pizza), ma mi ha dato una risposta generica senza la ricetta completa. Come posso risolvere?**
+R: A volte l'intelligenza artificiale può interpretare la tua domanda come una curiosità generica. Per essere sicuro di attivare correttamente la funzione "Chef" e ricevere la ricetta completa di dosi, ingredienti e procedimento, utilizza sempre la parola **"RICETTA"** all'interno della tua richiesta (ad esempio: *"Ricetta pizza fatta in casa"* oppure *"Dammi la ricetta della carbonara"*).
+
+**D: Ho posto una domanda o fatto una richiesta a LiSA, ma sembra non succeda nulla o la risposta non è quella sperata.**
+R: L'intelligenza artificiale lavora meglio quando ha a disposizione dettagli e contesto. Se una richiesta è troppo corta o vaga, LiSA potrebbe non riuscire a interpretarla correttamente. Cerca di essere il più preciso possibile: invece di un generico *"Che tempo fa?"*, prova con *"Che tempo fa oggi a Roma per capire se devo andare a fare la spesa a piedi?"*. Più dettagli fornirai, più l'assistente sarà in grado di fornirti una risposta utile e pertinente.
 
 ---
 

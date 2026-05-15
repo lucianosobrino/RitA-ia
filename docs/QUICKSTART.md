@@ -23,7 +23,8 @@ Puoi aggiungere prodotti in tre modi velocissimi:
 ## 3. Al Supermercato
 - **Spunta i prodotti**: Tocca il nome di un prodotto per segnarlo come "preso".
 - **Organizzazione**: LiSA divide tutto automaticamente per **Reparto** per farti correre meno tra le corsie.
-- **Carte Fedeltà**: Tocca l'icona della **Lista** -> **Seleziona Negozio** per avere la tua carta fedeltà subito pronta da scansionare.
+- **Carte Fedeltà e Lotteria**: Seleziona il negozio per avere la tua carta pronta. Memorizza anche il **Codice Fiscale** e il **Codice Lotteria** per usarli velocemente.
+- **Scansione alla Cassa**: Fai **doppio click** sul codice a barre per aprirlo a tutto schermo e aumentare la luminosità.
 
 ---
 
@@ -38,6 +39,26 @@ Hai bisogno di un'idea per cena?
 Non perdere i tuoi dati:
 1. Accedi con la tua email nella sezione **Account**.
 2. Tocca **Gestisci Backup & Cloud** -> **Crea nuovo backup**.
+
+---
+
+## 💡 Esempi Pratici
+Prova a scrivere queste frasi nella barra di inserimento:
+- *"Ricetta pasta al forno per 4 persone"*
+- *"Aggiungi detersivo, ammorbidente e candeggina"*
+- *"Cosa posso cucinare con il pollo?"*
+
+---
+
+## ❓ FAQ Rapida
+**Il programma non riconosce i reparti?**
+Se l'**Assistente Intelligente** non è attivo (Punto 1), LiSA non può classificare automaticamente i prodotti. In questo caso, il programma ti chiederà di selezionare manualmente il reparto per ogni prodotto che aggiungi.
+
+**Le risposte alle ricette sono troppo generiche?**
+Usa sempre la parola **"RICETTA"** nella tua richiesta (es. *"Ricetta Pizza"*) per far capire a LiSA che vuoi visualizzare dosi e ingredienti completi.
+
+**LiSA non risponde o non capisce?**
+Sii il più preciso possibile e fornisci contesto. Invece di *"Che tempo fa?"*, prova con *"Che tempo fa oggi a [Città]?"*. Più dettagli dai, meglio LiSA ti capirà.
 
 ---
 

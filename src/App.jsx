@@ -34,6 +34,8 @@ import CategoryManagerModal from "./components/modals/CategoryManagerModal";
 import ProductManagerModal from "./components/modals/ProductManagerModal";
 import { useProductLibrary } from "./hooks/useProductLibrary";
 import ChangelogModal from "./components/modals/ChangelogModal";
+import NotificationModal from "./components/modals/NotificationModal";
+import { useNotifications } from "./hooks/useNotifications";
 import ReceiptManager from "./components/ReceiptManager";
 import ErrorModal from "./components/modals/ErrorModal";
 import LicenseStatusModal from "./components/modals/LicenseStatusModal";
@@ -477,6 +479,12 @@ const App = () => {
   };
 
   const auth = useAuth();
+  const {
+    notification,
+    showNotification,
+    setShowNotification,
+    dismissNotification,
+  } = useNotifications(appIsOnline);
   const {
     authMode,
     setAuthMode,
@@ -1377,79 +1385,6 @@ const App = () => {
   const [iconWasManuallyEdited, setIconWasManuallyEdited] = useState(false);
   const categoryIconDebounceRef = useRef(null);
 
-  const {
-    identifyProductFromPhoto,
-    processWithAI,
-    cancelAiProcessing,
-    suggestCategoryIcon,
-    reassignProducts,
-  } = useAiProcessor({
-    isLoading,
-    setIsLoading,
-    setHistory,
-    aiEnabled,
-    apiKey: effectiveApiKey,
-    categoryMap,
-    items,
-    manualNames,
-    copiedProducts,
-    setItems,
-    addItem,
-    rememberProducts,
-    setPendingCategoryItems,
-    setCurrentPendingIndex,
-    setCategoryWizardOpen,
-    setTextInput,
-    showApiKeyGuideModal,
-    setShowSettings: (val) => setSettingsOpen(val),
-    requestGeminiContent,
-    handleGeminiUiFailure,
-    showEmptyResponseBadge,
-    callGenericFallback,
-    setShowModal,
-    setModalContent,
-    setModalTitle,
-    setClassificationLabel,
-    setShowClassifyToast,
-    recipeChannels,
-    recipeMode,
-    setPendingRecipeAdd,
-    setShowRecipeConfirmModal,
-    setTempRecipeData,
-    setRecipeTitle,
-    setPeopleCount,
-    setErrorModal,
-    categoryOptions,
-    toggleItemBought,
-    economicoSelectedStore: economico.economicoSelectedStore,
-    saveProductPriceFromPhoto: economico.saveProductPriceFromPhoto,
-    autoCheckPhoto,
-    setConfirmConfig,
-  });
-
-  useEffect(() => {
-    if (!tempCategoryName.trim() || !aiEnabled) return;
-
-    if (categoryIconDebounceRef.current)
-      clearTimeout(categoryIconDebounceRef.current);
-
-    categoryIconDebounceRef.current = setTimeout(async () => {
-      // NON attivare IA se l'icona è già presente (diversa da default) o se è stata modificata manualmente
-      if (
-        (!tempCategoryIcon.trim() || tempCategoryIcon === "📁") &&
-        !iconWasManuallyEdited
-      ) {
-        const suggested = await suggestCategoryIcon(tempCategoryName);
-        if (suggested) setTempCategoryIcon(suggested);
-      }
-    }, 1200);
-
-    return () => {
-      if (categoryIconDebounceRef.current)
-        clearTimeout(categoryIconDebounceRef.current);
-    };
-  }, [tempCategoryName, aiEnabled, suggestCategoryIcon, iconWasManuallyEdited]);
-
   const activeShoppingStoreLabel =
     activeShoppingStore?.type === "neutral"
       ? "Nessun negozio in particolare"
@@ -2027,35 +1962,122 @@ const App = () => {
       return presentationHelpSourceRef.current;
     }
 
-    try {
-      const response = await fetch(`help.html?v=${Date.now()}`, {
+    const LOCAL_FAQ_URL = "docs/FAQ_e_CONSIGLI.md";
+
+    const fetchManual = async (url) => {
+      const response = await fetch(`${url}?v=${Date.now()}`, {
         cache: "no-store",
       });
-      if (!response.ok) throw new Error("help.html non disponibile");
-      const html = await response.text();
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, "text/html");
+      if (!response.ok) throw new Error(`${url} non disponibile`);
+      return await response.text();
+    };
 
-      const suggestionItems = Array.from(
-        doc.querySelectorAll("#lisa-suggestion-source li"),
-      )
-        .map((node) => normalizePresentationSuggestion(node.textContent))
-        .filter(Boolean);
+    try {
+      const text = await fetchManual(LOCAL_FAQ_URL);
 
-      const guidanceNode = doc.querySelector("#lisa-assistant-guidance");
-      const guidanceText = normalizePresentationSuggestion(
-        guidanceNode?.textContent || "",
-      ).slice(0, 2200);
+      const sections = {
+        comandi: "",
+        consigli: "",
+        faq: "",
+      };
+
+      const lines = text.split("\n");
+      let currentSection = null;
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        const lower = trimmed.toLowerCase();
+
+        if (lower.includes("## azioni rapide e comandi vocali")) {
+          currentSection = "comandi";
+          continue;
+        } else if (lower.includes("## consigli ed esempi di utilizzo")) {
+          currentSection = "consigli";
+          continue;
+        } else if (lower.includes("## faq / risoluzione problemi")) {
+          currentSection = "faq";
+          continue;
+        } else if (trimmed.startsWith("## ")) {
+          currentSection = null;
+        }
+
+        if (currentSection && trimmed) {
+          sections[currentSection] += line + "\n";
+        }
+      }
+
+      const guidanceText = `
+### COMANDI RAPIDI E VOCALI:
+${sections.comandi || "(Nessun dato trovato in questa sezione)"}
+
+### CONSIGLI D'USO:
+${sections.consigli || "(Nessun dato trovato in questa sezione)"}
+
+### DOMANDE FREQUENTI (FAQ):
+${sections.faq || "(Nessun dato trovato in questa sezione)"}
+      `.trim();
+
+      const suggestions = [];
+      if (sections.comandi) {
+        const linesArr = sections.comandi.split("\n");
+        let currentCommandDesc = "";
+        linesArr.forEach(l => {
+          const trimmed = l.trim();
+          if (/^\d+\./.test(trimmed)) {
+            currentCommandDesc = trimmed.replace(/^\d+\.\s*/, "");
+          } else if (trimmed.startsWith("- *Esempi*:")) {
+            const examples = trimmed.replace("- *Esempi*:", "").split(",").map(s => s.trim().replace(/['"]/g, ""));
+            if (currentCommandDesc && examples.length > 0) {
+              suggestions.push(`💡 **Azioni Rapide**: ${currentCommandDesc}\n\nPuoi usare comandi come: "${examples[0]}" oppure "${examples[1] || examples[0]}". Provali subito nella barra di inserimento!`);
+            }
+          }
+        });
+      }
+
+      if (sections.consigli) {
+        const linesArr = sections.consigli.split("\n");
+        let currentContext = "";
+        linesArr.forEach(l => {
+          const trimmed = l.trim();
+          if (trimmed.startsWith("###")) {
+            currentContext = trimmed.replace(/###\s*(.*)/, "$1").replace(/[📝👨‍🍳💡📸💰]/g, "").trim();
+          } else if (trimmed.startsWith("- *") || trimmed.startsWith("- **")) {
+             const clean = trimmed.replace(/^- [\*]+/, "").replace(/[\*]+$/, "").replace(/"/g, "").trim();
+             if (clean) {
+               let msg = `👨‍🍳 **Consiglio LiSA**`;
+               if (currentContext) msg += ` su ${currentContext}`;
+               msg += `:\n\n"${clean}"\n\nInteragire in modo naturale con l'app ti permette di scoprire funzioni avanzate come questa. Sapevi che LiSA impara dalle tue abitudini per aiutarti meglio ogni giorno?`;
+               suggestions.push(msg);
+             }
+          } else if (trimmed.length > 40 && !trimmed.startsWith("#") && !trimmed.startsWith("-")) {
+             suggestions.push(`💡 **Lo sapevi?**\n\n${trimmed}\n\nSfrutta al massimo queste potenzialità per risparmiare tempo e rendere la tua spesa un'esperienza più organizzata e piacevole.`);
+          }
+        });
+      }
+
+      if (sections.faq) {
+        const linesArr = sections.faq.split("\n");
+        for (let i = 0; i < linesArr.length; i++) {
+          const line = linesArr[i].trim();
+          if (line.startsWith("**D:")) {
+            const question = line.replace(/^\*\*D:\s*/, "").replace(/\*\*$/, "").trim();
+            const answerLine = linesArr[i + 1] ? linesArr[i + 1].trim() : "";
+            if (answerLine.startsWith("R:")) {
+              const answer = answerLine.replace(/^R:\s*/, "").trim();
+              suggestions.push(`❓ **FAQ - Risoluzione Problemi**\n\n**Domanda**: ${question}\n\n**Risposta**: ${answer}\n\nSe hai ancora dubbi, consulta il manuale completo nelle impostazioni.`);
+            }
+          }
+        }
+      }
+
+      const finalSuggestions = suggestions.length > 0 ? [...new Set(suggestions)] : defaultPresentationMessages;
 
       presentationHelpSourceRef.current = {
-        suggestions:
-          suggestionItems.length > 0
-            ? suggestionItems
-            : defaultPresentationMessages,
-        guidanceText,
+        suggestions: finalSuggestions,
+        guidanceText: guidanceText.slice(0, 4000),
       };
     } catch (e) {
-      console.warn("Help suggestion source fallback", e);
+      console.warn("Help suggestion source fallback (manual local)", e);
       presentationHelpSourceRef.current = {
         suggestions: defaultPresentationMessages,
         guidanceText:
@@ -2098,29 +2120,25 @@ const App = () => {
 
     const buildPrompt = (
       previousAttempt = "",
-    ) => `Sei LiSA, assistente per la lista della spesa.
-Scrivi UN SOLO suggerimento pratico in italiano, tono amichevole, naturale e utile.
-Prendi spunto dalle istruzioni reali di LiSA riportate sotto.
+    ) => `Sei LiSA, l'assistente per la spesa. Il tuo compito è dare un suggerimento SEMPRE DIVERSO rielaborando il manuale.
+Scegli un argomento a caso SOLO tra le sezioni del manuale fornite sotto e crea una frase di senso compiuto, amichevole e utile.
+Dialoga con l'utente in modo naturale, come se fossi un'assistente reale.
 
-SPUNTI DAL FILE ISTRUZIONI:
-${suggestions.map((msg) => `- ${msg}`).join("\n")}
+REGOLE DI FORMATTAZIONE OBBLIGATORIE:
+1. Se scegli un argomento dalla sezione FAQ: inizia con "Sai come fare se..." o "Mi hanno chiesto spesso..." descrivendo il problema e riporta la soluzione completa citando il manuale.
+2. Se scegli un argomento dalla sezione CONSIGLI o COMANDI: inizia con "Ti do un consiglio prezioso!" o "Lo sapevi che LiSA può..." e spiega la funzionalità in modo approfondito e incoraggiante.
+3. NON copiare letteralmente: interpreta il testo e rielabora il concetto in modo fluido e discorsivo.
+4. Lunghezza: tra 25 e 80 parole.
+5. Usa solo informazioni realmente presenti nel testo fornito.
+6. Restituisci SOLO il testo della frase, niente introduzioni o commenti tecnici.
 
-NOTE OPERATIVE:
-${guidanceText || "Usa solo funzioni realmente presenti in LiSA."}
+CONTESTO DAL MANUALE (Usa SOLO queste sezioni):
+${guidanceText}
 
-REQUISITI OBBLIGATORI:
-- Tra 26 e 48 parole (mai oltre 48)
-- Resta solo su funzioni realmente presenti in LiSA: lista prodotti, reparti, modalità spunta, gestione negozi/tessera, suggerimenti o aiuto ricette
-- Non citare funzionalità non presenti (es. calendario, notifiche push, mappe avanzate, pagamenti)
-- Dai un solo suggerimento per volta: una sola idea centrale, non tre o quattro insieme
-- Se utile, puoi includere un solo esempio breve di richiesta tra virgolette
-- Nessun elenco puntato, nessun titolo, nessuna introduzione tecnica
-- Evita ripetizioni: non proporre messaggi uguali o molto simili a quelli recenti
-- Restituisci solo il testo finale
-Contesto utente: prodotti in lista ${items.length}, ricette salvate ${aiRecipes.length}, IA ${aiEnabled ? "attiva" : "disattivata"}.
-Suggerimenti recenti da NON ripetere:
+Suggerimenti recenti da NON ripetere (VARIA IL PIÙ POSSIBILE):
 ${presentationHistoryRef.current.length > 0 ? presentationHistoryRef.current.map((m) => `- ${m}`).join("\n") : "- (nessuno)"}
-${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di lunghezza o contenuto:\n${previousAttempt}` : ""}`;
+Seed casuale per la varietà: ${Math.random()}
+${previousAttempt ? `\nERRORE PRECEDENTE (NON RIPETERE): ${previousAttempt}` : ""}`;
 
     try {
       let previousAttempt = "";
@@ -2141,7 +2159,7 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         const words = countWords(generated);
         if (
           words >= 26 &&
-          words <= 48 &&
+          words <= 78 &&
           !isRecentPresentationSuggestion(generated)
         ) {
           return generated;
@@ -2161,15 +2179,14 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
     }
   };
 
-  const openPresentationModal = async () => {
-    setShowPresentationModal(true);
-
+  const updatePresentationMessage = async (currentMsg = "") => {
     const { suggestions } = await loadPresentationHelpSource();
-    const localMessage = pickPresentationMessage(
-      suggestions,
-      presentationMessage,
-    );
+
     if (!aiEnabled) {
+      const localMessage = pickPresentationMessage(
+        suggestions,
+        currentMsg || presentationMessage,
+      );
       setPresentationMessage(localMessage);
       rememberPresentationSuggestion(localMessage);
       return;
@@ -2177,9 +2194,23 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
 
     setPresentationMessage("Ti preparo un suggerimento pratico su LiSA...");
     const aiMessage = await getAiPresentationMessage();
-    const finalMessage = aiMessage || localMessage;
-    setPresentationMessage(finalMessage);
-    rememberPresentationSuggestion(finalMessage);
+
+    if (aiMessage) {
+      setPresentationMessage(aiMessage);
+      rememberPresentationSuggestion(aiMessage);
+    } else {
+      const localFallback = pickPresentationMessage(
+        suggestions,
+        currentMsg || presentationMessage,
+      );
+      setPresentationMessage(localFallback);
+      rememberPresentationSuggestion(localFallback);
+    }
+  };
+
+  const openPresentationModal = async () => {
+    setShowPresentationModal(true);
+    await updatePresentationMessage();
   };
 
   const confirmDeleteSocialSuggestion = (removeIngredients = false) => {
@@ -2492,6 +2523,89 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
     setLoyaltySelectorTargetStore(null);
     setLoyaltySelectorTargetCard(null);
   };
+
+  const {
+    identifyProductFromPhoto,
+    processWithAI,
+    cancelAiProcessing,
+    suggestCategoryIcon,
+    reassignProducts,
+  } = useAiProcessor({
+    isLoading,
+    setIsLoading,
+    setHistory,
+    aiEnabled,
+    apiKey: effectiveApiKey,
+    categoryMap,
+    items,
+    manualNames,
+    copiedProducts,
+    setItems,
+    addItem,
+    rememberProducts,
+    setPendingCategoryItems,
+    setCurrentPendingIndex,
+    setCategoryWizardOpen,
+    setTextInput,
+    showApiKeyGuideModal,
+    setShowSettings: (val) => setSettingsOpen(val),
+    requestGeminiContent,
+    handleGeminiUiFailure,
+    showEmptyResponseBadge,
+    callGenericFallback,
+    setShowModal,
+    setModalContent,
+    setModalTitle,
+    setClassificationLabel,
+    setShowClassifyToast,
+    recipeChannels,
+    recipeMode,
+    setPendingRecipeAdd,
+    setShowRecipeConfirmModal,
+    setTempRecipeData,
+    setRecipeTitle,
+    setPeopleCount,
+    setErrorModal,
+    categoryOptions,
+    toggleItemBought,
+    economicoSelectedStore: economico.economicoSelectedStore,
+    saveProductPriceFromPhoto: economico.saveProductPriceFromPhoto,
+    autoCheckPhoto,
+    setConfirmConfig,
+    clearBoughtItems,
+    toggleGlobalCollapse,
+    selectLoyaltyCardAndResetStore,
+    setShowActiveCardsModal,
+    setAccentColor,
+    selectableLoyaltyCards,
+    setExpandedActiveBarcode,
+    barcodeToSvgDataUrl,
+    lotteryNumber,
+    taxCode,
+  });
+
+  useEffect(() => {
+    if (!tempCategoryName.trim() || !aiEnabled) return;
+
+    if (categoryIconDebounceRef.current)
+      clearTimeout(categoryIconDebounceRef.current);
+
+    categoryIconDebounceRef.current = setTimeout(async () => {
+      // NON attivare IA se l'icona è già presente (diversa da default) o se è stata modificata manualmente
+      if (
+        (!tempCategoryIcon.trim() || tempCategoryIcon === "📁") &&
+        !iconWasManuallyEdited
+      ) {
+        const suggested = await suggestCategoryIcon(tempCategoryName);
+        if (suggested) setTempCategoryIcon(suggested);
+      }
+    }, 1200);
+
+    return () => {
+      if (categoryIconDebounceRef.current)
+        clearTimeout(categoryIconDebounceRef.current);
+    };
+  }, [tempCategoryName, aiEnabled, suggestCategoryIcon, iconWasManuallyEdited]);
 
   window.getSuggestedTitleFromHistory = () => {
     if (!history || history.length === 0) return "";
@@ -3113,6 +3227,8 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         }}
         onShowApiKeyGuide={() => setShowApiKeyGuide(true)}
         showAiLoadingModal={showAiLoadingModal}
+        toggleExpandedActiveBarcode={toggleExpandedActiveBarcode}
+        barcodeToSvgDataUrl={barcodeToSvgDataUrl}
       />
       <div className="max-w-md mx-auto w-full box-border px-4 pt-0 main-container flex flex-col">
         {/* HelpOverlay viene spostato in fondo per layering corretto */}
@@ -3232,6 +3348,8 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
           setAuthInfo={setAuthInfo}
           resetAuthRecoveryState={resetAuthRecoveryState}
           setAuthResetPhase={setAuthResetPhase}
+          handlePurchaseBasePlan={handlePurchaseBasePlan}
+          purchaseLoading={purchaseLoading}
         />
       )}
 
@@ -3265,6 +3383,15 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
       <ChangelogModal
         changelogOpen={changelogOpen}
         setChangelogOpen={setChangelogOpen}
+        renderModalCloseButton={renderModalCloseButton}
+      />
+
+      <NotificationModal
+        show={showNotification}
+        setShow={setShowNotification}
+        notification={notification}
+        onDismiss={dismissNotification}
+        renderModalHelpButton={renderModalHelpButton}
         renderModalCloseButton={renderModalCloseButton}
       />
 
@@ -3419,6 +3546,8 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         licenseStatusError={licenseStatusError}
         fetchLicenseStatus={fetchLicenseStatus}
         licenseStatusLoading={licenseStatusLoading}
+        handlePurchaseBasePlan={handlePurchaseBasePlan}
+        purchaseLoading={purchaseLoading}
         onOpenBackupRestore={() => setShowBackupRestoreModal(true)}
         onShowAiLog={() => {
           setAiDiagnosticsRefreshToken((token) => token + 1);
@@ -3589,6 +3718,7 @@ ${previousAttempt ? `Messaggio precedente da migliorare perché fuori vincoli di
         showPresentationModal={showPresentationModal}
         setShowPresentationModal={setShowPresentationModal}
         presentationMessage={presentationMessage}
+        onNextSuggestion={() => updatePresentationMessage(presentationMessage)}
         renderModalCloseButton={renderModalCloseButton}
       />
 
