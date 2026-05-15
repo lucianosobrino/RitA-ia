@@ -300,7 +300,7 @@ const CategoryManagerModal = ({
     });
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[var(--z-modal-base,3000000)] flex items-center justify-center p-3 sm:p-4">
       <div
         className="relative lisa-surface rounded-[2.5rem] w-full max-w-md p-5 sm:p-6 shadow-2xl flex flex-col"
         style={{
@@ -472,7 +472,7 @@ const CategoryManagerModal = ({
 
       {/* Icon Picker Overlay */}
       {showIconPicker && (
-        <div className="fixed inset-0 z-[600] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[var(--z-modal-confirm,4000000)] flex items-center justify-center p-4">
           <div
             className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
             onClick={() => {

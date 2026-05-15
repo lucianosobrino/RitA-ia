@@ -21,7 +21,7 @@ const ListItemEditModal = ({
   if (!showListItemEditModal) return null;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[83] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[var(--z-modal-base,3000000)] flex items-center justify-center p-6">
       <div className="relative lisa-surface rounded-[2.5rem] w-full max-w-md p-6 shadow-2xl flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <div className="w-8 h-8 shrink-0" aria-hidden="true" />

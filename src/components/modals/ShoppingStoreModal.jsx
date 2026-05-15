@@ -52,7 +52,7 @@ const ShoppingStoreModal = ({
   };
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[100004] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[var(--z-modal-base,3000000)] flex items-center justify-center p-6">
       <div className="relative lisa-surface rounded-[2rem] w-full max-w-md p-5 shadow-2xl flex flex-col"
            style={{ maxHeight: "calc(var(--lisa-vh, 100vh) * 0.9)" }}>
         {typeof renderModalCloseButton === 'function' && renderModalCloseButton(() => setShowShoppingStoreModal(false), "Chiudi")}

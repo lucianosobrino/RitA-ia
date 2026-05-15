@@ -5,7 +5,7 @@ const OfflineBanner = ({ appIsOnline, hideOfflineBanner, setHideOfflineBanner, h
 
   return (
     <div
-      className="fixed top-2 left-1/2 -translate-x-1/2 z-[350] w-[calc(100%-1.5rem)] max-w-md p-3 bg-amber-100 border-2 border-amber-400 rounded-lg shadow-lg"
+      className="fixed top-2 left-1/2 -translate-x-1/2 z-[calc(var(--z-nav-header,1000000)+100)] w-[calc(100%-1.5rem)] max-w-md p-3 bg-amber-100 border-2 border-amber-400 rounded-lg shadow-lg"
       style={{ top: "var(--lisa-safe-top, 0px)" }}
       onDoubleClick={() => setHideOfflineBanner(true)}
       onTouchEnd={handleOfflineBannerTap}

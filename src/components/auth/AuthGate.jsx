@@ -36,7 +36,7 @@ const AuthGate = ({
   }
 
   return (
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[200] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[var(--z-modal-completion,5000000)] flex items-center justify-center p-6">
       <div className="bg-white rounded-[2rem] w-full max-w-sm p-6 shadow-2xl">
         {authCheckingSession ? (
           <div className="text-center py-8">

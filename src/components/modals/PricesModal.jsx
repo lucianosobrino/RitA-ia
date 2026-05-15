@@ -415,7 +415,7 @@ const PricesModal = ({
     <div className="flex flex-col h-full">
       {zoomedPhoto && ReactDOM.createPortal(
         <div 
-          className="fixed inset-0 z-[2000000] bg-black/95 flex items-center justify-center p-4 cursor-zoom-out"
+          className="fixed inset-0 z-[var(--z-modal-confirm,4000000)] bg-black/95 flex items-center justify-center p-4 cursor-zoom-out"
           onDoubleClick={() => setZoomedPhoto(null)}
           onClick={(e) => {
             if (e.target === e.currentTarget) setZoomedPhoto(null);
@@ -629,7 +629,7 @@ const PricesModal = ({
   );
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[99999] flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4" style={{ zIndex: 'var(--z-modal-base, 3000000)' }}>
       <style>{`
         @keyframes bounce-subtle {
           0%, 100% { transform: translateY(0); }

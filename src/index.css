@@ -65,6 +65,13 @@ html {
     --lisa-list-shadow: 0 12px 30px rgba(2, 6, 23, 0.28);
     --lisa-input-box-bg: #ffffff;
     --lisa-input-box-border: rgba(15, 23, 42, 0.1);
+    /* Modals Precedence */
+    --z-header: 100;
+    --z-input: 200;
+    --z-modal-base: 3000000;
+    --z-modal-confirm: 4000000;
+    --z-modal-completion: 5000000;
+    --z-splash: 6000000;
 }
 
 /* Themes */

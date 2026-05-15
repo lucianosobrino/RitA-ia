@@ -13,7 +13,7 @@ const HelpOverlay = ({
 
   return ReactDOM.createPortal(
     <div
-      className="fixed inset-0 z-[1000000] bg-slate-900/35 flex items-start justify-center px-2"
+      className="fixed inset-0 z-[var(--z-modal-base,3000000)] bg-slate-900/35 flex items-start justify-center px-2"
       style={{
         paddingTop: "var(--lisa-safe-top, 0px)",
         paddingBottom: "env(safe-area-inset-bottom, 0px)",

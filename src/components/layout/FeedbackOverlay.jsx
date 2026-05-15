@@ -87,12 +87,12 @@ const FeedbackOverlay = ({
 
       {/* Backdrop modale per operazioni IA - Blocca tutto quando Header è nascosto */}
       {showAiLoadingModal && (
-        <div className="fixed inset-0 z-[1000] bg-slate-900/40 backdrop-blur-[3px] pointer-events-auto" />
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-[3px] pointer-events-auto" style={{ zIndex: 'var(--z-modal-completion, 5000000)' }} />
       )}
 
       {/* Gettone di elaborazione principale */}
       {showAiLoadingModal && (
-        <div className="fixed inset-0 z-[1010] flex flex-col items-center justify-center pointer-events-none p-4 gap-4">
+        <div className="fixed inset-0 flex flex-col items-center justify-center pointer-events-none p-4 gap-4" style={{ zIndex: 'calc(var(--z-modal-completion, 5000000) + 10)' }}>
           <div 
             onClick={handleDoubleTap}
             className="pointer-events-auto w-[90%] max-w-[320px] bg-slate-900/90 text-white px-10 py-4 rounded-xl shadow-2xl flex flex-col items-center gap-3 animate-bounce-subtle border border-white/10 cursor-pointer select-none"
@@ -150,7 +150,7 @@ const FeedbackOverlay = ({
       )}
 
       {showEmptyResponseToast && (
-        <div className="fixed inset-0 z-[1020] flex items-center justify-center pointer-events-none p-4">
+        <div className="fixed inset-0 flex items-center justify-center pointer-events-none p-4" style={{ zIndex: 'calc(var(--z-modal-completion, 5000000) + 20)' }}>
           <div className="pointer-events-auto w-[90%] max-w-[320px] bg-slate-900/95 text-white px-6 py-4 rounded-xl shadow-2xl border border-white/10 text-sm font-black text-center">
             Non sono riuscita a comprendere bene la tua richiesta: puoi riformularla?
           </div>
@@ -158,7 +158,7 @@ const FeedbackOverlay = ({
       )}
 
       {showRecipeUpdatedToast && (
-        <div className="fixed inset-0 z-[1010] flex items-center justify-center pointer-events-none p-4">
+        <div className="fixed inset-0 flex items-center justify-center pointer-events-none p-4" style={{ zIndex: 'calc(var(--z-modal-completion, 5000000) + 10)' }}>
           <div className="pointer-events-auto w-[90%] max-w-[320px] bg-emerald-600/95 text-white px-6 py-4 rounded-xl shadow-2xl border border-white/10 text-sm font-black text-center">
             Ricetta aggiornata con successo!
           </div>
@@ -166,7 +166,7 @@ const FeedbackOverlay = ({
       )}
 
       {showVisibleRemoveToast && (
-        <div className="fixed inset-0 z-[1010] flex items-center justify-center pointer-events-none p-4">
+        <div className="fixed inset-0 flex items-center justify-center pointer-events-none p-4" style={{ zIndex: 'calc(var(--z-modal-completion, 5000000) + 10)' }}>
           <div className="pointer-events-auto w-[90%] max-w-[320px] bg-slate-900/95 text-white px-6 py-4 rounded-xl shadow-2xl border border-white/10 text-sm font-black text-center">
             Rimosso dalla lista visibile:<br/>
             <span className="text-blue-300">{visibleRemovedItemName}</span>
@@ -176,7 +176,8 @@ const FeedbackOverlay = ({
 
       {showSplash && (
         <div
-          className="fixed inset-0 z-[3000] flex items-center justify-center bg-white splash-overlay"
+          className="fixed inset-0 flex items-center justify-center bg-white splash-overlay"
+          style={{ zIndex: 'var(--z-splash, 6000000)' }}
           onClick={closeSplash}
           onTouchEnd={closeSplash}
         >

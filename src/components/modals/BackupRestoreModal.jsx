@@ -31,7 +31,7 @@ const BackupRestoreModal = ({
 
   return (
     <div 
-      className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[3000] flex items-center justify-center p-6"
+      className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[var(--z-modal-base,3000000)] flex items-center justify-center p-6"
       onClick={() => setShowModal(false)}
     >
       <div 
@@ -124,7 +124,7 @@ const BackupRestoreModal = ({
               </div>
 
               {selectedBackupToRestore && (
-                <div className="absolute inset-0 z-[100] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-6 animate-in fade-in duration-200">
+                <div className="absolute inset-0 z-[var(--z-modal-confirm,4000000)] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-6 animate-in fade-in duration-200">
                   <div className="w-full bg-amber-500/10 border-2 border-amber-500/20 rounded-[2rem] p-6 shadow-xl">
                     <div className="text-[11px] font-black text-amber-500 uppercase italic mb-2 tracking-widest">Conferma Ripristino</div>
                     <div className="text-[10px] text-amber-500/80 font-bold leading-relaxed mb-6 uppercase">

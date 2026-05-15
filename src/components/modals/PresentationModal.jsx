@@ -14,7 +14,7 @@ const PresentationModal = ({
     presentationMessage === "Ti preparo un suggerimento pratico su LiSA...";
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[230] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[var(--z-modal-base,3000000)] flex items-center justify-center p-6">
       <div className="relative lisa-surface rounded-[2rem] w-full max-w-md p-6 shadow-2xl flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <div className="w-8 h-8 shrink-0" aria-hidden="true" />

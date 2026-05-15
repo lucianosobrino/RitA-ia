@@ -1,4 +1,5 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 
 const SaveRecipeConfirmModal = ({
   showSaveConfirmModal,
@@ -8,10 +9,10 @@ const SaveRecipeConfirmModal = ({
   saveRecipeWithTitle,
   tempRecipeData
 }) => {
-  if (!showSaveConfirmModal) return null;
+  if (!showSaveConfirmModal || typeof document === 'undefined') return null;
 
-  return (
-    <div className="fixed inset-0 z-[3000000] flex items-center justify-center bg-black/60 backdrop-blur-md p-6">
+  return ReactDOM.createPortal(
+    <div className="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-md p-6" style={{ zIndex: 'calc(var(--z-modal-confirm, 4000000) + 10)' }}>
       <div className="lisa-surface w-full max-w-sm rounded-[2rem] shadow-2xl overflow-hidden p-6 border border-slate-100/10">
         
         <div className="text-center mb-6">
@@ -56,7 +57,8 @@ const SaveRecipeConfirmModal = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

@@ -36,7 +36,7 @@ const ActiveCardsModal = ({
   );
 
   return (
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[146] flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[var(--z-modal-base,3000000)] flex items-center justify-center p-3 sm:p-4">
       <div
         className="relative lisa-surface rounded-[2rem] w-full max-w-md p-4 shadow-2xl flex flex-col"
         style={{
@@ -290,7 +290,7 @@ const ActiveCardsModal = ({
 
         {expandedActiveBarcode && (
           <div
-            className="fixed inset-0 z-[166] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-[var(--z-modal-confirm,4000000)] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4"
             style={{ 
               paddingTop: "calc(var(--lisa-safe-top, 0px) + 1rem)",
               paddingBottom: "calc(var(--lisa-safe-bottom, 0px) + 1rem)" 

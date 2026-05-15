@@ -21,7 +21,7 @@ const NotificationModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-[250] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-[var(--z-modal-base,3000000)] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4"
       onClick={handleClose}
     >
       <div

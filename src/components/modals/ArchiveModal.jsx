@@ -117,7 +117,7 @@ const ArchiveModal = ({
   return (
     <>
       <div
-        className="fixed inset-0 z-[201] flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4"
+        className="fixed inset-0 z-[var(--z-modal-base,3000000)] flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4"
         style={{
           paddingTop: "calc(var(--lisa-safe-top, 0px) + 0.25rem)",
           paddingBottom: "env(safe-area-inset-bottom, 0px)",
@@ -166,7 +166,7 @@ const ArchiveModal = ({
       {archiveEditTarget &&
         typeof document !== "undefined" &&
         ReactDOM.createPortal(
-          <div className="fixed inset-0 z-[500] bg-black/60 backdrop-blur-sm flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-[var(--z-modal-confirm,4000000)] bg-black/60 backdrop-blur-sm flex items-center justify-center p-6">
             <div className="lisa-surface rounded-2xl w-full max-w-sm p-5 shadow-2xl border border-slate-200">
               <h4 className="text-base font-black uppercase text-inherit mb-2">Modifica titolo</h4>
               <p className="text-xs text-slate-500 mb-3">
@@ -210,7 +210,7 @@ const ArchiveModal = ({
       {archiveDeleteTarget &&
         typeof document !== "undefined" &&
         ReactDOM.createPortal(
-          <div className="fixed inset-0 z-[490] bg-black/60 backdrop-blur-sm flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-[var(--z-modal-confirm,4000000)] bg-black/60 backdrop-blur-sm flex items-center justify-center p-6">
             <div className="lisa-surface rounded-2xl w-full max-w-sm p-5 shadow-2xl border border-slate-200">
               <h4 className="text-base font-black uppercase text-inherit mb-2">Conferma eliminazione</h4>
               <p className="text-xs text-slate-500 mb-4">

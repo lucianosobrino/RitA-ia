@@ -10,7 +10,7 @@ const ConfirmDeleteFavoriteStoreModal = ({
   if (!store || typeof document === 'undefined') return null;
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[3000000] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-6" style={{ zIndex: 'var(--z-modal-confirm, 4000000)' }}>
       <div className="lisa-surface rounded-[2rem] w-full max-w-sm p-6 shadow-2xl">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-black uppercase text-inherit">Conferma rimozione</h3>

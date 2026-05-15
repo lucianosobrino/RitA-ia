@@ -30,7 +30,7 @@ const ChannelsModal = ({
   };
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[100000] flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[var(--z-modal-base,3000000)] flex items-center justify-center p-3 sm:p-4">
       <div 
         className="relative lisa-surface rounded-[2.5rem] w-full max-w-md p-5 sm:p-6 shadow-2xl flex flex-col"
         style={{ maxHeight: "calc(var(--lisa-vh, 100vh) * 0.9)" }}

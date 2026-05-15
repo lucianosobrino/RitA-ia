@@ -11,7 +11,7 @@ const SocialDeleteModal = ({
   if (!showSocialDeleteModal || !socialDeleteData) return null;
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[3000000] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-6" style={{ zIndex: 'var(--z-modal-confirm, 4000000)' }}>
       <div className="bg-white rounded-[2.5rem] w-full max-w-sm p-8 text-center shadow-2xl">
         <h3 className="text-xl font-black mb-2 uppercase">Eliminare suggerimento?</h3>
         <p className="text-[11px] text-slate-500 font-bold uppercase mb-6">

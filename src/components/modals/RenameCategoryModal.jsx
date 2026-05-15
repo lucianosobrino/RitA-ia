@@ -13,7 +13,7 @@ const RenameCategoryModal = ({
   if (!showRenameCatModal || !catToRename || typeof document === 'undefined') return null;
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 z-[3000000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-6">
+    <div className="fixed inset-0 z-[var(--z-modal-confirm,4000000)] bg-black/60 backdrop-blur-sm flex items-center justify-center p-6">
       <div className="bg-white rounded-[2.25rem] w-full max-w-xs p-6 shadow-2xl border border-slate-200">
         <h3 className="text-base font-black uppercase italic text-slate-900 mb-2">Rinomina reparto</h3>
         <p className="text-[11px] text-slate-500 font-bold uppercase mb-3">

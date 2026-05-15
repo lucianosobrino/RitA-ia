@@ -9,7 +9,7 @@ const ExportListModal = ({
   if (!exportMenuOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[3000000] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[var(--z-modal-base,3000000)] flex items-center justify-center p-6">
       <div className="bg-white rounded-[2.5rem] w-full max-w-xs p-8 text-center shadow-2xl">
         <h3 className="text-xl font-black mb-6 uppercase">Esporta lista</h3>
         <div className="flex flex-col gap-3">

@@ -54,7 +54,8 @@ const AddLoyaltyCardModal = ({
 
   return ReactDOM.createPortal(
     <div 
-      className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[518] flex items-center justify-center p-4"
+      className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4"
+      style={{ zIndex: 'calc(var(--z-modal-confirm, 4000000) + 10)' }}
       onPaste={handlePaste}
     >
       <div 

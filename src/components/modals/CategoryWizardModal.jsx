@@ -20,7 +20,7 @@ const CategoryWizardModal = ({
       ).displayName;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[80] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[var(--z-modal-base,3000000)] flex items-center justify-center p-6">
       <div className="lisa-surface rounded-[2.5rem] w-full max-w-xs p-8 shadow-2xl text-center">
         <h3 className="text-lg font-black uppercase mb-4 text-inherit">Categoria</h3>
         <p className="text-sm font-black text-blue-600 mb-6 uppercase">

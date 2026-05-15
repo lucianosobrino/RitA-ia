@@ -35,7 +35,7 @@ const LicenseStatusModal = ({
 
   return ReactDOM.createPortal(
     <div 
-      className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[1000000] flex items-center justify-center p-6"
+      className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[var(--z-modal-base,3000000)] flex items-center justify-center p-6"
       onClick={() => setShowLicenseStatusModal(false)}
     >
       <div 

@@ -204,7 +204,7 @@ Se vuoi, dimmi dove sei bloccato (registrazione, creazione key, inserimento in a
   }
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 z-[3000000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" style={{ zIndex: 'var(--z-modal-base, 3000000)' }}>
       <div className="relative lisa-surface w-full max-w-md rounded-[2.5rem] shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
         <div className="p-6 border-b border-slate-200/10 flex justify-between items-center bg-slate-500/5">
           <div className="flex flex-col">

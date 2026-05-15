@@ -17,7 +17,7 @@ const LogoCropModal = ({
   if (!showLogoCropModal) return null;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/85 backdrop-blur-sm z-[510] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/85 backdrop-blur-sm z-[var(--z-modal-confirm,4000000)] flex items-center justify-center p-6">
       <div className="relative bg-white rounded-[2rem] w-full max-w-xl p-6 shadow-2xl">
         <div className="flex items-center justify-between mb-4">
           {renderModalHelpButton("logo-crop-modal", "Aiuto: Ritaglio logo")}

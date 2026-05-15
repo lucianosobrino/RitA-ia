@@ -38,7 +38,7 @@ Cosa puoi fare CON la chiave Gemini:
   };
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[1000000] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[var(--z-modal-base,3000000)] flex items-center justify-center p-6">
       <div className="lisa-surface rounded-[2.5rem] w-full max-w-sm p-6 shadow-2xl flex flex-col max-h-[85vh]">
         {typeof renderModalCloseButton === 'function' && renderModalCloseButton(onClose)}
         <div className="flex flex-col mb-4">

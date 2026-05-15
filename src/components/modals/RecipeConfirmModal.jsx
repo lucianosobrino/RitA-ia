@@ -47,7 +47,7 @@ const RecipeConfirmModal = ({
   if (!showRecipeConfirmModal || !pendingRecipeAdd) return null;
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[3000000] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-6" style={{ zIndex: 'var(--z-modal-confirm, 4000000)' }}>
       <div className="bg-white rounded-[1.75rem] w-full max-w-sm p-4 shadow-2xl flex flex-col max-h-[80vh]">
         <h3 className="font-black uppercase mb-2 flex items-center gap-2 italic text-[calc(var(--chef-font-size,16px)*1)]">
           <span className="text-[calc(var(--chef-font-size,16px)*1.2)]">👨‍🍳</span> Ingredienti
@@ -193,7 +193,7 @@ const RecipeConfirmModal = ({
                     <>
                       {/* Banner aggiornamento versione disponibile */}
                       {updateAvailable && (
-                        <div className="fixed bottom-0 left-0 right-0 bg-yellow-300 text-black text-center py-3 z-[9999] font-bold shadow-lg animate-pulse">
+                        <div className="fixed bottom-0 left-0 right-0 bg-yellow-300 text-black text-center py-3 z-[var(--z-completion,5000000)] font-bold shadow-lg animate-pulse">
                           🔔 Nuova versione disponibile!
                           <button
                             className="ml-4 px-3 py-1 bg-blue-600 text-white rounded"

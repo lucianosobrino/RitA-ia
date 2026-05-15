@@ -1,4 +1,5 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 
 const SaveAppuntoModal = ({
   showSaveAppuntoModal,
@@ -8,10 +9,10 @@ const SaveAppuntoModal = ({
   saveAppuntoWithTitle,
   tempAppuntoText
 }) => {
-  if (!showSaveAppuntoModal) return null;
+  if (!showSaveAppuntoModal || typeof document === 'undefined') return null;
 
-  return (
-    <div className="fixed inset-0 z-[3000000] flex items-center justify-center bg-black/60 backdrop-blur-md p-6">
+  return ReactDOM.createPortal(
+    <div className="fixed inset-0 z-[calc(var(--z-modal-confirm,4000000)+10)] flex items-center justify-center bg-black/60 backdrop-blur-md p-6">
       <div className="lisa-surface w-full max-w-sm rounded-[2rem] shadow-2xl overflow-hidden p-6 border border-slate-100/10">
         
         <div className="text-center mb-6">
@@ -58,7 +59,8 @@ const SaveAppuntoModal = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

@@ -552,18 +552,36 @@ export const useReceipts = ({
 
   const selectedProductPriceLevelByRowId = useMemo(() => {
     const rows = selectedProductPriceRows;
-    const numericPrices = rows.map((r) => r.totalPrice).filter((v) => Number.isFinite(v));
-    const minP = numericPrices.length > 0 ? Math.min(...numericPrices) : NaN;
-    const maxP = numericPrices.length > 0 ? Math.max(...numericPrices) : NaN;
+    if (rows.length === 0) return new Map();
+    
+    // Estraiamo i prezzi validi e li ordiniamo per calcolare il rank
+    const sortedPrices = rows
+      .map((r) => r.totalPrice)
+      .filter((v) => Number.isFinite(v))
+      .sort((a, b) => a - b);
+
     const byId = new Map();
+    if (sortedPrices.length === 0) return byId;
+
     rows.forEach((r) => {
       const p = r.totalPrice;
-      let score = 0.5;
-      if (maxP > minP) {
-        score = (p - minP) / (maxP - minP);
-      } else if (Number.isFinite(p)) {
-        score = 0;
+      if (!Number.isFinite(p)) {
+        byId.set(r.id, 0.5);
+        return;
       }
+
+      // Calcoliamo la posizione relativa (percentile)
+      // Se c'è solo un prezzo, lo score è 0 (verde)
+      if (sortedPrices.length === 1) {
+        byId.set(r.id, 0);
+        return;
+      }
+
+      // Troviamo l'indice del prezzo per determinare il rank
+      // In caso di duplicati, usiamo il primo indice trovato per coerenza
+      const rank = sortedPrices.indexOf(p);
+      const score = rank / (sortedPrices.length - 1);
+      
       byId.set(r.id, score);
     });
     return byId;

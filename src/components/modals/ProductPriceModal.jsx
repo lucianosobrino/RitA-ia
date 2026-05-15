@@ -15,6 +15,31 @@ const ProductPriceModal = ({
 }) => {
   const [searchTerm, setSearchTerm] = React.useState("");
 
+  const filteredRows = React.useMemo(() => {
+    // 1. Deduplicazione (stesso prodotto, stesso negozio, stessa data)
+    // Usiamo linkedName se disponibile per maggiore stabilità nella deduplicazione
+    const seen = new Set();
+    const uniqueRows = selectedProductPriceRows.filter(row => {
+      const productName = row.linkedName || row.description;
+      const key = `${productName}|${row.store}|${row.date}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+    // 2. Filtro ricerca
+    if (!searchTerm.trim()) return uniqueRows;
+    const term = searchTerm.toLowerCase();
+    return uniqueRows.filter(row => {
+      return (
+        (row.description || "").toLowerCase().includes(term) ||
+        (row.altDescription || "").toLowerCase().includes(term) ||
+        (row.linkedName || "").toLowerCase().includes(term) ||
+        (row.store || "").toLowerCase().includes(term)
+      );
+    });
+  }, [selectedProductPriceRows, searchTerm]);
+
   if (!showProductPriceModal || typeof document === 'undefined') return null;
 
   const getPriceBgColor = (score) => {
@@ -22,34 +47,27 @@ const ProductPriceModal = ({
     
     let r, g, b;
     if (score <= 0.5) {
-      // Emerald 50 (236, 253, 245) to Amber 50 (255, 251, 235)
+      // MIGLIORE (score=0) -> VERDE
+      // MEDIANO (score=0.5) -> GIALLO
+      // Green 200 (187, 247, 208) to Yellow 200 (254, 240, 138)
       const ratio = score * 2;
-      r = Math.floor(236 + (255 - 236) * ratio);
-      g = Math.floor(253 + (251 - 253) * ratio);
-      b = Math.floor(245 + (235 - 245) * ratio);
+      r = Math.floor(187 + (254 - 187) * ratio);
+      g = Math.floor(247 + (240 - 247) * ratio);
+      b = Math.floor(208 + (138 - 208) * ratio);
     } else {
-      // Amber 50 (255, 251, 235) to Rose 50 (255, 241, 242)
+      // MEDIANO (score=0.5) -> GIALLO
+      // PEGGIORE (score=1) -> ROSSO
+      // Yellow 200 (254, 240, 138) to Red 200 (254, 202, 202)
       const ratio = (score - 0.5) * 2;
-      r = Math.floor(255 + (255 - 255) * ratio);
-      g = Math.floor(251 + (241 - 251) * ratio);
-      b = Math.floor(235 + (242 - 235) * ratio);
+      r = Math.floor(254 + (254 - 254) * ratio);
+      g = Math.floor(240 + (202 - 240) * ratio);
+      b = Math.floor(138 + (202 - 138) * ratio);
     }
-    return `rgba(${r}, ${g}, ${b}, 0.7)`;
+    return `rgba(${r}, ${g}, ${b}, 0.9)`;
   };
 
-  const filteredRows = selectedProductPriceRows.filter(row => {
-    if (!searchTerm.trim()) return true;
-    const term = searchTerm.toLowerCase();
-    return (
-      (row.description || "").toLowerCase().includes(term) ||
-      (row.altDescription || "").toLowerCase().includes(term) ||
-      (row.linkedName || "").toLowerCase().includes(term) ||
-      (row.store || "").toLowerCase().includes(term)
-    );
-  });
-
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100000] flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[var(--z-modal-base,3000000)] flex items-center justify-center p-3 sm:p-4">
       <div 
         className="relative bg-white w-full max-w-lg rounded-[2rem] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         style={{ maxHeight: "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - var(--lisa-safe-bottom, 0px) - 2rem)" }}

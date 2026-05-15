@@ -12,7 +12,7 @@ const CardLibraryModal = ({
   if (!showCardLibraryModal || !selectedStoreDetail) return null;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[142] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[var(--z-modal-base,3000000)] flex items-center justify-center p-6">
       <div className="lisa-surface rounded-[2rem] w-full max-w-lg p-5 shadow-2xl max-h-[88vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-black uppercase tracking-wide text-inherit">Seleziona tessera disponibile</h4>

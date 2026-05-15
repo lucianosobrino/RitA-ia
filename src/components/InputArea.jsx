@@ -160,7 +160,7 @@ const InputArea = ({
 
   if (shoppingListViewMode === "list") {
     return (
-      <div className="fixed bottom-0 left-0 right-0 p-4 pb-14 lisa-bottom-fade z-[20]">
+      <div className="fixed bottom-0 left-0 right-0 p-4 pb-14 lisa-bottom-fade" style={{ zIndex: 'var(--z-nav-input, 1100000)' }}>
         <div className="max-w-md mx-auto relative">
           <div className="lisa-input-box rounded-[2rem] shadow-2xl border p-2 flex items-end gap-2 pr-20 relative">
             <input
@@ -235,7 +235,7 @@ const InputArea = ({
             {showSuggestions && productSuggestions.length > 0 && (
               <div
                 ref={suggestionBoxRef}
-                className="absolute left-4 bottom-16 w-2/3 max-w-xs lisa-surface border-2 border-slate-200/20 rounded-xl shadow-lg z-[200] overflow-hidden"
+                className="absolute left-4 bottom-16 w-2/3 max-w-xs lisa-surface border-2 border-slate-200/20 rounded-xl shadow-lg z-[var(--z-nav-input,1100000)] overflow-hidden"
               >
                 {productSuggestions.map((prod, idx) => (
                   <div
@@ -338,7 +338,7 @@ const InputArea = ({
 
   if (shoppingListViewMode === "check") {
     return (
-      <div className="fixed bottom-0 left-0 right-0 p-4 pb-14 lisa-bottom-fade z-[20]">
+      <div className="fixed bottom-0 left-0 right-0 p-4 pb-14 lisa-bottom-fade" style={{ zIndex: 'var(--z-nav-input, 1100000)' }}>
         <div className="max-w-md mx-auto relative">
           <div className="flex items-stretch gap-2">
             <button

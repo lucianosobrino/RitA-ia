@@ -484,7 +484,7 @@ const App = () => {
     showNotification,
     setShowNotification,
     dismissNotification,
-  } = useNotifications(appIsOnline);
+  } = useNotifications(appIsOnline, appVersion);
   const {
     authMode,
     setAuthMode,

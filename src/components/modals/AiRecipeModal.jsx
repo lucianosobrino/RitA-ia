@@ -32,7 +32,7 @@ const AiRecipeModal = ({
   };
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[3000000] flex items-center justify-center p-6">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-6" style={{ zIndex: 'var(--z-modal-base, 3000000)' }}>
       <div className="relative lisa-surface rounded-[2.5rem] w-full max-w-sm p-8 shadow-2xl flex flex-col max-h-[80vh]">
         {typeof renderModalCloseButton === 'function' && renderModalCloseButton(() => setSelectedAiRecipe(null))}
         <h3 className="text-lg font-black uppercase mb-4 flex items-center gap-2 italic text-inherit">
