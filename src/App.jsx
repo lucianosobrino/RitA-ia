@@ -536,6 +536,8 @@ const App = () => {
     isTrialActiveFromLicense,
     licenseStatusError,
     licenseStatusLoading,
+    handlePurchaseBasePlan,
+    purchaseLoading,
   } = auth;
 
   const {
