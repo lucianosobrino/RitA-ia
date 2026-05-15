@@ -35,6 +35,7 @@ import ProductManagerModal from "./components/modals/ProductManagerModal";
 import { useProductLibrary } from "./hooks/useProductLibrary";
 import ChangelogModal from "./components/modals/ChangelogModal";
 import NotificationModal from "./components/modals/NotificationModal";
+import NotificationsHistoryModal from "./components/modals/NotificationsHistoryModal";
 import { useNotifications } from "./hooks/useNotifications";
 import ReceiptManager from "./components/ReceiptManager";
 import ErrorModal from "./components/modals/ErrorModal";
@@ -386,7 +387,7 @@ const App = () => {
   setAuthFatalError = setLocalAuthFatalError;
 
   const [appVersion, setAppVersion] = useState(
-    window.__LISA_VERSION || "26051304",
+    window.__LISA_VERSION || "26051513",
   );
 
   useEffect(() => {
@@ -501,11 +502,15 @@ const App = () => {
   };
 
   const auth = useAuth();
+  const [showNotificationsHistory, setShowNotificationsHistory] = useState(false);
   const {
+    allNotifications,
     notification,
     showNotification,
     setShowNotification,
     dismissNotification,
+    showSpecificNotification,
+    lastSeenId,
   } = useNotifications(appIsOnline, appVersion);
   const {
     authMode,
@@ -3397,6 +3402,18 @@ ${previousAttempt ? `\nERRORE PRECEDENTE (NON RIPETERE): ${previousAttempt}` : "
         renderModalCloseButton={renderModalCloseButton}
       />
 
+      <NotificationsHistoryModal
+        show={showNotificationsHistory}
+        onClose={() => setShowNotificationsHistory(false)}
+        notifications={allNotifications}
+        lastSeenId={lastSeenId}
+        onSelectNotification={(notif) => {
+          setShowNotificationsHistory(false);
+          showSpecificNotification(notif);
+        }}
+        renderModalCloseButton={renderModalCloseButton}
+      />
+
       <KeysModal
         renderModalStandardCloseButton={renderModalCloseButton}
         showSettings={settingsOpen}
@@ -3551,6 +3568,7 @@ ${previousAttempt ? `\nERRORE PRECEDENTE (NON RIPETERE): ${previousAttempt}` : "
         handlePurchaseBasePlan={handlePurchaseBasePlan}
         purchaseLoading={purchaseLoading}
         onOpenBackupRestore={() => setShowBackupRestoreModal(true)}
+        onShowNotifications={() => setShowNotificationsHistory(true)}
         onShowAiLog={() => {
           setAiDiagnosticsRefreshToken((token) => token + 1);
           setShowAiDiagnosticsModal(true);

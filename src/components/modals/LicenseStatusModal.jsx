@@ -18,6 +18,7 @@ const LicenseStatusModal = ({
   renderModalCloseButton,
   onOpenBackupRestore,
   onShowAiLog,
+  onShowNotifications,
   openExternalDocument,
   PRIVACY_POLICY_URL,
   CAMERA_NOTICE_URL,
@@ -215,6 +216,16 @@ const LicenseStatusModal = ({
                   className="w-full rounded-xl bg-emerald-600 text-white py-3 text-[10px] font-black uppercase tracking-wider shadow-md active:scale-95 transition-all"
                 >
                   ☁ Gestisci Backup & Cloud
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowLicenseStatusModal(false);
+                    onShowNotifications();
+                  }}
+                  className="w-full rounded-xl bg-amber-500 text-white py-3 text-[10px] font-black uppercase tracking-wider shadow-md active:scale-95 transition-all"
+                >
+                  🔔 Novità e Notifiche
                 </button>
               </div>
               
