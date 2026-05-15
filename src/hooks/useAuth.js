@@ -395,6 +395,188 @@ export const useAuth = () => {
   const [licenseStatusError, setLicenseStatusError] = useState("");
   const [purchaseLoading, setPurchaseLoading] = useState(false);
 
+  const authApiRequest = useCallback(async (path, options = {}) => {
+    const headers = {
+      "Content-Type": "application/json",
+      ...(authSession?.accessToken ? { "Authorization": `Bearer ${authSession.accessToken}` } : {}),
+      ...(options.headers || {}),
+    };
+
+    const nativeHttpRequest =
+      window?.Capacitor?.Plugins?.CapacitorHttp?.request || window?.CapacitorHttp?.request;
+    
+    if (AUTH_MVP_IS_NATIVE && typeof nativeHttpRequest === "function") {
+      const method = String(options.method || "GET").toUpperCase();
+      const requestOptions = {
+        url: `${AUTH_MVP_CONFIG.baseUrl}${path}`,
+        method,
+        headers,
+      };
+
+      if (options.body) {
+        if (typeof options.body === "string") {
+          try {
+            requestOptions.data = JSON.parse(options.body);
+          } catch {
+            requestOptions.data = options.body;
+          }
+        } else {
+          requestOptions.data = options.body;
+        }
+      }
+
+      const response = await nativeHttpRequest(requestOptions);
+      const status = Number(response?.status || 0);
+      let data = response?.data ?? {};
+      if (typeof data === "string") {
+        try {
+          data = JSON.parse(data);
+        } catch {
+          data = {};
+        }
+      }
+
+      if (status < 200 || status >= 300) {
+        throw new Error(data?.error || `Errore richiesta (${status})`);
+      }
+      return data;
+    }
+
+    let response;
+    try {
+      response = await fetch(`${AUTH_MVP_CONFIG.baseUrl}${path}`, {
+        ...options,
+        headers,
+      });
+    } catch (err) {
+      const lowerMessage = String(err?.message || "").toLowerCase();
+      if (err instanceof TypeError || lowerMessage.includes("fetch")) {
+        throw new Error(buildAuthNetworkErrorMessage());
+      }
+      throw err;
+    }
+
+    let data = {};
+    try {
+      data = await response.json();
+    } catch (err) {
+      data = {};
+    }
+
+    if (!response.ok) {
+      throw new Error(data.error || `Errore richiesta (${response.status})`);
+    }
+    return data;
+  }, [authSession]);
+
+  const fetchLicenseStatusWithToken = useCallback(async (accessToken) => {
+    if (!accessToken) return null;
+    const data = await authApiRequest("/license/status", {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+    return data?.license || null;
+  }, [authApiRequest]);
+
+  const saveAuthSession = useCallback((session) => {
+    setAuthSession(session);
+    localStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(session));
+    if (session?.user && typeof session.user === "object") {
+      setCachedAuthUser(session.user);
+      localStorage.setItem(AUTH_LAST_USER_STORAGE_KEY, JSON.stringify(session.user));
+    }
+  }, []);
+
+  const saveLicenseStatus = useCallback((license) => {
+    const normalizedLicense = normalizeLicenseStatus(license);
+    setLicenseStatus(normalizedLicense);
+    setExpiredAccessUnlocked(Boolean(normalizedLicense) && !isLicenseAccessAllowed(normalizedLicense));
+    if (normalizedLicense) {
+      setLicenseStatusError("");
+    }
+    if (normalizedLicense && typeof normalizedLicense === "object") {
+      localStorage.setItem(AUTH_LICENSE_STORAGE_KEY, JSON.stringify(normalizedLicense));
+    } else {
+      localStorage.removeItem(AUTH_LICENSE_STORAGE_KEY);
+    }
+    return normalizedLicense;
+  }, []);
+
+  const clearAuthSession = useCallback(() => {
+    setAuthSession(null);
+    setCachedAuthUser(null);
+    saveLicenseStatus(null);
+    setLicenseStatusError("");
+    setAuthPasswordVisible(false);
+    setBiometricEnabled(false);
+    localStorage.removeItem(BIOMETRIC_ENABLED_STORAGE_KEY);
+    biometricDeleteSession().catch(() => {});
+    localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+    localStorage.removeItem(AUTH_LAST_USER_STORAGE_KEY);
+  }, [saveLicenseStatus]);
+
+  const fetchLicenseStatus = useCallback(async () => {
+    if (!authSession?.accessToken) {
+      setLicenseStatusError("Sessione non valida");
+      return;
+    }
+
+    setLicenseStatusLoading(true);
+    setLicenseStatusError("");
+    try {
+      const license = await fetchLicenseStatusWithToken(authSession.accessToken);
+      saveLicenseStatus(license || null);
+    } catch (err) {
+      if (isAuthTokenInvalidError(err)) {
+        clearAuthSession();
+        setAuthError("Sessione account scaduta. Esegui di nuovo login.");
+        setLicenseStatusError("Sessione account scaduta. Accedi di nuovo per leggere lo stato piano.");
+        return;
+      }
+      if (licenseStatus) {
+        setLicenseStatusError("Aggiornamento stato piano non riuscito. Visualizzo l'ultimo stato disponibile.");
+      } else {
+        setLicenseStatusError(err?.message || "Errore caricamento stato piano");
+      }
+    } finally {
+      setLicenseStatusLoading(false);
+    }
+  }, [authSession, clearAuthSession, fetchLicenseStatusWithToken, licenseStatus, saveLicenseStatus]);
+
+  useEffect(() => {
+    localStorage.setItem(AUTH_REMEMBER_ME_STORAGE_KEY, authRememberMe ? "1" : "0");
+  }, [authRememberMe]);
+
+  useEffect(() => {
+    if (!AUTH_MVP_CONFIG.enabled) {
+      setAuthCheckingSession(false);
+      return;
+    }
+
+    const checkSession = async () => {
+      try {
+        if (authSession?.accessToken) {
+          // Verifica se il token è ancora valido
+          const license = await fetchLicenseStatusWithToken(authSession.accessToken);
+          if (license) {
+            saveLicenseStatus(license);
+          }
+        }
+      } catch (err) {
+        console.warn("Session check failed", err);
+        if (isAuthTokenInvalidError(err)) {
+          clearAuthSession();
+        }
+      } finally {
+        setAuthCheckingSession(false);
+      }
+    };
+
+    checkSession();
+  }, []); // Esegui solo al mount
+
   // --- GOOGLE PLAY BILLING INTEGRATION ---
   const handlePurchaseBasePlan = useCallback(async () => {
     if (!AUTH_MVP_IS_NATIVE) {
@@ -497,188 +679,6 @@ export const useAuth = () => {
       cancelled = true;
     };
   }, []);
-
-  const saveAuthSession = useCallback((session) => {
-    setAuthSession(session);
-    localStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(session));
-    if (session?.user && typeof session.user === "object") {
-      setCachedAuthUser(session.user);
-      localStorage.setItem(AUTH_LAST_USER_STORAGE_KEY, JSON.stringify(session.user));
-    }
-  }, []);
-
-  const saveLicenseStatus = useCallback((license) => {
-    const normalizedLicense = normalizeLicenseStatus(license);
-    setLicenseStatus(normalizedLicense);
-    setExpiredAccessUnlocked(Boolean(normalizedLicense) && !isLicenseAccessAllowed(normalizedLicense));
-    if (normalizedLicense) {
-      setLicenseStatusError("");
-    }
-    if (normalizedLicense && typeof normalizedLicense === "object") {
-      localStorage.setItem(AUTH_LICENSE_STORAGE_KEY, JSON.stringify(normalizedLicense));
-    } else {
-      localStorage.removeItem(AUTH_LICENSE_STORAGE_KEY);
-    }
-    return normalizedLicense;
-  }, []);
-
-  const clearAuthSession = useCallback(() => {
-    setAuthSession(null);
-    setCachedAuthUser(null);
-    saveLicenseStatus(null);
-    setLicenseStatusError("");
-    setAuthPasswordVisible(false);
-    setBiometricEnabled(false);
-    localStorage.removeItem(BIOMETRIC_ENABLED_STORAGE_KEY);
-    biometricDeleteSession().catch(() => {});
-    localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
-    localStorage.removeItem(AUTH_LAST_USER_STORAGE_KEY);
-  }, [saveLicenseStatus]);
-
-  useEffect(() => {
-    localStorage.setItem(AUTH_REMEMBER_ME_STORAGE_KEY, authRememberMe ? "1" : "0");
-  }, [authRememberMe]);
-
-  useEffect(() => {
-    if (!AUTH_MVP_CONFIG.enabled) {
-      setAuthCheckingSession(false);
-      return;
-    }
-
-    const checkSession = async () => {
-      try {
-        if (authSession?.accessToken) {
-          // Verifica se il token è ancora valido
-          const license = await fetchLicenseStatusWithToken(authSession.accessToken);
-          if (license) {
-            saveLicenseStatus(license);
-          }
-        }
-      } catch (err) {
-        console.warn("Session check failed", err);
-        if (isAuthTokenInvalidError(err)) {
-          clearAuthSession();
-        }
-      } finally {
-        setAuthCheckingSession(false);
-      }
-    };
-
-    checkSession();
-  }, []); // Esegui solo al mount
-
-  const authApiRequest = useCallback(async (path, options = {}) => {
-    const headers = {
-      "Content-Type": "application/json",
-      ...(authSession?.accessToken ? { "Authorization": `Bearer ${authSession.accessToken}` } : {}),
-      ...(options.headers || {}),
-    };
-
-    const nativeHttpRequest =
-      window?.Capacitor?.Plugins?.CapacitorHttp?.request || window?.CapacitorHttp?.request;
-    
-    if (AUTH_MVP_IS_NATIVE && typeof nativeHttpRequest === "function") {
-      const method = String(options.method || "GET").toUpperCase();
-      const requestOptions = {
-        url: `${AUTH_MVP_CONFIG.baseUrl}${path}`,
-        method,
-        headers,
-      };
-
-      if (options.body) {
-        if (typeof options.body === "string") {
-          try {
-            requestOptions.data = JSON.parse(options.body);
-          } catch {
-            requestOptions.data = options.body;
-          }
-        } else {
-          requestOptions.data = options.body;
-        }
-      }
-
-      const response = await nativeHttpRequest(requestOptions);
-      const status = Number(response?.status || 0);
-      let data = response?.data ?? {};
-      if (typeof data === "string") {
-        try {
-          data = JSON.parse(data);
-        } catch {
-          data = {};
-        }
-      }
-
-      if (status < 200 || status >= 300) {
-        throw new Error(data?.error || `Errore richiesta (${status})`);
-      }
-      return data;
-    }
-
-    let response;
-    try {
-      response = await fetch(`${AUTH_MVP_CONFIG.baseUrl}${path}`, {
-        ...options,
-        headers,
-      });
-    } catch (err) {
-      const lowerMessage = String(err?.message || "").toLowerCase();
-      if (err instanceof TypeError || lowerMessage.includes("fetch")) {
-        throw new Error(buildAuthNetworkErrorMessage());
-      }
-      throw err;
-    }
-
-    let data = {};
-    try {
-      data = await response.json();
-    } catch (err) {
-      data = {};
-    }
-
-    if (!response.ok) {
-      throw new Error(data.error || `Errore richiesta (${response.status})`);
-    }
-    return data;
-  }, [authSession]);
-
-  const fetchLicenseStatusWithToken = useCallback(async (accessToken) => {
-    if (!accessToken) return null;
-    const data = await authApiRequest("/license/status", {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
-    return data?.license || null;
-  }, [authApiRequest]);
-
-  const fetchLicenseStatus = useCallback(async () => {
-    if (!authSession?.accessToken) {
-      setLicenseStatusError("Sessione non valida");
-      return;
-    }
-
-    setLicenseStatusLoading(true);
-    setLicenseStatusError("");
-    try {
-      const license = await fetchLicenseStatusWithToken(authSession.accessToken);
-      saveLicenseStatus(license || null);
-    } catch (err) {
-      if (isAuthTokenInvalidError(err)) {
-        clearAuthSession();
-        setAuthError("Sessione account scaduta. Esegui di nuovo login.");
-        setLicenseStatusError("Sessione account scaduta. Accedi di nuovo per leggere lo stato piano.");
-        return;
-      }
-      if (licenseStatus) {
-        setLicenseStatusError("Aggiornamento stato piano non riuscito. Visualizzo l'ultimo stato disponibile.");
-      } else {
-        setLicenseStatusError(err?.message || "Errore caricamento stato piano");
-      }
-    } finally {
-      setLicenseStatusLoading(false);
-    }
-  }, [authSession, clearAuthSession, fetchLicenseStatusWithToken, licenseStatus, saveLicenseStatus]);
 
   const login = useCallback(async () => {
     const email = authEmail.trim().toLowerCase();
