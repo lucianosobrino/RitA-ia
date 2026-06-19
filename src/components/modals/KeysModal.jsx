@@ -1,74 +1,53 @@
 import React from "react";
 import ReactDOM from "react-dom";
+import { PARKING_APPS } from "../../utils/parkingApps";
+import { AppLauncher } from '@capacitor/app-launcher';
 
 const KeysModal = ({
   showSettings,
   setShowSettings,
   showHistory,
   setShowHistory,
-  showProductStoreSettings,
-  setShowProductStoreSettings,
+  showMezziSettings,
+  setShowMezziSettings,
+  showBehaviorSettings,
+  setShowBehaviorSettings,
   showAppearanceSettings,
   setShowAppearanceSettings,
   showAiSettings,
   setShowAiSettings,
-  modalTopIconButtonClass,
-  renderModalHelpButton,
+  showExternalAppsSettings,
+  setShowExternalAppsSettings,
+  parkingApps,
+  setParkingApps,
+  mezzi,
+  setMezzi,
   fontSize,
   setFontSize,
-  clampFontSize,
-  watermarkIntensity,
-  setWatermarkIntensity,
-  clampWatermarkIntensity,
   themeMode,
   setThemeMode,
   accentColor,
   setAccentColor,
-  suggestionDuration,
-  setSuggestionDuration,
-  clampSuggestionDuration,
+  findVehicleMode,
+  setFindVehicleMode,
+  autoCloseAiResponse,
+  setAutoCloseAiResponse,
+  autoCloseAiResponseDuration,
+  setAutoCloseAiResponseDuration,
+  autoVoiceResponse,
+  setAutoVoiceResponse,
   autoSubmitVoice,
   setAutoSubmitVoice,
-  showDepartmentIcons,
-  setShowDepartmentIcons,
-  autoCheckPhoto,
-  setAutoCheckPhoto,
+  voiceSubmitDelay,
+  setVoiceSubmitDelay,
+  watermarkOpacity,
+  setWatermarkOpacity,
   aiEnabled,
-  recipeMode,
-  setRecipeMode,
-  showSocial,
-  setShowSocial,
-  enableInstagram,
-  setEnableInstagram,
-  enableTiktok,
-  setEnableTiktok,
-  enableFacebook,
-  setEnableFacebook,
-  enablePinterest,
-  setEnablePinterest,
-  recipeChannels,
-  setRecipeChannels,
-  DEFAULT_CHANNELS,
-  setShowChannelsModal,
+  setAiEnabled,
   showGenericResponses,
   setShowGenericResponses,
   genericResponseMode,
   setGenericResponseMode,
-  openExternalDocument,
-  PRIVACY_POLICY_URL,
-  CAMERA_NOTICE_URL,
-  openProductManagerFromProductStore,
-  setShowCategoryManager,
-  openStoreManagerFromProductStore,
-  setShowEconomicoModal,
-  setShowPricesModal,
-  setPricesModalCaller,
-  setShowArchivioRicetteModal,
-  lotteryNumber,
-  setLotteryNumber,
-  taxCode,
-  setTaxCode,
-  setSettingsCallerSection,
   apiKey,
   setApiKey,
   history,
@@ -79,7 +58,61 @@ const KeysModal = ({
   onShowApiKeyGuide,
   renderModalStandardCloseButton,
 }) => {
+  const [editingMezzo, setEditingMezzo] = React.useState(null);
+  const [newMezzo, setNewMezzo] = React.useState({ tipo: "auto", modello: "", targa: "", fotoUrl: "" });
+  const [isGeneratingPhoto, setIsGeneratingPhoto] = React.useState(false);
+
   if (!showSettings) return null;
+
+  const onSaveMezzo = () => {
+    if (!newMezzo.modello) return;
+    setMezzi(prev => {
+      if (editingMezzo) {
+        return prev.map(m => m.id === editingMezzo.id ? { ...newMezzo, id: editingMezzo.id } : m);
+      } else {
+        return [{ ...newMezzo, id: Date.now() }, ...prev];
+      }
+    });
+    setNewMezzo({ tipo: "auto", modello: "", targa: "", fotoUrl: "" });
+    setEditingMezzo(null);
+  };
+
+  const onDeleteMezzo = (id) => {
+    const mezzo = mezzi.find(m => m.id === id);
+    if (!mezzo) return;
+    if (window.confirm(`Sei sicuro di voler eliminare "${mezzo.modello}" dalla tua lista?`)) {
+      setMezzi(prev => prev.filter(m => m.id !== id));
+    }
+  };
+
+  const onEditMezzo = (mezzo) => {
+    setEditingMezzo(mezzo);
+    setNewMezzo(mezzo);
+  };
+
+  const onCapturePhoto = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setNewMezzo({ ...newMezzo, fotoUrl: reader.result });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const onGenerateAiPhoto = async () => {
+    if (!newMezzo.modello) return;
+    
+    // Invece di generare, apriamo la ricerca immagini di Google per il modello specifico
+    const query = `${newMezzo.tipo} ${newMezzo.modello} colore`;
+    const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}&tbm=isch`;
+    
+    window.open(searchUrl, "_blank");
+    
+    // Aggiungiamo un suggerimento per l'utente
+    console.log(`Apertura ricerca per: ${query}`);
+  };
 
   const onReuseHistory = async (text) => {
     setShowSettings(false);
@@ -110,103 +143,48 @@ const KeysModal = ({
   return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[var(--z-modal-base,3000000)] flex items-center justify-center p-3 sm:p-4">
       <div
-        className="relative lisa-surface rounded-[2.5rem] w-full max-w-xl p-5 sm:p-6 shadow-2xl flex flex-col overflow-visible"
+        className="relative rita-surface rounded-[2.5rem] w-full max-w-xl p-5 sm:p-6 shadow-2xl flex flex-col overflow-visible"
         style={{
-          maxHeight:
-            "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - 0.75rem)",
+          maxHeight: "calc(var(--rita-vh, 100vh) - var(--rita-safe-top, 0px) - 0.75rem)",
         }}
       >
         {safeRenderCloseButton(() => {
           setShowSettings(false);
           setShowHistory(false);
-          setShowProductStoreSettings(false);
+          setShowMezziSettings(false);
+          setShowBehaviorSettings(false);
           setShowAppearanceSettings(false);
           setShowAiSettings(false);
+          setShowExternalAppsSettings(false);
+          setEditingMezzo(null);
+          setNewMezzo({ tipo: "auto", modello: "", targa: "", fotoUrl: "" });
         }, "Chiudi impostazioni")}
 
         {showHistory ? (
           <>
             <div className="flex items-center gap-2 mb-4 pr-8">
-              <h3 className="text-lg font-black text-slate-800 uppercase italic">
-                Cronologia
-              </h3>
+              <h3 className="text-lg font-black text-slate-800 uppercase italic">Cronologia</h3>
             </div>
-            <div className="space-y-1 overflow-y-auto overflow-x-hidden max-h-[calc(var(--lisa-vh,100vh)-var(--lisa-safe-top,0px)-210px)] pr-2">
+            <div className="space-y-1 overflow-y-auto overflow-x-hidden max-h-[calc(var(--rita-vh,100vh)-var(--rita-safe-top,0px)-210px)] pr-2">
               {history && history.length > 0 ? (
                 [...history].reverse().map((entry) => {
-                  const entryText =
-                    typeof entry === "string"
-                      ? entry
-                      : String(
-                          entry?.text ||
-                            entry?.query ||
-                            entry?.input ||
-                            entry?.prompt ||
-                            "",
-                        ).trim();
-                  const entryTsValue =
-                    typeof entry === "object" && entry !== null
-                      ? Number(entry.ts)
-                      : Number.NaN;
-                  const entryTsLabel = Number.isFinite(entryTsValue)
-                    ? new Date(entryTsValue).toLocaleString("it-IT")
-                    : "Data non disponibile";
-
+                  const entryText = typeof entry === "string" ? entry : String(entry?.text || entry?.query || "").trim();
                   return (
-                    <div
-                      key={entry.id || entry.ts}
-                      className="flex items-center justify-between p-3 border-b border-slate-100 bg-white hover:bg-slate-50 transition-colors rounded-xl mb-1"
-                    >
-                      <div
-                        className={`flex-1 min-w-0 pr-4 ${aiEnabled ? "cursor-pointer" : ""}`}
-                        onClick={() => aiEnabled && onReuseHistory(entryText)}
-                      >
-                        <p className="text-sm font-medium text-slate-900 truncate">
-                          {entryText}
-                        </p>
-                        <p className="text-[10px] text-slate-500">
-                          {entryTsLabel}
-                        </p>
+                    <div key={entry.id || entry.ts} className="flex items-center justify-between p-3 border-b border-slate-100 bg-white hover:bg-slate-50 transition-colors rounded-xl mb-1">
+                      <div className={`flex-1 min-w-0 pr-4 ${aiEnabled ? "cursor-pointer" : ""}`} onClick={() => aiEnabled && onReuseHistory(entryText)}>
+                        <p className="text-sm font-medium text-slate-900 truncate">{entryText}</p>
                       </div>
                       <div className="flex gap-1">
                         {aiEnabled && (
-                          <button
-                            onClick={() => onReuseHistory(entryText)}
-                            className="p-2 text-blue-600 hover:bg-blue-100 rounded-full transition-colors"
-                            title="Riutilizza"
-                          >
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              strokeWidth="2.5"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                              />
+                          <button onClick={() => onReuseHistory(entryText)} className="p-2 text-blue-600 hover:bg-blue-100 rounded-full transition-colors">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                             </svg>
                           </button>
                         )}
-                        <button
-                          onClick={() => onDeleteHistory(entry.id)}
-                          className="p-2 text-red-600 hover:bg-red-100 rounded-full transition-colors"
-                          title="Elimina"
-                        >
-                          <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                            strokeWidth="2.5"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                            />
+                        <button onClick={() => onDeleteHistory(entry.id)} className="p-2 text-red-600 hover:bg-red-100 rounded-full transition-colors">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
                         </button>
                       </div>
@@ -214,221 +192,335 @@ const KeysModal = ({
                   );
                 })
               ) : (
-                <div className="text-center py-8 text-slate-400 text-xs font-semibold uppercase italic">
-                  Nessuna cronologia disponibile
+                <div className="text-center py-8 text-slate-400 text-xs font-semibold uppercase italic">Nessuna cronologia disponibile</div>
+              )}
+            </div>
+          </>
+        ) : showMezziSettings ? (
+          <>
+            <div className="flex items-center gap-2 mb-4 pr-8">
+              <h3 className="text-lg font-black text-inherit uppercase italic">I miei mezzi</h3>
+            </div>
+            <div className="space-y-4 overflow-y-auto overflow-x-hidden max-h-[calc(var(--rita-vh,100vh)-var(--rita-safe-top,0px)-210px)] pr-2">
+              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex flex-col gap-3">
+                <span className="text-[10px] font-black uppercase text-slate-400">{editingMezzo ? "Modifica mezzo" : "Aggiungi nuovo mezzo"}</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <select 
+                    value={newMezzo.tipo} 
+                    onChange={(e) => setNewMezzo({ ...newMezzo, tipo: e.target.value })}
+                    className="col-span-1 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                  >
+                    {["auto", "moto", "motociclo", "bicicletta", "monopattino", "altro"].map(t => <option key={t} value={t}>{t.toUpperCase()}</option>)}
+                  </select>
+                  <input 
+                    type="text" 
+                    placeholder="Targa (opzionale)" 
+                    value={newMezzo.targa} 
+                    onChange={(e) => setNewMezzo({ ...newMezzo, targa: e.target.value })}
+                    className="col-span-1 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                  />
+                  <input 
+                    type="text" 
+                    placeholder="Modello (es: Fiat Panda Rossa)" 
+                    value={newMezzo.modello} 
+                    onChange={(e) => setNewMezzo({ ...newMezzo, modello: e.target.value })}
+                    className="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                  />
+                  <input 
+                    type="text" 
+                    placeholder="Incolla qui l'URL dell'immagine da internet..." 
+                    value={newMezzo.fotoUrl.startsWith('data:') ? '' : newMezzo.fotoUrl} 
+                    onChange={(e) => setNewMezzo({ ...newMezzo, fotoUrl: e.target.value })}
+                    className="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                  />
+                </div>
+
+                <div className="flex gap-2">
+                  <label className="flex-1 cursor-pointer bg-white border border-slate-200 rounded-xl py-2 flex flex-col items-center justify-center gap-1 hover:bg-slate-50 transition-colors text-center">
+                    <input type="file" accept="image/*" capture="environment" className="hidden" onChange={onCapturePhoto} />
+                    <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15a2.25 2.25 0 002.25-2.25V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                    </svg>
+                    <span className="text-[9px] font-black uppercase text-slate-500 leading-tight">Scatta<br/>Foto</span>
+                  </label>
+                  <label className="flex-1 cursor-pointer bg-white border border-slate-200 rounded-xl py-2 flex flex-col items-center justify-center gap-1 hover:bg-slate-50 transition-colors text-center">
+                    <input type="file" accept="image/*" className="hidden" onChange={onCapturePhoto} />
+                    <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                    </svg>
+                    <span className="text-[9px] font-black uppercase text-slate-500 leading-tight">Carica<br/>File</span>
+                  </label>
+                  <button 
+                    onClick={onGenerateAiPhoto}
+                    disabled={!newMezzo.modello}
+                    className="flex-1 bg-blue-50 border border-blue-100 rounded-xl py-2 flex flex-col items-center justify-center gap-1 hover:bg-blue-100 transition-colors text-center disabled:opacity-50"
+                  >
+                    <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                    </svg>
+                    <span className="text-[9px] font-black uppercase text-blue-600 leading-tight">Cerca<br/>Immagini</span>
+                  </button>
+                </div>
+
+                {newMezzo.fotoUrl && (
+                  <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-slate-200">
+                    <img src={newMezzo.fotoUrl} className="w-full h-full object-cover" alt="Anteprima mezzo" />
+                    <button onClick={() => setNewMezzo({ ...newMezzo, fotoUrl: "" })} className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full shadow-lg">
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex gap-2">
+                  <button 
+                    onClick={onSaveMezzo} 
+                    className="flex-1 py-3 bg-blue-600 text-white rounded-xl text-xs font-black uppercase shadow-lg shadow-blue-200"
+                  >
+                    Salva Mezzo
+                  </button>
+                  {editingMezzo && (
+                    <button 
+                      onClick={() => { setEditingMezzo(null); setNewMezzo({ tipo: "auto", modello: "", targa: "", fotoUrl: "" }); }}
+                      className="px-4 py-3 bg-slate-200 text-slate-600 rounded-xl text-xs font-black uppercase"
+                    >
+                      Annulla
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                {mezzi && mezzi.length > 0 ? (
+                  mezzi.map(mezzo => (
+                    <div key={mezzo.id} className="bg-white border border-slate-100 p-3 rounded-2xl flex items-center gap-3 shadow-sm">
+                      <div className="w-16 h-16 rounded-xl bg-slate-100 overflow-hidden flex-shrink-0 border border-slate-50">
+                        <img 
+                          key={`${mezzo.id}-${mezzo.fotoUrl || 'none'}`}
+                          src={mezzo.fotoUrl || ""} 
+                          className="w-full h-full object-cover" 
+                          alt={mezzo.modello} 
+                          onLoad={(e) => {
+                            e.target.style.display = 'block';
+                            if (e.target.nextSibling) e.target.nextSibling.style.display = 'none';
+                          }}
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                            if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex';
+                          }}
+                        />
+                        <div className="hidden w-full h-full items-center justify-center text-2xl opacity-40">
+                          {mezzo.tipo === "moto" ? "🏍️" : mezzo.tipo === "bicicletta" ? "🚲" : "🚗"}
+                        </div>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-xs font-black uppercase truncate text-slate-800">{mezzo.modello}</h4>
+                        {mezzo.targa && <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{mezzo.targa}</p>}
+                        <p className="text-[9px] font-black uppercase text-blue-500 mt-0.5">{mezzo.tipo}</p>
+                      </div>
+                      <div className="flex gap-1">
+                        <button onClick={() => onEditMezzo(mezzo)} className="p-2 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-full transition-colors">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                          </svg>
+                        </button>
+                        <button onClick={() => onDeleteMezzo(mezzo.id)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8 text-slate-400 text-[10px] font-black uppercase italic">Nessun mezzo configurato</div>
+                )}
+              </div>
+            </div>
+          </>
+        ) : showBehaviorSettings ? (
+          <>
+            <div className="flex items-center gap-2 mb-4 pr-8">
+              <h3 className="text-lg font-black text-inherit uppercase italic">Comportamento</h3>
+            </div>
+            <div className="space-y-4 overflow-y-auto overflow-x-hidden max-h-[calc(var(--rita-vh,100vh)-var(--rita-safe-top,0px)-210px)] pr-2">
+              
+              <div 
+                className="p-4 bg-slate-500/5 rounded-2xl border border-slate-200/10 cursor-pointer active:bg-slate-500/10 transition-colors"
+                onClick={() => setAutoVoiceResponse(!autoVoiceResponse)}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1">
+                    <h4 className="text-xs font-black uppercase text-inherit">Risposte vocali</h4>
+                    <p className="text-[10px] text-inherit opacity-60 leading-tight mt-1">
+                      Abilita o disabilita le risposte vocali automatiche alle richieste inviate vocalmente.
+                    </p>
+                  </div>
+                  <div className="shrink-0 flex items-center pr-1">
+                    <button
+                      onClick={() => setAutoVoiceResponse(!autoVoiceResponse)}
+                      className={`w-20 h-10 rounded-full transition-all duration-300 relative shadow-inner ${autoVoiceResponse ? 'bg-blue-600' : 'bg-slate-300'}`}
+                    >
+                      <div className={`absolute top-1 w-8 h-8 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${autoVoiceResponse ? 'left-11' : 'left-1'}`}>
+                        <span className={`text-[10px] font-black uppercase ${autoVoiceResponse ? 'text-blue-600' : 'text-slate-400'}`}>
+                          {autoVoiceResponse ? 'SI' : 'NO'}
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div 
+                className="p-4 bg-slate-500/5 rounded-2xl border border-slate-200/10 cursor-pointer active:bg-slate-500/10 transition-colors"
+                onClick={() => setAutoSubmitVoice(!autoSubmitVoice)}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1">
+                    <h4 className="text-xs font-black uppercase text-inherit">Invio vocale automatico</h4>
+                    <p className="text-[10px] text-inherit opacity-60 leading-tight mt-1">
+                      Invia immediatamente il comando IA dopo aver finito di parlare.
+                    </p>
+                  </div>
+                  <div className="shrink-0 flex items-center pr-1">
+                    <button
+                      className={`w-20 h-10 rounded-full transition-all duration-300 relative shadow-inner ${autoSubmitVoice ? 'bg-blue-600' : 'bg-slate-300'}`}
+                    >
+                      <div className={`absolute top-1 w-8 h-8 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${autoSubmitVoice ? 'left-11' : 'left-1'}`}>
+                        <span className={`text-[10px] font-black uppercase ${autoSubmitVoice ? 'text-blue-600' : 'text-slate-400'}`}>
+                          {autoSubmitVoice ? 'SI' : 'NO'}
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {autoSubmitVoice && (
+                <div className="flex flex-col gap-3 p-4 bg-slate-500/5 rounded-2xl border border-slate-200/10">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black uppercase text-inherit">Ritardo invio</span>
+                    <span className="text-xs font-bold text-blue-600">{voiceSubmitDelay}s</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="5"
+                    step="1"
+                    value={voiceSubmitDelay}
+                    onChange={(e) => setVoiceSubmitDelay(parseInt(e.target.value))}
+                    className="w-full accent-blue-600 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <p className="text-[9px] text-inherit opacity-50 leading-tight italic">
+                    Secondi di attesa prima dell'invio automatico (0 = immediato).
+                  </p>
                 </div>
               )}
+
+              <div 
+                className="p-4 bg-slate-500/5 rounded-2xl border border-slate-200/10 cursor-pointer active:bg-slate-500/10 transition-colors"
+                onClick={() => setFindVehicleMode(findVehicleMode === 'map' ? 'address' : 'map')}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1">
+                    <h4 className="text-xs font-black uppercase text-inherit">Ricerca Mezzo</h4>
+                    <p className="text-[10px] text-inherit opacity-60 leading-tight mt-1">
+                      Scegli se RitA deve indicarti la via o aprire direttamente la mappa.
+                    </p>
+                  </div>
+                  <div className="shrink-0 flex items-center pr-1">
+                    <button
+                      className={`w-20 h-10 rounded-full transition-all duration-300 relative shadow-inner bg-blue-600`}
+                    >
+                      <div className={`absolute top-1 w-14 h-8 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${findVehicleMode === 'map' ? 'left-5' : 'left-1'}`}>
+                        <span className="text-[9px] font-black uppercase text-blue-600 leading-none text-center">
+                          {findVehicleMode === 'map' ? 'MAPPA' : 'VIA'}
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div 
+                className="p-4 bg-slate-500/5 rounded-2xl border border-slate-200/10 cursor-pointer active:bg-slate-500/10 transition-colors"
+                onClick={() => setAutoCloseAiResponse(!autoCloseAiResponse)}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1">
+                    <h4 className="text-xs font-black uppercase text-inherit">Auto-chiusura IA</h4>
+                    <p className="text-[10px] text-inherit opacity-60 leading-tight mt-1">
+                      Chiude automaticamente il messaggio della IA dopo qualche secondo.
+                    </p>
+                  </div>
+                  <div className="shrink-0 flex items-center pr-1">
+                    <button
+                      className={`w-20 h-10 rounded-full transition-all duration-300 relative shadow-inner ${autoCloseAiResponse ? 'bg-blue-600' : 'bg-slate-300'}`}
+                    >
+                      <div className={`absolute top-1 w-8 h-8 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${autoCloseAiResponse ? 'left-11' : 'left-1'}`}>
+                        <span className={`text-[10px] font-black uppercase ${autoCloseAiResponse ? 'text-blue-600' : 'text-slate-400'}`}>
+                          {autoCloseAiResponse ? 'SI' : 'NO'}
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {autoCloseAiResponse && (
+                <div className="flex flex-col gap-3 p-4 bg-slate-500/5 rounded-2xl border border-slate-200/10">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black uppercase text-inherit">Durata visualizzazione</span>
+                    <span className="text-xs font-bold text-blue-600">{autoCloseAiResponseDuration}s</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="1"
+                    max="10"
+                    step="1"
+                    value={autoCloseAiResponseDuration}
+                    onChange={(e) => setAutoCloseAiResponseDuration(parseInt(e.target.value))}
+                    className="w-full accent-blue-600 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <p className="text-[9px] text-inherit opacity-50 leading-tight italic">
+                    Tempo di permanenza del messaggio prima della chiusura automatica.
+                  </p>
+                </div>
+              )}
+
             </div>
           </>
         ) : showAppearanceSettings ? (
           <>
             <div className="flex items-center gap-2 mb-4 pr-8">
-              <h3 className="text-lg font-black text-inherit uppercase italic">
-                Aspetto e tema
-              </h3>
+              <h3 className="text-lg font-black text-inherit uppercase italic">Aspetto e tema</h3>
             </div>
-            <div className="space-y-3 overflow-y-auto overflow-x-hidden max-h-[calc(var(--lisa-vh,100vh)-var(--lisa-safe-top,0px)-210px)] pr-2">
-              <div className="grid grid-cols-1 gap-2">
-                {/* Dimensione carattere */}
-                <div className="flex flex-col gap-2 p-3 bg-slate-50 rounded-xl">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[9px] font-black uppercase">
-                      Carattere
-                    </span>
-                    <span className="text-xs font-bold w-10 text-right">
-                      {fontSize}px
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="14"
-                    max="18"
-                    step="1"
-                    value={fontSize}
-                    onChange={(e) => setFontSize(clampFontSize(e.target.value))}
-                    className="w-full accent-blue-600"
-                    title="Dimensione carattere"
-                    aria-label="Dimensione carattere"
-                  />
-                </div>
-
-                {/* Intensita sfondo filigrana */}
-                <div className="flex flex-col gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[9px] font-black uppercase">
-                      Intensita sfondo
-                    </span>
-                    <span className="text-xs font-bold w-10 text-right">
-                      {watermarkIntensity}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    step="1"
-                    value={watermarkIntensity}
-                    onChange={(e) =>
-                      setWatermarkIntensity(
-                        clampWatermarkIntensity(e.target.value),
-                      )
-                    }
-                    className="w-full accent-blue-600"
-                    title="Intensita sfondo"
-                    aria-label="Intensita sfondo"
-                  />
-                  <div className="text-[10px] text-slate-500 leading-tight">
-                    Valori bassi attenuano la filigrana, valori alti aumentano
-                    contrasto e presenza.
-                  </div>
-                </div>
+            <div className="space-y-3 overflow-y-auto overflow-x-hidden max-h-[calc(var(--rita-vh,100vh)-var(--rita-safe-top,0px)-210px)] pr-2">
+              <div className="flex flex-col gap-2 p-3 bg-slate-50 rounded-xl">
+                <span className="text-[9px] font-black uppercase">Dimensione Carattere</span>
+                <input type="range" min="14" max="18" step="1" value={fontSize} onChange={(e) => setFontSize(parseInt(e.target.value))} className="w-full accent-blue-600" />
               </div>
-
-              {/* Tema */}
+              <div className="flex flex-col gap-2 p-3 bg-slate-50 rounded-xl">
+                <span className="text-[9px] font-black uppercase">Opacità Filigrana</span>
+                <input type="range" min="0" max="0.2" step="0.01" value={watermarkOpacity} onChange={(e) => setWatermarkOpacity(parseFloat(e.target.value))} className="w-full accent-blue-600" />
+              </div>
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="text-[9px] font-semibold text-slate-500 mb-2 uppercase tracking-widest">
-                  Tema
-                </div>
+                <span className="text-[9px] font-black uppercase mb-2 block">Tema</span>
                 <div className="flex gap-1">
-                  {[
-                    { key: "light", label: "☀️ Chiaro" },
-                    { key: "dark", label: "🌙 Scuro" },
-                    { key: "auto", label: "⚙️ Auto" },
-                  ].map(({ key, label }) => (
-                    <button
-                      key={key}
-                      onClick={() => setThemeMode(key)}
-                      style={
-                        themeMode === key
-                          ? {
-                              backgroundColor: "var(--lisa-accent)",
-                              color: "white",
-                            }
-                          : {}
-                      }
-                      className={`flex-1 py-2 rounded-xl text-[9px] font-black uppercase transition-all ${
-                        themeMode === key
-                          ? ""
-                          : "bg-white text-slate-600 border border-slate-200"
-                      }`}
-                    >
-                      {label}
+                  {["light", "dark", "auto"].map((key) => (
+                    <button key={key} onClick={() => setThemeMode(key)} className={`flex-1 py-2 rounded-xl text-[9px] font-black uppercase ${themeMode === key ? "bg-blue-600 text-white" : "bg-white text-slate-600 border border-slate-200"}`}>
+                      {key}
                     </button>
                   ))}
                 </div>
               </div>
-
-              {/* Colore principale */}
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="text-[9px] font-semibold text-slate-500 mb-3 uppercase tracking-widest">
-                  Colore principale
-                </div>
+                <span className="text-[9px] font-black uppercase mb-3 block">Colore principale</span>
                 <div className="flex gap-4 items-center justify-center">
-                  {[
-                    { key: "blue", color: "#2563eb" },
-                    { key: "green", color: "#16a34a" },
-                    { key: "violet", color: "#7c3aed" },
-                    { key: "orange", color: "#ea580c" },
-                    { key: "rose", color: "#e11d48" },
-                    {
-                      key: "white",
-                      color: "#e2e8f0",
-                      border: "2px solid #94a3b8",
-                    },
-                  ].map(({ key, color, border }) => (
-                    <button
-                      key={key}
-                      onClick={() => setAccentColor(key)}
-                      style={{
-                        backgroundColor: color,
-                        border: border || "none",
-                        boxShadow:
-                          accentColor === key
-                            ? `0 0 0 3px white, 0 0 0 5px ${color}`
-                            : "none",
-                      }}
-                      className={`w-9 h-9 rounded-full transition-all ${accentColor === key ? "scale-110" : "scale-100"}`}
-                      aria-label={`Colore ${key}`}
-                      title={key.charAt(0).toUpperCase() + key.slice(1)}
-                    />
+                  {["blue", "green", "violet", "orange", "rose"].map((key) => (
+                    <button key={key} onClick={() => setAccentColor(key)} className={`w-9 h-9 rounded-full ${accentColor === key ? "ring-4 ring-offset-2 ring-blue-500" : ""}`} style={{ backgroundColor: key }} />
                   ))}
-                </div>
-              </div>
-
-              {/* Icone reparti */}
-              <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[10px] font-black uppercase tracking-wide text-slate-700">
-                    Visualizza icone dei reparti
-                  </span>
-                  <span className="text-[9px] font-semibold text-slate-500">
-                    Mostra il logo del reparto accanto ai prodotti nella lista
-                  </span>
-                </div>
-                <label className="toggle-switch">
-                  <input
-                    type="checkbox"
-                    checked={showDepartmentIcons}
-                    onChange={() => setShowDepartmentIcons(!showDepartmentIcons)}
-                  />
-                  <span className="slider"></span>
-                </label>
-              </div>
-
-              {/* Invio automatico voce */}
-              <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[10px] font-black uppercase tracking-wide text-slate-700">
-                    Invio vocale automatico
-                  </span>
-                  <span className="text-[9px] font-semibold text-slate-500">
-                    Esegue il comando immediatamente al termine della dettatura
-                  </span>
-                </div>
-                <label className="toggle-switch">
-                  <input
-                    type="checkbox"
-                    checked={autoSubmitVoice}
-                    onChange={() => setAutoSubmitVoice(!autoSubmitVoice)}
-                  />
-                  <span className="slider"></span>
-                </label>
-              </div>
-
-              {/* Durata suggerimenti */}
-              <div className="flex flex-col gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="flex items-center justify-between mb-1">
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[10px] font-black uppercase tracking-wide text-slate-700">
-                      Durata suggerimenti
-                    </span>
-                    <span className="text-[9px] font-semibold text-slate-500">
-                      Tempo di permanenza della finestra di suggerimento prodotti
-                    </span>
-                  </div>
-                  <span className="text-xs font-bold w-12 text-right">
-                    {suggestionDuration === 0 ? "∞" : `${suggestionDuration}s`}
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="10"
-                  step="1"
-                  value={suggestionDuration}
-                  onChange={(e) =>
-                    setSuggestionDuration(
-                      clampSuggestionDuration(e.target.value),
-                    )
-                  }
-                  className="w-full accent-blue-600"
-                  title="Durata suggerimenti"
-                  aria-label="Durata suggerimenti"
-                />
-                <div className="text-[9px] text-slate-500 leading-tight">
-                  {suggestionDuration === 0
-                    ? "La finestra rimarrà aperta fino alla selezione o chiusura manuale."
-                    : `La finestra si chiuderà automaticamente dopo ${suggestionDuration} secondi di inattività.`}
                 </div>
               </div>
             </div>
@@ -436,441 +528,169 @@ const KeysModal = ({
         ) : showAiSettings ? (
           <>
             <div className="flex items-center gap-2 mb-4 pr-8">
-              <h3 className="text-lg font-black text-slate-800 uppercase italic">
-                Intelligenza artificiale
-              </h3>
+              <h3 className="text-lg font-black text-slate-800 uppercase italic">Intelligenza artificiale</h3>
             </div>
-
-            {!aiEnabled && (
-              <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-[10px] font-semibold text-amber-800">
-                Attiva prima l'IA dal toggle principale per modificare queste
-                impostazioni.
-              </div>
-            )}
-
-            <div
-              className={`space-y-3 overflow-y-auto overflow-x-hidden max-h-[calc(var(--lisa-vh,100vh)-var(--lisa-safe-top,0px)-210px)] pr-2 ${!aiEnabled ? "opacity-55 pointer-events-none" : ""}`}
-            >
-              <div className="grid grid-cols-12 gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                {/* PRIMA RIGA: Etichette e Controlli principali */}
-                <div className="col-span-4 flex flex-col items-start justify-center gap-1">
-                  <span className="text-[9px] font-black text-slate-700 uppercase tracking-tight text-left mb-1">
-                    Ricette dai social
-                  </span>
-                  <label className="toggle-switch mb-1">
-                    <input
-                      type="checkbox"
-                      checked={showSocial}
-                      onChange={() => setShowSocial(!showSocial)}
-                      disabled={!aiEnabled}
-                    />
-                    <span className="slider"></span>
-                  </label>
-                </div>
-
-                <div className="col-span-8 flex flex-col justify-center">
-                  <div className="text-[9px] font-black uppercase mb-1">
-                    Modalità risposta ricetta (DEFAULT)
+            <div className="space-y-3 overflow-y-auto overflow-x-hidden max-h-[calc(var(--rita-vh,100vh)-var(--rita-safe-top,0px)-210px)] pr-2">
+              
+              <div 
+                className="p-4 bg-blue-600/5 rounded-2xl border border-blue-600/20 cursor-pointer active:bg-blue-600/10 transition-colors"
+                onClick={() => setAiEnabled(!aiEnabled)}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1">
+                    <h4 className="text-xs font-black uppercase text-slate-800">Attiva Assistente IA</h4>
+                    <p className="text-[10px] text-slate-500 leading-tight mt-1">
+                      Abilita l'interpretazione intelligente di messaggi e foto. Richiede API Key.
+                    </p>
                   </div>
-                  <select
-                    value={recipeMode}
-                    onChange={(e) => setRecipeMode(e.target.value)}
-                    className="w-full px-2 py-1 rounded bg-slate-200 text-slate-700 text-xs font-bold"
-                    disabled={!aiEnabled}
-                  >
-                    <option value="short">Breve (solo procedimento)</option>
-                    <option value="medium">
-                      Media (procedimento + consigli)
-                    </option>
-                    <option value="full">Completa (dettagliata)</option>
-                  </select>
-                </div>
-
-                {/* SECONDA RIGA: I Pulsanti Social "Full Width" */}
-                <div className="col-span-12 mt-2">
-                  <div className="flex flex-wrap gap-2 justify-start">
-                    {[
-                      {
-                        id: "yt",
-                        label: "YouTube",
-                        state: true,
-                        disabled: true,
-                        alwaysOn: true,
-                      },
-                      {
-                        id: "ig",
-                        label: "Instagram",
-                        state: enableInstagram,
-                        setter: setEnableInstagram,
-                      },
-                      {
-                        id: "tk",
-                        label: "TikTok",
-                        state: enableTiktok,
-                        setter: setEnableTiktok,
-                      },
-                      {
-                        id: "fb",
-                        label: "Facebook",
-                        state: enableFacebook,
-                        setter: setEnableFacebook,
-                      },
-                      {
-                        id: "pt",
-                        label: "Pinterest",
-                        state: enablePinterest,
-                        setter: setEnablePinterest,
-                      },
-                    ].map((social) => (
-                      <button
-                        key={social.id}
-                        type="button"
-                        disabled={social.disabled || !aiEnabled}
-                        onClick={() =>
-                          social.setter && social.setter(!social.state)
-                        }
-                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border transition-all ${
-                          social.state
-                            ? "bg-blue-50 border-blue-200 text-blue-700 shadow-sm"
-                            : "bg-white border-slate-200 text-slate-500"
-                        } ${social.disabled ? "opacity-90 border-green-200 bg-green-50 text-green-700" : "active:scale-95"}`}
-                      >
-                        <div
-                          className={`w-1.5 h-1.5 rounded-full ${social.alwaysOn ? "bg-green-500 animate-pulse" : social.state ? "bg-blue-500" : "bg-slate-300"}`}
-                        />
-                        <span className="text-[10px] font-black uppercase tracking-tight">
-                          {social.label}
+                  <div className="shrink-0 flex items-center pr-1">
+                    <button
+                      className={`w-16 h-8 rounded-full transition-all duration-300 relative shadow-inner ${aiEnabled ? 'bg-emerald-500' : 'bg-slate-300'}`}
+                    >
+                      <div className={`absolute top-1 w-6 h-6 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${aiEnabled ? 'left-9' : 'left-1'}`}>
+                        <span className="text-[8px] font-black uppercase text-inherit">
+                          {aiEnabled ? 'SI' : 'NO'}
                         </span>
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    onClick={() => {
-                      if (!recipeChannels) {
-                        setRecipeChannels(DEFAULT_CHANNELS);
-                      }
-                      setShowChannelsModal(true);
-                    }}
-                    className="w-full flex items-center justify-between px-3 py-2.5 mt-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition-all active:scale-[0.99]"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 flex items-center justify-center bg-amber-50 border border-amber-100 rounded-md">
-                        <span className="text-sm">🍳</span>
                       </div>
-                      <div className="text-left">
-                        <p className="text-[10px] font-black uppercase text-slate-700 tracking-tight">
-                          Canali Ricette
-                        </p>
-                        <p className="text-[9px] text-slate-500 font-semibold">
-                          Gestisci fonti e priorità
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">
-                        {Array.isArray(recipeChannels)
-                          ? recipeChannels.length
-                          : DEFAULT_CHANNELS.length}
-                      </span>
-                      <span className="text-slate-300 text-lg leading-none">
-                        ›
-                      </span>
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-12 gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="col-span-4 flex flex-col items-start justify-center gap-1">
-                  <span className="text-[9px] font-black text-slate-700 uppercase tracking-tight text-left">
-                    Mostra risposte generiche
-                  </span>
-                  <label className="toggle-switch">
-                    <input
-                      type="checkbox"
-                      checked={showGenericResponses}
-                      title="Attiva o disattiva risposte generiche"
-                      aria-label="Attiva o disattiva risposte generiche"
-                      onChange={() =>
-                        setShowGenericResponses(!showGenericResponses)
-                      }
-                      disabled={!aiEnabled}
-                    />
-                    <span className="slider"></span>
-                  </label>
-                </div>
-
-                <div className="col-span-8">
-                  <div className="text-[9px] font-black uppercase mb-1">
-                    Modalita risposta generica
+                    </button>
                   </div>
-                  <select
-                    id="generic_mode_select"
-                    value={genericResponseMode}
-                    onChange={(e) => setGenericResponseMode(e.target.value)}
-                    className="w-full px-2 py-1 rounded bg-slate-200 text-slate-700 text-xs font-bold"
-                    title="Seleziona modalita risposta generica"
-                    aria-label="Seleziona modalita risposta generica"
-                    disabled={!aiEnabled || !showGenericResponses}
-                  >
-                    <option value="short">
-                      Breve (solo informazioni essenziali)
-                    </option>
-                    <option value="normal">Normale</option>
-                    <option value="detailed">
-                      Dettagliata (approfondimenti e dialogo esteso)
-                    </option>
-                  </select>
                 </div>
               </div>
 
               <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[10px] font-black uppercase tracking-wide text-slate-700">
-                    Spunta inserimenti con Macchina Fotografica
-                  </span>
-                  <span className="text-[9px] font-semibold text-slate-500">
-                    Segna come preso automaticamente se inserito via foto
-                  </span>
-                </div>
-                <label className="toggle-switch">
-                  <input
-                    type="checkbox"
-                    checked={autoCheckPhoto}
-                    onChange={() => setAutoCheckPhoto(!autoCheckPhoto)}
-                    disabled={!aiEnabled}
-                  />
-                  <span className="slider"></span>
-                </label>
+                <span className="text-[10px] font-black uppercase">Mostra risposte IA</span>
+                <input type="checkbox" checked={showGenericResponses} onChange={() => setShowGenericResponses(!showGenericResponses)} />
               </div>
+
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[9px] font-black uppercase">Gemini API key</span>
+                  <button 
+                    onClick={() => window.open("https://aistudio.google.com/app/apikey", "_blank")}
+                    className="px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-[9px] font-black uppercase hover:bg-emerald-100 flex items-center gap-1 active:scale-95 transition-all"
+                  >
+                    <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="4">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+                    </svg>
+                    Crea / Copia Chiave
+                  </button>
+                </div>
+                <input 
+                  type="password" 
+                  value={apiKey} 
+                  onChange={(e) => {
+                    const newKey = e.target.value;
+                    setApiKey(newKey);
+                    if (newKey && newKey.length > 5 && !aiEnabled) {
+                      setAiEnabled(true);
+                    }
+                  }} 
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-mono" 
+                  placeholder="Incolla qui la tua API Key..." 
+                />
+                <div className="flex justify-between items-center">
+                  <button onClick={onShowApiKeyGuide} className="text-[9px] font-black uppercase text-blue-500 underline opacity-70">Istruzioni dettagliate</button>
+                  <span className="text-[8px] font-bold text-slate-400 uppercase">La chiave è salvata solo sul tuo telefono</span>
+                </div>
+              </div>
+
+              {aiEnabled && (
+                <div className="flex gap-2">
+                   <button onClick={onShowAiLog} className="flex-1 py-3 bg-slate-100 text-slate-600 rounded-xl text-[10px] font-black uppercase">Vedi Log IA</button>
+                </div>
+              )}
             </div>
           </>
-        ) : showProductStoreSettings ? (
+        ) : showExternalAppsSettings ? (
           <>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="flex-1 text-left ml-4 text-lg font-black text-slate-800 uppercase italic">
-                Prodotti, Reparti e Negozi
-              </h3>
-              <div className="w-8 h-8 shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2 mb-4 pr-8">
+              <h3 className="text-lg font-black text-slate-800 uppercase italic">App Esterne</h3>
             </div>
-
-            <div className="space-y-3 overflow-y-auto overflow-x-hidden max-h-[calc(var(--lisa-vh,100vh)-var(--lisa-safe-top,0px)-210px)] pr-2">
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  onClick={openProductManagerFromProductStore}
-                  className="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 active:scale-95 transition-all hover:bg-blue-50"
-                  title="Gestisci prodotti"
-                >
-                  <span className="text-lg">📦</span>
-                  <span className="text-[9px] font-black uppercase text-slate-600 mt-1 text-center">
-                    Prodotti
-                  </span>
-                </button>
-                <button
-                  onClick={() => setShowCategoryManager(true)}
-                  className="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 active:scale-95 transition-all hover:bg-blue-50"
-                  title="Gestisci reparti"
-                >
-                  <span className="text-lg">🗂️</span>
-                  <span className="text-[9px] font-black uppercase text-slate-600 mt-1 text-center">
-                    Reparti
-                  </span>
-                </button>
-                <button
-                  onClick={() => openStoreManagerFromProductStore("store")}
-                  className="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 active:scale-95 transition-all hover:bg-blue-50"
-                  title="Gestisci negozi"
-                >
-                  <span className="text-lg">🏪</span>
-                  <span className="text-[9px] font-black uppercase text-slate-600 mt-1 text-center">
-                    Negozi
-                  </span>
-                </button>
-                <button
-                  onClick={() => openStoreManagerFromProductStore("loyalty")}
-                  className="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 active:scale-95 transition-all hover:bg-blue-50"
-                  title="Gestione carte fedeltà"
-                >
-                  <span className="text-lg">💳</span>
-                  <span className="text-[9px] font-black uppercase text-slate-600 mt-1 text-center">
-                    Cards
-                  </span>
-                </button>
-                <button
-                  onClick={() => {
-                    setShowProductStoreSettings(false);
-                    setSettingsCallerSection("product-store");
-                    setPricesModalCaller("settings");
-                    setShowPricesModal(true);
+            <div className="space-y-3 overflow-y-auto overflow-x-hidden max-h-[calc(var(--rita-vh,100vh)-var(--rita-safe-top,0px)-210px)] pr-2">
+              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-tight mb-2">Seleziona le app di parcheggio che utilizzi</p>
+              
+              {PARKING_APPS.map(app => (
+                <div 
+                  key={app.id} 
+                  className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${parkingApps[app.id] ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-100 hover:bg-slate-100'}`}
+                  onClick={async () => {
+                    const isSelected = parkingApps[app.id];
+                    if (!isSelected) {
+                      try {
+                        const { value: installed } = await AppLauncher.canOpenUrl({ url: app.pkg });
+                        if (!installed) {
+                          alert(`L'app ${app.name} non risulta installata su questo dispositivo. Per utilizzarla, installala prima dal Play Store.`);
+                          return;
+                        }
+                      } catch (e) {
+                        console.error("Errore verifica installazione", e);
+                      }
+                    }
+                    setParkingApps(prev => ({ ...prev, [app.id]: !prev[app.id] }));
                   }}
-                  className="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 active:scale-95 transition-all hover:bg-amber-50"
-                  title="Gestione prezzi"
                 >
-                  <span className="text-lg">🏷️</span>
-                  <span className="text-[9px] font-black uppercase text-slate-600 mt-1 text-center">
-                    Prezzi
-                  </span>
-                </button>
-                {/* Pulsante Archivio Ricette e Appunti */}
-                <button
-                  onClick={() => setShowArchivioRicetteModal(true)}
-                  className="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 active:scale-95 transition-all hover:bg-amber-50"
-                  title="Archivio Ricette e Appunti"
-                >
-                  <span className="text-lg">📖</span>
-                  <span className="text-[9px] font-black uppercase text-slate-600 mt-1 text-center">
-                    Archivio
-                  </span>
-                </button>
-              </div>
+                  <div className="flex items-center gap-3">
+                    <div 
+                      className="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-black text-white shadow-sm overflow-hidden bg-white"
+                      style={{ border: `2px solid ${app.color || '#cbd5e1'}` }}
+                    >
+                      {app.logo ? (
+                        <img src={app.logo} alt={app.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <span style={{ color: app.color }}>{app.icon}</span>
+                      )}
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-black uppercase text-slate-800">{app.name}</h4>
+                      <p className="text-[9px] text-slate-400 font-bold tracking-tighter uppercase">{app.pkg}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {parkingApps[app.id] && (
+                      <span className="text-[8px] font-black text-blue-500 uppercase bg-blue-100 px-1.5 py-0.5 rounded">Attiva</span>
+                    )}
+                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${parkingApps[app.id] ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300'}`}>
+                      {parkingApps[app.id] && (
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="4">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </>
         ) : (
           <>
-            <div className="flex items-center justify-between mb-4">
-              {renderModalHelpButton("settings-modal", "Aiuto: Impostazioni")}
-              <h3 className="flex-1 text-left ml-4 text-lg font-black text-slate-800 uppercase italic">
-                Impostazioni
-              </h3>
-              <div className="w-8 h-8 shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2 mb-4 pr-8">
+              <h3 className="text-lg font-black text-slate-800 uppercase italic">Impostazioni RitA</h3>
             </div>
-
-            <div className="space-y-3 overflow-y-auto overflow-x-hidden max-h-[calc(var(--lisa-vh,100vh)-var(--lisa-safe-top,0px)-210px)] pr-2">
-              {/* Le sezioni Aspetto, IA e Prodotti sono ora accessibili solo tramite props dirette (es. showAiSettings), 
-                  i pulsanti di navigazione sono stati nascosti per pulizia della modale Chiavi */}
-              
-              <div className="mt-0 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm">🔑</span>
-                    <label className="text-[9px] font-black text-slate-800 uppercase tracking-widest">
-                      Gemini API key
-                    </label>
-                    <span
-                      className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full ${
-                        apiKey
-                          ? "bg-green-100 text-green-700"
-                          : "bg-amber-100 text-amber-700"
-                      }`}
-                    >
-                      {apiKey ? "presente" : "non impostata"}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={onShowApiKeyGuide}
-                      className="text-[9px] font-black uppercase tracking-widest text-blue-500 hover:text-blue-700"
-                    >
-                      Info
-                    </button>
-                    <button
-                      onClick={async () => {
-                        try {
-                          const text = await navigator.clipboard.readText();
-                          if (text) setApiKey(text.trim());
-                        } catch (e) {
-                          alert(
-                            "Impossibile leggere gli appunti automaticamente.",
-                          );
-                        }
-                      }}
-                      className="text-[9px] font-black uppercase tracking-widest text-blue-500 hover:text-blue-700"
-                    >
-                      Incolla
-                    </button>
-                    <button
-                      onClick={onShowAiLog}
-                      className="text-[9px] font-black uppercase tracking-widest text-emerald-600 hover:text-emerald-700"
-                    >
-                      Log IA
-                    </button>
-                  </div>
-                </div>
-                <div className="relative">
-                  <input
-                    type="password"
-                    value={apiKey}
-                    onChange={(e) => setApiKey(e.target.value)}
-                    placeholder="Incolla qui la tua API Key..."
-                    className="w-full bg-white border-2 border-slate-100 rounded-xl px-3 py-2 text-xs font-bold focus:border-blue-500 outline-none pr-10"
-                    title="Chiave API Gemini"
-                    aria-label="Chiave API Gemini"
-                  />
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-30">
-                    🔑
-                  </div>
-                </div>
-                <div className="mt-2 text-[9px] text-slate-500 leading-tight">
-                  La chiave viene salvata solo su questo dispositivo. Serve per
-                  abilitare le funzioni IA avanzate.
-                </div>
-              </div>
-
-              {/* Codice Fiscale Personale */}
-              <div className="mt-3 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-sm">🆔</span>
-                  <div className="text-[9px] font-black text-slate-800 uppercase tracking-widest whitespace-nowrap">
-                    Codice Fiscale Personale
-                  </div>
-                </div>
-                <input
-                  type="text"
-                  value={taxCode}
-                  onChange={(e) => {
-                    const value = (e.target.value || "")
-                      .toUpperCase()
-                      .replace(/[^A-Z0-9]/g, "")
-                      .slice(0, 16);
-                    setTaxCode(value);
-                  }}
-                  placeholder="RSSMRA80A01H501Z"
-                  className="w-full bg-white border-2 border-slate-100 rounded-xl px-3 py-2 text-xs font-bold uppercase tracking-wider focus:border-blue-500 outline-none"
-                  maxLength={16}
-                  title="Codice Fiscale Personale"
-                  aria-label="Codice Fiscale Personale"
-                />
-                <div className="mt-2 text-[9px] text-slate-500 leading-tight">
-                  Utilizzato per l'emissione di scontrini parlanti e detrazioni
-                  fiscali.
-                </div>
-              </div>
-
-              {/* Lotteria Scontrini */}
-              <div className="mt-3 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-sm">🎫</span>
-                  <div className="text-[9px] font-black text-slate-800 uppercase tracking-widest whitespace-nowrap">
-                    Lotteria Scontrini
-                  </div>
-                </div>
-                <input
-                  type="text"
-                  value={lotteryNumber}
-                  onChange={(e) => {
-                    const value = (e.target.value || "")
-                      .toUpperCase()
-                      .replace(/[^A-Z0-9]/g, "")
-                      .slice(0, 8);
-                    setLotteryNumber(value);
-                  }}
-                  placeholder="AB12CD34"
-                  className="w-full bg-white border-2 border-slate-100 rounded-xl px-3 py-2 text-xs font-bold uppercase tracking-wider focus:border-blue-500 outline-none"
-                  maxLength={8}
-                  title="Codice Lotteria Scontrini"
-                  aria-label="Codice Lotteria Scontrini"
-                />
-                <div className="mt-2 text-[9px] text-slate-500 leading-tight">
-                  Il codice alfanumerico per partecipare alla lotteria degli
-                  scontrini.
-                </div>
-              </div>
+            <div className="space-y-2 overflow-y-auto overflow-x-hidden max-h-[calc(var(--rita-vh,100vh)-var(--rita-safe-top,0px)-210px)] pr-2">
+               <button onClick={() => setShowMezziSettings(true)} className="w-full flex items-center justify-start gap-3 p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-colors">
+                  <span className="text-xs font-black uppercase">I miei mezzi</span>
+               </button>
+               <button onClick={() => setShowExternalAppsSettings(true)} className="w-full flex items-center justify-start gap-3 p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-colors">
+                  <span className="text-xs font-black uppercase">App Esterne</span>
+               </button>
+               <button onClick={() => setShowAppearanceSettings(true)} className="w-full flex items-center justify-start gap-3 p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-colors">
+                  <span className="text-xs font-black uppercase">Aspetto e Tema</span>
+               </button>
+               <button onClick={() => setShowBehaviorSettings(true)} className="w-full flex items-center justify-start gap-3 p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-colors">
+                  <span className="text-xs font-black uppercase">Comportamento</span>
+               </button>
+               <button onClick={() => setShowAiSettings(true)} className="w-full flex items-center justify-start gap-3 p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-colors">
+                  <span className="text-xs font-black uppercase">Intelligenza Artificiale</span>
+               </button>
+               <button onClick={() => setShowHistory(true)} className="w-full flex items-center justify-start gap-3 p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-colors">
+                  <span className="text-xs font-black uppercase">Cronologia Appunti</span>
+               </button>
             </div>
           </>
         )}
       </div>
     </div>,
-    document.body,
+    document.body
   );
 };
 

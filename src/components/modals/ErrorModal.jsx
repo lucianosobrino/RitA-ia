@@ -11,9 +11,9 @@ const ErrorModal = ({
 
   return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[var(--z-modal-confirm,4000000)] flex items-center justify-center p-6">
-      <div className="lisa-surface rounded-[2.5rem] w-full max-w-xs p-8 text-center error-shake shadow-2xl">
-        <h3 className="text-xl font-black mb-2 uppercase italic text-inherit">{errorModal.title}</h3>
-        <p className="text-inherit opacity-70 text-[11px] font-bold mb-8 whitespace-pre-line text-left">
+      <div className="bg-white rounded-[2.5rem] w-full max-w-xs p-8 text-center error-shake shadow-2xl border-4 border-red-500">
+        <h3 className="text-xl font-black mb-2 uppercase italic text-slate-900">{errorModal.title}</h3>
+        <p className="text-slate-600 text-[11px] font-bold mb-8 whitespace-pre-line text-left">
           {errorModal.message}
         </p>
         <div className="flex flex-col gap-2">

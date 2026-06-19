@@ -6,6 +6,7 @@ export const useSpeechRecognition = ({
   setIsRecording, 
   isRecording,
   autoSubmitVoice = false,
+  voiceSubmitDelay = 2,
   processWithAI = null
 }) => {
   const [speechRecognitionAvailable, setSpeechRecognitionAvailable] = useState(false);
@@ -15,10 +16,10 @@ export const useSpeechRecognition = ({
   const speechRecognitionListenerRef = useRef([]);
 
   // Ref per accedere allo stato corrente dei parametri dentro i listener/callback
-  const paramsRef = useRef({ autoSubmitVoice, processWithAI });
+  const paramsRef = useRef({ autoSubmitVoice, voiceSubmitDelay, processWithAI });
   useEffect(() => {
-    paramsRef.current = { autoSubmitVoice, processWithAI };
-  }, [autoSubmitVoice, processWithAI]);
+    paramsRef.current = { autoSubmitVoice, voiceSubmitDelay, processWithAI };
+  }, [autoSubmitVoice, voiceSubmitDelay, processWithAI]);
 
   const appendRecognizedText = (result) => {
     const text = result?.value || result?.transcript || (Array.isArray(result?.matches) ? result.matches[0] : null);
@@ -99,11 +100,18 @@ export const useSpeechRecognition = ({
               setIsRecording(false);
               
               // Invio automatico se abilitato
-              const { autoSubmitVoice, processWithAI } = paramsRef.current;
+              const { autoSubmitVoice, voiceSubmitDelay, processWithAI } = paramsRef.current;
               if (autoSubmitVoice && processWithAI && lastTranscriptRef.current) {
                 const textToSend = lastTranscriptRef.current;
                 lastTranscriptRef.current = ""; // Reset per sicurezza
-                processWithAI(textToSend);
+                
+                if (voiceSubmitDelay > 0) {
+                  setTimeout(() => {
+                    processWithAI(textToSend, { isVoice: true });
+                  }, voiceSubmitDelay * 1000);
+                } else {
+                  processWithAI(textToSend, { isVoice: true });
+                }
               }
             };
             recognitionRef.current = recognition;
@@ -156,9 +164,15 @@ export const useSpeechRecognition = ({
             const recognizedText = appendRecognizedText(result);
             
             // Invio automatico se abilitato per Capacitor
-            const { autoSubmitVoice, processWithAI } = paramsRef.current;
+            const { autoSubmitVoice, voiceSubmitDelay, processWithAI } = paramsRef.current;
             if (autoSubmitVoice && processWithAI && recognizedText) {
-              processWithAI(recognizedText);
+              if (voiceSubmitDelay > 0) {
+                setTimeout(() => {
+                  processWithAI(recognizedText);
+                }, voiceSubmitDelay * 1000);
+              } else {
+                processWithAI(recognizedText);
+              }
             }
           } catch (speechErr) {
             console.error("[DEBUG] Errore durante il riconoscimento vocale:", speechErr);

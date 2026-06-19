@@ -159,12 +159,14 @@ export const useGemini = (apiKey, aiEnabled, appendAiDiagnosticEntry) => {
         if (response.ok && !json?.error) {
           aiBackoffUntilRef.current = Date.now() + minIntervalMs;
           aiLastModelRef.current = model;
+          const responseText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
           appendAiDiagnosticEntry({
             phase: "success",
             taskType,
             model,
             status: response.status,
             durationMs: Date.now() - attemptStartedAt,
+            responseText: responseText.slice(0, 500), // Limitiamo per non saturare lo storage
             ...extraDiagnostics
           });
           return { response, json, model };

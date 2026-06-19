@@ -21,10 +21,10 @@ const AppearanceModal = ({
   return (
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[var(--z-modal-base,3000000)] flex items-center justify-center p-3 sm:p-4">
       <div
-        className="relative lisa-surface rounded-[2.5rem] w-full max-w-xl p-5 sm:p-6 shadow-2xl flex flex-col overflow-visible"
+        className="relative rita-surface bg-white border border-slate-200 rounded-[2.5rem] w-full max-w-xl p-5 sm:p-6 shadow-2xl flex flex-col overflow-visible"
         style={{
           maxHeight:
-            "calc(var(--lisa-vh, 100vh) - var(--lisa-safe-top, 0px) - 0.75rem)",
+            "calc(var(--rita-vh, 100vh) - var(--rita-safe-top, 0px) - 0.75rem)",
         }}
       >
         {typeof renderModalCloseButton === "function" &&
@@ -126,13 +126,16 @@ const AppearanceModal = ({
             <div className="text-[9px] font-semibold text-inherit opacity-60 mb-3 uppercase tracking-widest">
               Colore principale
             </div>
-            <div className="flex gap-4 items-center justify-center">
+            <div className="flex flex-wrap gap-4 items-center justify-center">
               {[
                 { key: "blue", color: "#2563eb" },
                 { key: "green", color: "#16a34a" },
                 { key: "violet", color: "#7c3aed" },
                 { key: "orange", color: "#ea580c" },
                 { key: "rose", color: "#e11d48" },
+                { key: "yellow", color: "#eab308" },
+                { key: "cyan", color: "#06b6d4" },
+                { key: "lime", color: "#84cc16" },
                 { key: "white", color: "#e2e8f0", border: "2px solid #94a3b8" },
               ].map(({ key, color, border }) => (
                 <button

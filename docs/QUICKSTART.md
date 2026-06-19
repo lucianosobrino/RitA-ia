@@ -35,7 +35,14 @@ Hai bisogno di un'idea per cena?
 
 ---
 
-## 5. Salva tutto sul Cloud
+## 5. LiSA a mani libere (Ok Google)
+Puoi usare LiSA mentre guidi o hai le mani occupate:
+1. **Comandi Vocali**: Dì *"Ok Google, aggiungi pane su LiSA"* (l'uso di **"su LiSA"** è fondamentale per non confonderla con i contatti).
+2. **Feedback Vocale**: Attiva **Feedback Vocale** in Impostazioni -> Comportamento per ascoltare LiSA che ti conferma i prodotti aggiunti.
+
+---
+
+## 6. Salva tutto sul Cloud
 Non perdere i tuoi dati:
 1. Accedi con la tua email nella sezione **Account**.
 2. Tocca **Gestisci Backup & Cloud** -> **Crea nuovo backup**.

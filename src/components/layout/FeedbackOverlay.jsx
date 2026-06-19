@@ -6,13 +6,8 @@ const FeedbackOverlay = ({
   showClassifyToast,
   classificationLabel,
   showEmptyResponseToast,
-  showRecipeUpdatedToast,
-  showVisibleRemoveToast,
-  visibleRemovedItemName,
-  showSplash,
-  closeSplash,
   aiEnabled,
-  VERSIONE_CHEF_SPESA
+  VERSIONE_RITA
 }) => {
   const showAiLoadingModal = isLoading || showClassifyToast;
   const [showLongWaitMessage, setShowLongWaitMessage] = useState(false);
@@ -51,7 +46,6 @@ const FeedbackOverlay = ({
     const now = Date.now();
     const DOUBLE_TAP_DELAY = 300;
     if (now - lastTapRef.current < DOUBLE_TAP_DELAY) {
-      // Double tap detected
       if (cancelAiProcessing) {
         cancelAiProcessing();
       }
@@ -62,19 +56,19 @@ const FeedbackOverlay = ({
   return (
     <>
       <style>{`
-        @keyframes lisa-spin {
+        @keyframes rita-spin {
           100% { transform: rotate(360deg); }
         }
-        @keyframes lisa-dash {
+        @keyframes rita-dash {
           0% { stroke-dasharray: 1, 150; stroke-dashoffset: 0; }
           50% { stroke-dasharray: 90, 150; stroke-dashoffset: -35; }
           100% { stroke-dasharray: 90, 150; stroke-dashoffset: -124; }
         }
-        .lisa-loader-spin {
-          animation: lisa-spin 2s linear infinite;
+        .rita-loader-spin {
+          animation: rita-spin 2s linear infinite;
         }
-        .lisa-loader-dash {
-          animation: lisa-dash 1.5s ease-in-out infinite;
+        .rita-loader-dash {
+          animation: rita-dash 1.5s ease-in-out infinite;
         }
         @keyframes fade-in {
           from { opacity: 0; transform: translateY(4px); }
@@ -85,21 +79,18 @@ const FeedbackOverlay = ({
         }
       `}</style>
 
-      {/* Backdrop modale per operazioni IA - Blocca tutto quando Header è nascosto */}
       {showAiLoadingModal && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-[3px] pointer-events-auto" style={{ zIndex: 'var(--z-modal-completion, 5000000)' }} />
       )}
 
-      {/* Gettone di elaborazione principale */}
       {showAiLoadingModal && (
         <div className="fixed inset-0 flex flex-col items-center justify-center pointer-events-none p-4 gap-4" style={{ zIndex: 'calc(var(--z-modal-completion, 5000000) + 10)' }}>
           <div 
             onClick={handleDoubleTap}
             className="pointer-events-auto w-[90%] max-w-[320px] bg-slate-900/90 text-white px-10 py-4 rounded-xl shadow-2xl flex flex-col items-center gap-3 animate-bounce-subtle border border-white/10 cursor-pointer select-none"
           >
-            {/* Loader animato con CSS puro */}
             <div className="w-10 h-10 relative">
-              <svg viewBox="0 0 50 50" className="w-full h-full lisa-loader-spin">
+              <svg viewBox="0 0 50 50" className="w-full h-full rita-loader-spin">
                 <circle
                   cx="25"
                   cy="25"
@@ -116,7 +107,7 @@ const FeedbackOverlay = ({
                   stroke="#3b82f6"
                   strokeWidth="5"
                   strokeLinecap="round"
-                  className="lisa-loader-dash"
+                  className="rita-loader-dash"
                 />
               </svg>
               <div className="absolute inset-0 flex items-center justify-center font-black text-[10px] text-blue-400">
@@ -142,7 +133,7 @@ const FeedbackOverlay = ({
 
           {showSettingsHint && (
             <div className="pointer-events-auto w-[90%] max-w-[320px] px-4 py-2 bg-slate-900/90 text-white rounded-xl shadow-xl border border-white/10 text-[9px] font-medium text-center leading-tight animate-fade-in">
-              Puoi ridurre la complessità delle risposte in<br/>
+              Puoi configurare le risposte in<br/>
               <span className="font-bold text-blue-400 text-[10px]">Impostazioni &gt; Intelligenza Artificiale</span>
             </div>
           )}
@@ -157,51 +148,9 @@ const FeedbackOverlay = ({
         </div>
       )}
 
-      {showRecipeUpdatedToast && (
-        <div className="fixed inset-0 flex items-center justify-center pointer-events-none p-4" style={{ zIndex: 'calc(var(--z-modal-completion, 5000000) + 10)' }}>
-          <div className="pointer-events-auto w-[90%] max-w-[320px] bg-emerald-600/95 text-white px-6 py-4 rounded-xl shadow-2xl border border-white/10 text-sm font-black text-center">
-            Ricetta aggiornata con successo!
-          </div>
-        </div>
-      )}
-
-      {showVisibleRemoveToast && (
-        <div className="fixed inset-0 flex items-center justify-center pointer-events-none p-4" style={{ zIndex: 'calc(var(--z-modal-completion, 5000000) + 10)' }}>
-          <div className="pointer-events-auto w-[90%] max-w-[320px] bg-slate-900/95 text-white px-6 py-4 rounded-xl shadow-2xl border border-white/10 text-sm font-black text-center">
-            Rimosso dalla lista visibile:<br/>
-            <span className="text-blue-300">{visibleRemovedItemName}</span>
-          </div>
-        </div>
-      )}
-
-      {showSplash && (
-        <div
-          className="fixed inset-0 flex items-center justify-center bg-white splash-overlay"
-          style={{ zIndex: 'var(--z-splash, 6000000)' }}
-          onClick={closeSplash}
-          onTouchEnd={closeSplash}
-        >
-          <div className="relative flex items-center justify-center">
-            <video
-              src="img/LiSA_movie.mp4"
-              className="splash-media"
-              autoPlay
-              muted
-              playsInline
-              onEnded={closeSplash}
-            />
-
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-              <div className="px-4 py-2 rounded-full bg-slate-900 text-white text-[10px] font-black uppercase tracking-[.2em] shadow-lg animate-splash-fade">
-                IA {aiEnabled ? "attiva" : "disattivata"} • Versione {VERSIONE_CHEF_SPESA}
-              </div>
-              <div className="px-3 py-1.5 rounded-full bg-slate-900/60 text-white/80 text-[9px] font-semibold tracking-wide animate-splash-tap-hint">
-                Tocca per continuare
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <div className="fixed bottom-2 left-1/2 -translate-x-1/2 pointer-events-none opacity-20 text-[8px] font-black uppercase text-slate-500" style={{ zIndex: 100 }}>
+        RitA v{VERSIONE_RITA}
+      </div>
     </>
   );
 };

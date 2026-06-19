@@ -1,6 +1,6 @@
 {
-  "appId": "it.sobrino.LiSA",
-  "appName": "LiSA",
+  "appId": "it.sobrino.RitA",
+  "appName": "RitA",
   "webDir": "dist",
   "server": {
     "androidScheme": "capacitor"

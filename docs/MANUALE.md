@@ -20,11 +20,14 @@
   - [Gestione Profilo e Licenze](#gestione-profilo-e-licenze)
   - [Backup e Ripristino Cloud](#backup-e-ripristino-cloud)
   - [Privacy e Sicurezza](#privacy-e-sicurezza-1)
+- [Novità e Notifiche](#novità-e-notifiche)
 - [Prossimi Sviluppi (Versione Premium)](#prossimi-sviluppi-versione-premium)
 - [Diagnostica AI](#diagnostica-ai)
 - [Azioni Rapide e Comandi Vocali](#azioni-rapide-e-comandi-vocali)
+- [Utilizzo a mani libere (Android Auto / Ok Google)](#utilizzo-a-mani-libere-android-auto--ok-google)
 - [Consigli ed esempi di utilizzo](#consigli-ed-esempi-di-utilizzo)
 - [FAQ / Risoluzione Problemi](#faq--risoluzione-problemi)
+- [Utilizzo dell'Intelligenza Artificiale](#utilizzo-dellintelligenza-artificiale)
 - [Sezione Segnaposti Immagini](#sezione-segnaposti-immagini)
 - [Appendice Tecnica](#appendice-tecnica)
 
@@ -47,7 +50,7 @@ L’interfaccia di LiSA è pensata per essere semplice e immediata. Ecco come or
 - Qui trovi il logo LiSA e il nome dell’app.
 - **Visualizzazione dinamica**: Quando selezioni un negozio che ha una carta fedeltà associata, il **logo della carta** apparirà direttamente nell'header. Questo ti permette di avere la tua tessera sempre a vista e pronta all'uso senza dover navigare tra i menu.
 - Sulla destra trovi i pulsanti rapidi per le impostazioni e per controllare lo stato del tuo account.
-- Se sei senza internet o ci sono novità, troverai dei piccoli avvisi proprio qui.
+- Se sei senza internet o ci sono novità, troverai dei piccoli avvisi proprio qui (toccandoli potrai accedere direttamente alla cronologia delle notifiche).
 
 > [INSERIRE SCREENSHOT: Header principale]
 
@@ -232,8 +235,18 @@ Per far sì che LiSA legga correttamente gli scontrini:
 Dalla sezione Impostazioni puoi personalizzare la tua esperienza:
 - **Gestione Reparti**: Aggiungi, rinomina o cambia l'ordine dei reparti per adattarli al tuo supermercato di fiducia.
 - **Libreria Prodotti**: Gestisci l'elenco dei prodotti che LiSA ha imparato a conoscere.
-- **Aspetto**: Cambia i colori dell'app o la dimensione dei testi per renderla più leggibile.
-- **Database**: Svuota la cronologia dei prezzi o i prodotti suggeriti se vuoi ricominciare da capo.
+- **Aspetto**: 
+  - **Colori e Tema**: Scegli tra tema chiaro, scuro o automatico e imposta il tuo colore preferito per l'interfaccia.
+  - **Icone dei Reparti**: Puoi attivare o disattivare la visualizzazione delle icone emoji accanto ai prodotti nella lista della spesa.
+  - **Intensità Sfondo**: Regola la trasparenza della filigrana di sfondo per migliorare la leggibilità.
+  - **Dimensione Carattere**: Personalizza la grandezza dei testi per un comfort visivo ottimale.
+- **Comportamento**:
+  - **Invio Vocale Automatico**: Se attivato, LiSA elaborerà il comando vocale non appena smetterai di parlare.
+  - **Attesa Invio**: (Disponibile se l'invio automatico è attivo) Regola i secondi di attesa dopo la fine del comando vocale prima che LiSA lo esegua. Utile per avere il tempo di annullare o controllare il testo.
+  - **Durata Suggerimenti**: Imposta per quanti secondi la finestra di suggerimento prodotti deve restare visibile sullo schermo prima di chiudersi da sola.
+- **AI (Intelligenza Artificiale)**: 
+  - Gestisci le modalità delle ricette, i canali social preferiti e le opzioni avanzate di riconoscimento tramite fotocamera.
+- **Database e Cronologia**: Svuota la cronologia dei prezzi o i prodotti suggeriti se vuoi ricominciare da capo.
 
 ---
 
@@ -249,6 +262,14 @@ Non rischiare di perdere la tua lista e la cronologia dei prezzi! LiSA offre un 
 
 ### Privacy e Sicurezza
 I tuoi dati della spesa sono privati. LiSA non condivide le tue abitudini di acquisto con terze parti per scopi pubblicitari. Le analisi AI vengono effettuate utilizzando protocolli sicuri.
+
+## Novità e Notifiche
+
+LiSA ti tiene sempre aggiornato sulle nuove funzionalità e ti fornisce consigli utili tramite un sistema di notifiche integrato:
+
+- **Avviso Nuove Notifiche**: Quando ci sono delle novità non ancora lette, apparirà un indicatore visivo (un pallino blu o un'icona a forma di campanella) nell'area dell'account o nella schermata dello stato licenza.
+- **Cronologia Notifiche**: Puoi consultare l'elenco completo delle comunicazioni passate selezionando la voce **"Novità e Notifiche"** dal menu Account.
+- **Dettaglio e Gestione**: Toccando una notifica potrai leggerne il contenuto completo. Puoi anche eliminare le notifiche che non ti interessano più per tenere pulita la tua bacheca.
 
 ---
 
@@ -297,6 +318,23 @@ LiSA permette di eseguire alcune operazioni comuni istantaneamente tramite coman
 
 Se hai selezionato un negozio con una carta fedeltà associata, il logo della carta appare nell'header dell'app. Oltre al click singolo per aprire la gestione carte, puoi usare queste scorciatoie:
 - **Doppio Click (o pressione prolungata)** sul logo: apre direttamente il codice a barre della carta a tutto schermo, pronto per la scansione in cassa.
+
+---
+
+## Utilizzo a mani libere (Android Auto / Ok Google)
+
+LiSA è progettata per essere utilizzata in totale sicurezza mentre guidi o hai le mani occupate, grazie alla profonda integrazione con l'Assistente Google.
+
+### Comandi Google Assistant
+Per evitare che Google Assistant confonda "LiSA" con un contatto della tua rubrica (es. Elisabetta), è importante usare la preposizione **"su"** o **"con"** LiSA.
+
+1. **Aggiunta diretta (La più efficace)**: *"Ok Google, aggiungi latte su LiSA"* oppure *"Ok Google, con LiSA aggiungi pane"*. 
+2. **Varianti supportate**: *"Ok Google, metti uova sulla lista di LiSA"*.
+3. **Apertura intelligente**: *"Ok Google, apri LiSA"*.
+
+### Feedback Vocale (Modalità Guida)
+Nelle **Impostazioni > Comportamento**, puoi attivare il **Feedback Vocale**. 
+Quando questa opzione è attiva, LiSA ti risponderà verbalmente ogni volta che aggiungi un prodotto (es: *"Ho aggiunto latte alla lista"*). Questo ti permette di avere la certezza che il comando sia stato recepito correttamente senza dover guardare lo schermo del telefono.
 
 ---
 
@@ -355,6 +393,29 @@ R: A volte l'intelligenza artificiale può interpretare la tua domanda come una 
 
 **D: Ho posto una domanda o fatto una richiesta a LiSA, ma sembra non succeda nulla o la risposta non è quella sperata.**
 R: L'intelligenza artificiale lavora meglio quando ha a disposizione dettagli e contesto. Se una richiesta è troppo corta o vaga, LiSA potrebbe non riuscire a interpretarla correttamente. Cerca di essere il più preciso possibile: invece di un generico *"Che tempo fa?"*, prova con *"Che tempo fa oggi a Roma per capire se devo andare a fare la spesa a piedi?"*. Più dettagli fornirai, più l'assistente sarà in grado di fornirti una risposta utile e pertinente.
+
+---
+
+## Utilizzo dell'Intelligenza Artificiale
+
+LiSA utilizza modelli di IA avanzati per comprendere le tue richieste in linguaggio naturale. Per ottenere i migliori risultati e capire come LiSA interpreta i tuoi messaggi, ecco alcune regole fondamentali:
+
+### Categorie di Riconoscimento
+Ogni frase che scrivi o detti viene classificata in una di queste quattro categorie:
+- **LISTA**: Usata per aggiungere prodotti alla spesa. Puoi scrivere elenchi semplici o frasi discorsive (es: "Aggiungi latte, pane e 2 pacchi di pasta").
+- **RICETTA**: Si attiva quando chiedi istruzioni di cucina. Per essere sicuro di attivarla, usa sempre la parola "Ricetta" (es: "Ricetta lasagne").
+- **ELIMINAZIONE**: Riconosce l'intenzione di togliere o spuntare prodotti. Usa verbi chiari come "togli", "elimina", "cancella" o "fatto" (es: "Togli il burro dalla lista").
+- **GENERICA**: Si attiva per domande, consigli o curiosità. Ora LiSA è in grado di rispondere anche a domande specifiche sui prodotti che hai già in lista (es: "Qual è il prodotto più calorico tra quelli segnati?" o "Cosa posso cucinare con quello che ho in lista?").
+
+### Regole di Precedenza e Conflitti
+1. **Comandi Rapidi**: Alcune frasi hanno la precedenza assoluta sull'IA per garantirti velocità. Ad esempio, "pulisci presi", "riduci reparti" o "mostra carta [nome]" vengono eseguiti istantaneamente.
+2. **Conflitto Aggiunta/Rimozione**: Se in una stessa frase chiedi di aggiungere e togliere prodotti contemporaneamente (es: "aggiungi latte e togli pane"), LiSA segnalerà un **Comando Ambiguo**. Per sicurezza, ti chiederà di inserire un'operazione alla volta.
+3. **Comando "Mostra"**: Se chiedi di mostrare una carta o tessera fedeltà, LiSA cercherà sia tra i nomi che hai dato alle carte sia tra i nomi dei negozi associati. Se non trova nulla e la frase è ambigua, ti avviserà del mancato riconoscimento.
+
+### Consigli Pratici
+- **Sii specifico**: Più dettagli fornisci (marche, pesi, note), meglio LiSA saprà organizzare la tua lista.
+- **Una cosa alla volta**: Evita di mischiare domande generiche e comandi di lista nello stesso messaggio.
+- **Controlla la Lista**: Quando fai domande sulla lista ("Cosa posso cucinare con i prodotti in elenco?"), assicurati che la lista non sia vuota, altrimenti LiSA ti risponderà che non ha dati da analizzare.
 
 ---
 

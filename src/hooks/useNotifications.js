@@ -3,10 +3,10 @@ import { useState, useEffect, useCallback } from 'react';
 import * as storage from '../utils/storage';
 import { CapacitorHttp } from '@capacitor/core';
 
-const NOTIFICATIONS_URL = "https://www.sobrino.it/LiSA/notifiche.md";
-const STORAGE_KEY_LAST_ID = "lisa_last_notification_id";
-const STORAGE_KEY_FIRST_VERSION = "lisa_first_installed_version";
-const STORAGE_KEY_DELETED_IDS = "lisa_deleted_notification_ids";
+const NOTIFICATIONS_URL = "https://www.sobrino.it/RitA/notifiche.md";
+const STORAGE_KEY_LAST_ID = "rita_last_notification_id";
+const STORAGE_KEY_FIRST_VERSION = "rita_first_installed_version";
+const STORAGE_KEY_DELETED_IDS = "rita_deleted_notification_ids";
 
 export const useNotifications = (isOnline, appVersion) => {
   const [allNotifications, setAllNotifications] = useState([]);
@@ -45,83 +45,9 @@ export const useNotifications = (isOnline, appVersion) => {
   }, [appVersion]);
 
   const checkNotifications = useCallback(async () => {
-    if (!isOnline || !firstVersion) return;
-    try {
-      const url = `${NOTIFICATIONS_URL}?t=${Date.now()}`;
-      let text = "";
-
-      try {
-        if (CapacitorHttp) {
-          const options = { url };
-          const response = await CapacitorHttp.get(options);
-          if (response.status === 200) {
-            text = response.data;
-          }
-        }
-      } catch (e) {}
-
-      if (!text) {
-        const response = await fetch(url);
-        if (!response.ok) return;
-        text = await response.text();
-      }
-
-      if (!text || typeof text !== 'string') return;
-      
-      const lines = text.split('\n').filter(line => line.trim() && line.includes('|'));
-      
-      if (lines.length === 0) return;
-
-      const currentVersionInt = parseInt(appVersion, 10) || 0;
-
-      const notifications = lines.map(line => {
-        const parts = line.split('|');
-        if (parts.length < 4) return null;
-        
-        const id = parseInt(parts[0].trim(), 10);
-        const date = parts[1].trim();
-        const version = parseInt(parts[2].trim(), 10);
-        const content = parts.slice(3).join('|').trim();
-
-        // Una notifica è valida se:
-        // 1. Non è stata eliminata manualmente
-        // 2. (La sua versione è >= alla prima versione installata) OPPURE (è la versione speciale 99999999)
-        const isFromFuture = version >= firstVersion || version === 99999999;
-        const isDeleted = deletedIds.includes(id);
-
-        if (isDeleted || !isFromFuture) return null;
-
-        return {
-          id,
-          date,
-          version,
-          content,
-          isPertinent: currentVersionInt < version
-        };
-      }).filter(n => n !== null && !isNaN(n.id) && !isNaN(n.version));
-
-      if (notifications.length === 0) {
-        setAllNotifications([]);
-        return;
-      }
-
-      notifications.sort((a, b) => b.id - a.id);
-      setAllNotifications(notifications);
-
-      const storedId = parseInt(storage.getItemSync(STORAGE_KEY_LAST_ID) || "0", 10);
-      
-      const pertinentNotifications = notifications.filter(n => n.isPertinent);
-      if (pertinentNotifications.length > 0) {
-        const latest = pertinentNotifications[0];
-        if (latest.id > storedId) {
-          setNotification(latest);
-          setShowNotification(true);
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching notifications:", error);
-    }
-  }, [isOnline, appVersion, firstVersion, deletedIds]);
+    // Disabilitato fetch esterno (CORS / No-internet policy)
+    setAllNotifications([]);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(checkNotifications, 3000);
@@ -151,6 +77,17 @@ export const useNotifications = (isOnline, appVersion) => {
     setShowNotification(true);
   };
 
+  const markAllAsRead = async () => {
+    if (allNotifications.length > 0) {
+      const latestId = allNotifications[0].id;
+      const storedId = parseInt(storage.getItemSync(STORAGE_KEY_LAST_ID) || "0", 10);
+      if (latestId > storedId) {
+        await storage.setItem(STORAGE_KEY_LAST_ID, latestId.toString());
+        setLastSeenId(latestId);
+      }
+    }
+  };
+
   return {
     allNotifications,
     notification,
@@ -160,6 +97,7 @@ export const useNotifications = (isOnline, appVersion) => {
     deleteNotification,
     showSpecificNotification,
     lastSeenId,
+    markAllAsRead,
     refreshNotifications: checkNotifications
   };
 };

@@ -1,11 +1,11 @@
 
-export const AI_QUOTA_TROUBLESHOOTING_URL = "https://www.sobrino.it/LiSA/gemini-quota-troubleshooting-lisa.html";
+export const AI_QUOTA_TROUBLESHOOTING_URL = "https://www.sobrino.it/RitA/gemini-quota-troubleshooting-rita.html";
 export const AI_MIN_REQUEST_GAP_MS = 3200;
 export const AI_QUOTA_BACKOFF_MS = 12000;
-export const AI_TEXT_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
-export const AI_RICH_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+export const AI_TEXT_MODELS = ["gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-1.5-flash"];
+export const AI_RICH_MODELS = ["gemini-3.5-flash", "gemini-3.1-pro-preview", "gemini-1.5-flash"];
 
-const AI_DIAGNOSTICS_STORAGE_KEY = "lisa_ai_diagnostics_v1";
+const AI_DIAGNOSTICS_STORAGE_KEY = "rita_ai_diagnostics_v1";
 const AI_DIAGNOSTICS_MAX_ENTRIES = 80;
 const AI_DIAGNOSTICS_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -58,36 +58,9 @@ export function getAiUsageStatsToday() {
 
   const stats = {
     total: todayEntries.filter(e => e.phase === 'attempt').length,
-    list: todayEntries.filter(e => e.phase === 'attempt' && (e.taskType === 'list' || e.taskType === 'vision')).length,
-    recipe: todayEntries.filter(e => e.phase === 'attempt' && e.taskType === 'recipe').length,
-    generic: todayEntries.filter(e => e.phase === 'attempt' && e.taskType === 'generic').length,
-    receipts: todayEntries.filter(e => e.phase === 'attempt' && e.taskType === 'receipt').length,
-    scaffali: 0,
-    receiptProducts: 0
+    parking: todayEntries.filter(e => e.phase === 'attempt' && e.taskType === 'vision').length,
+    generic: todayEntries.filter(e => e.phase === 'attempt' && e.taskType === 'generic').length
   };
-
-  // Calcola statistiche dettagliate dai successi
-  todayEntries.forEach(e => {
-    if (e.phase === 'success') {
-      // Scontrini da ELABORAZIONE IMMAGINI (vision)
-      if (e.taskType === 'vision' && e.imageType === 'scontrino') {
-        stats.receipts++;
-      }
-      
-      // Scaffali da ELABORAZIONE IMMAGINI (vision)
-      if (e.taskType === 'vision' && e.imageType === 'scaffale') {
-        stats.scaffali++;
-      }
-
-      // Prodotti estratti (sia da scontrini che da scaffali)
-      if ((e.taskType === 'receipt' || e.taskType === 'vision') && e.itemCount) {
-        // Solo se è un tipo che estrae prodotti
-        if (e.taskType === 'receipt' || e.imageType === 'scontrino' || e.imageType === 'scaffale') {
-          stats.receiptProducts += e.itemCount;
-        }
-      }
-    }
-  });
 
   return stats;
 }

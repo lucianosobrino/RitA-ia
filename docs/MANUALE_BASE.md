@@ -16,6 +16,8 @@ Questa guida illustra le funzionalità di LiSA utilizzabili senza l'ausilio dell
   - [Gestione Profilo e Licenze](#gestione-profilo-e-licenze)
   - [Backup e Ripristino Cloud](#backup-e-ripristino-cloud)
   - [Privacy e Sicurezza](#privacy-e-sicurezza)
+- [Novità e Notifiche](#novità-e-notifiche)
+- [Utilizzo a mani libere (Android Auto / Ok Google)](#utilizzo-a-mani-libere-android-auto--ok-google)
 - [Consigli ed esempi di utilizzo](#consigli-ed-esempi-di-utilizzo)
 - [FAQ / Risoluzione Problemi](#faq--risoluzione-problemi)
 - [Prossimi Sviluppi (Versione Premium)](#prossimi-sviluppi-versione-premium)
@@ -99,8 +101,17 @@ Cerca negozi vicini tramite GPS e salva i tuoi preferiti con la stella ⭐.
 #### 💳 Carte Fedeltà
 Memorizza tutte le tue tessere scansionando il codice a barre.
 
-#### 🎨 Aspetto e Tema
-Regola la dimensione del carattere, il colore dell'app (Blu, Verde, ecc.) e scegli tra tema Chiaro o Scuro.
+#### 🎨 Aspetto
+Personalizza l'estetica dell'app scegliendo tra tema Chiaro, Scuro o Automatico e impostando il tuo colore principale preferito.
+- **Icone dei Reparti**: Attiva o disattiva la visualizzazione delle icone emoji nella lista.
+- **Intensità Sfondo**: Regola la trasparenza della filigrana di sfondo.
+- **Dimensione Carattere**: Cambia la grandezza dei testi per una migliore leggibilità.
+
+#### ⚙️ Comportamento
+Gestisci le opzioni di interazione con l'app:
+- **Invio Vocale Automatico**: Elabora il comando vocale non appena smetti di parlare.
+- **Attesa Invio**: (Se l'invio automatico è attivo) Imposta i secondi di pausa dopo il comando vocale prima che venga eseguito.
+- **Durata Suggerimenti**: Regola per quanto tempo la finestra dei suggerimenti prodotti rimane visibile.
 
 ---
 
@@ -111,11 +122,36 @@ Visualizza il tuo stato piano e aggiorna le informazioni del profilo.
 
 #### Backup e Ripristino Cloud
 - **Sicurezza**: Backup crittografati in AES-256.
-- **Crea Backup**: Salva lista, ricette manuali, negozi e carte sul cloud.
+- **Crea Backup**: Salva i tuoi dati sul cloud in qualunque momento.
 - **Ripristina**: Recupera i tuoi dati in caso di cambio telefono.
 
 #### Privacy e Sicurezza
 Link rapidi alla **Privacy Policy**, informativa fotocamera e richiesta di cancellazione account.
+
+---
+
+## Novità e Notifiche
+
+LiSA ti tiene sempre aggiornato sulle nuove funzionalità e ti fornisce consigli utili tramite un sistema di notifiche integrato:
+
+- **Avviso Nuove Notifiche**: Quando ci sono novità non lette, vedrai un indicatore (un pallino blu o un'icona a forma di campanella) nell'area account.
+- **Cronologia Notifiche**: Accedi all'elenco completo dal menu Account voce **"Novità e Notifiche"**.
+- **Dettaglio e Gestione**: Tocca una notifica per leggerla o eliminarla.
+
+---
+
+## Utilizzo a mani libere (Android Auto / Ok Google)
+
+LiSA può essere utilizzata in totale sicurezza mentre guidi o hai le mani occupate grazie all'integrazione con l'Assistente Google.
+
+### Comandi Google Assistant
+Per i migliori risultati, usa la preposizione **"su"** LiSA:
+- *"Ok Google, aggiungi latte su LiSA"*
+- *"Ok Google, con LiSA aggiungi pane"*
+
+### Feedback Vocale
+Nelle **Impostazioni > Comportamento**, puoi attivare il **Feedback Vocale**. 
+Se attivo, LiSA confermerà verbalmente ogni prodotto aggiunto (es: *"Ho aggiunto latte alla lista"*), permettendoti di non dover guardare lo schermo.
 
 ---
 

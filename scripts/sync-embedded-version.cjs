@@ -12,18 +12,18 @@ if (!version) {
 
 const indexHtml = fs.readFileSync(indexFile, "utf8");
 
-if (!/window\.__LISA_VERSION_DEFAULT\s*=\s*'[^']*';/.test(indexHtml)) {
-  throw new Error("Could not find window.__LISA_VERSION_DEFAULT assignment in dist/index.html");
+if (!/window\.__RITA_VERSION_DEFAULT\s*=\s*'[^']*';/.test(indexHtml)) {
+  throw new Error("Could not find window.__RITA_VERSION_DEFAULT assignment in dist/index.html");
 }
 
 const updated = indexHtml.replace(
-  /(window\.__LISA_VERSION_DEFAULT\s*=\s*')[^']*(';)/,
+  /(window\.__RITA_VERSION_DEFAULT\s*=\s*')[^']*(';)/,
   `$1${version}$2`
 );
 
 if (updated !== indexHtml) {
   fs.writeFileSync(indexFile, updated, "utf8");
-  console.log(`[sync:embedded-version] Updated __LISA_VERSION_DEFAULT to ${version}`);
+  console.log(`[sync:embedded-version] Updated __RITA_VERSION_DEFAULT to ${version}`);
 } else {
-  console.log(`[sync:embedded-version] __LISA_VERSION_DEFAULT already ${version}`);
+  console.log(`[sync:embedded-version] __RITA_VERSION_DEFAULT already ${version}`);
 }

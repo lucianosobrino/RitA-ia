@@ -1,13 +1,13 @@
-let receiptPhotoDbPromise = null;
+let parkingPhotoDbPromise = null;
 
-export const openReceiptPhotoDb = () => {
-  if (receiptPhotoDbPromise) return receiptPhotoDbPromise;
-  receiptPhotoDbPromise = new Promise((resolve, reject) => {
+export const openParkingPhotoDb = () => {
+  if (parkingPhotoDbPromise) return parkingPhotoDbPromise;
+  parkingPhotoDbPromise = new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
       reject(new Error("IndexedDB non disponibile"));
       return;
     }
-    const request = indexedDB.open("lisa_receipt_photos_db", 1);
+    const request = indexedDB.open("rita_parking_photos_db", 1);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains("photos")) {
@@ -17,12 +17,12 @@ export const openReceiptPhotoDb = () => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error || new Error("Errore apertura DB foto"));
   });
-  return receiptPhotoDbPromise;
+  return parkingPhotoDbPromise;
 };
 
-export const saveReceiptPhotoToDb = async (recordId, dataUrl, extraFields = {}) => {
+export const saveParkingPhotoToDb = async (recordId, dataUrl, extraFields = {}) => {
   if (!recordId || !dataUrl) return;
-  const db = await openReceiptPhotoDb();
+  const db = await openParkingPhotoDb();
   await new Promise((resolve, reject) => {
     const tx = db.transaction("photos", "readwrite");
     tx.objectStore("photos").put({ 
@@ -37,7 +37,7 @@ export const saveReceiptPhotoToDb = async (recordId, dataUrl, extraFields = {}) 
 };
 
 export const listAllPhotos = async () => {
-  const db = await openReceiptPhotoDb();
+  const db = await openParkingPhotoDb();
   return await new Promise((resolve, reject) => {
     const tx = db.transaction("photos", "readonly");
     const req = tx.objectStore("photos").getAll();
@@ -48,7 +48,7 @@ export const listAllPhotos = async () => {
 
 export const updatePhotoStatus = async (recordId, fields = {}) => {
   if (!recordId) return;
-  const db = await openReceiptPhotoDb();
+  const db = await openParkingPhotoDb();
   await new Promise((resolve, reject) => {
     const tx = db.transaction("photos", "readwrite");
     const store = tx.objectStore("photos");
@@ -72,9 +72,9 @@ export const updatePhotoStatus = async (recordId, fields = {}) => {
   });
 };
 
-export const loadReceiptPhotoFromDb = async (recordId) => {
+export const loadParkingPhotoFromDb = async (recordId) => {
   if (!recordId) return "";
-  const db = await openReceiptPhotoDb();
+  const db = await openParkingPhotoDb();
   return await new Promise((resolve, reject) => {
     const tx = db.transaction("photos", "readonly");
     const req = tx.objectStore("photos").get(String(recordId));
@@ -83,9 +83,9 @@ export const loadReceiptPhotoFromDb = async (recordId) => {
   });
 };
 
-export const deleteReceiptPhotoFromDb = async (recordId) => {
+export const deleteParkingPhotoFromDb = async (recordId) => {
   if (!recordId) return;
-  const db = await openReceiptPhotoDb();
+  const db = await openParkingPhotoDb();
   await new Promise((resolve, reject) => {
     const tx = db.transaction("photos", "readwrite");
     tx.objectStore("photos").delete(String(recordId));
@@ -94,13 +94,13 @@ export const deleteReceiptPhotoFromDb = async (recordId) => {
   });
 };
 
-export const stripReceiptPhotoFromRecord = (record) => {
+export const stripParkingPhotoFromRecord = (record) => {
   if (!record || typeof record !== "object") return record;
-  const inlinePhoto = String(record?.receiptPhotoDataUrl || "").trim();
+  const inlinePhoto = String(record?.photoDataUrl || "").trim();
   const hasInlinePhoto = inlinePhoto.startsWith("data:image/");
-  const { receiptPhotoDataUrl, ...rest } = record;
-  if (hasInlinePhoto || rest?.hasReceiptPhoto) {
-    return { ...rest, hasReceiptPhoto: true };
+  const { photoDataUrl, ...rest } = record;
+  if (hasInlinePhoto || rest?.hasPhoto) {
+    return { ...rest, hasPhoto: true };
   }
   return rest;
 };

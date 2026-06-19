@@ -3,15 +3,15 @@
 
     <application
         android:allowBackup="true"
-        android:icon="@mipmap/lisa_launcher"
+        android:icon="@mipmap/rita_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/lisa_launcher_round"
+        android:roundIcon="@mipmap/rita_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
-            android:name=".MainActivity"
+            android:name="it.sobrino.RitA.MainActivity"
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
@@ -21,6 +21,8 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
 
         </activity>
 
@@ -40,4 +42,13 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <queries>
+        <package android:name="net.easypark.android" />
+        <package android:name="net.pluservice.myCicero" />
+        <package android:name="uk.co.novaware.telepass.android" />
+        <package android:name="it.xaos.android.parkappy" />
+        <package android:name="com.atono.dropticket" />
+    </queries>
 </manifest>

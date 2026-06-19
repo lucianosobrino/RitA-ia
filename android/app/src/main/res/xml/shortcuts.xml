@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Capacità di aggiungere prodotti alla lista -->
+    <capability android:name="actions.intent.ADD_ITEM_TO_LIST">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="it.sobrino.RitA"
+            android:targetClass="it.sobrino.RitA.MainActivity">
+            <parameter
+                android:name="itemList.name"
+                android:key="addItem"/>
+        </intent>
+    </capability>
+
+    <!-- Scorciatoia statica per aiutare l'assistente a riconoscere il nome RitA -->
+    <shortcut
+        android:shortcutId="add_item_to_list_shortcut"
+        android:shortcutShortLabel="@string/shortcut_add_item"
+        android:enabled="true">
+        <capability-binding android:key="actions.intent.ADD_ITEM_TO_LIST">
+            <parameter-binding
+                android:key="itemList.name"
+                android:value="prodotto"/>
+        </capability-binding>
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="it.sobrino.RitA"
+            android:targetClass="it.sobrino.RitA.MainActivity"
+            android:data="it.sobrino.rita://app/addItem" />
+    </shortcut>
+
+    <!-- Capacità di aprire l'app su una funzione specifica (es. voce) -->
+    <capability android:name="actions.intent.OPEN_APP_FEATURE">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="it.sobrino.RitA"
+            android:targetClass="it.sobrino.RitA.MainActivity">
+            <parameter
+                android:name="feature"
+                android:key="feature"/>
+        </intent>
+    </capability>
+</shortcuts>

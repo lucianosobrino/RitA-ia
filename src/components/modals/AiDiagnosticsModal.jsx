@@ -28,10 +28,10 @@ const AiDiagnosticsModal = ({ onClose, refreshToken, renderModalCloseButton }) =
 
   return ReactDOM.createPortal(
     <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[var(--z-modal-base,3000000)] flex items-center justify-center p-4">
-      <div className="lisa-surface rounded-[2.5rem] w-full max-w-lg p-6 shadow-2xl flex flex-col max-h-[85vh]">
+      <div className="rita-surface bg-white border border-slate-200 rounded-[2.5rem] w-full max-w-lg p-6 shadow-2xl flex flex-col max-h-[85vh]">
         <div className="flex justify-between items-center mb-4">
           <div className="flex flex-col">
-            <h3 className="text-sm font-black uppercase tracking-tight text-inherit">
+            <h3 className="text-sm font-black uppercase tracking-tight text-slate-800">
               Log Attività IA
             </h3>
             <span className="text-[10px] font-bold text-blue-500 uppercase">Diagnostica di sistema</span>
@@ -39,7 +39,7 @@ const AiDiagnosticsModal = ({ onClose, refreshToken, renderModalCloseButton }) =
           {typeof renderModalCloseButton === 'function' && renderModalCloseButton(onClose)}
         </div>
 
-        <div className="flex-1 overflow-y-auto mb-4 bg-slate-500/5 border border-slate-200/10 rounded-2xl p-4 font-mono text-[10px] text-inherit space-y-2">
+        <div className="flex-1 overflow-y-auto mb-4 bg-slate-50 rounded-2xl p-4 font-mono text-[10px] text-slate-600 space-y-2 border border-slate-100">
           {entries.length === 0 ? (
             <div className="text-slate-500 italic text-center py-4">Nessun log disponibile.</div>
           ) : (
@@ -53,6 +53,11 @@ const AiDiagnosticsModal = ({ onClose, refreshToken, renderModalCloseButton }) =
                   {entry.error && <span className="text-rose-500 font-bold">Error: {entry.error} </span>}
                   {entry.message && <span>{entry.message}</span>}
                   {entry.query && <span className="text-amber-500 italic">Query: {entry.query} </span>}
+                  {entry.responseText && (
+                    <div className="mt-1 p-2 bg-emerald-500/5 rounded border border-emerald-500/10 text-emerald-600 italic">
+                      RITA RISPONDE: {entry.responseText}
+                    </div>
+                  )}
                 </div>
               </div>
             ))
@@ -62,19 +67,19 @@ const AiDiagnosticsModal = ({ onClose, refreshToken, renderModalCloseButton }) =
         <div className="flex gap-2">
           <button
             onClick={handleCopyLog}
-            className="flex-1 bg-slate-500/10 text-inherit rounded-2xl py-3 text-[11px] font-black uppercase active:scale-95 transition-transform"
+            className="flex-1 bg-slate-100 text-slate-600 rounded-2xl py-3 text-[11px] font-black uppercase active:scale-95 transition-transform"
           >
             Copia Log
           </button>
           <button
             onClick={handleClearLog}
-            className="flex-1 bg-rose-500/10 text-rose-500 rounded-2xl py-3 text-[11px] font-black uppercase active:scale-95 transition-transform"
+            className="flex-1 bg-rose-50 text-rose-500 rounded-2xl py-3 text-[11px] font-black uppercase active:scale-95 transition-transform"
           >
             Cancella
           </button>
           <button
             onClick={onClose}
-            className="flex-1 bg-slate-900 text-white rounded-2xl py-3 text-[11px] font-black uppercase active:scale-95 transition-transform"
+            className="flex-1 bg-slate-800 text-white rounded-2xl py-3 text-[11px] font-black uppercase active:scale-95 transition-transform"
           >
             Chiudi
           </button>

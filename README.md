@@ -1,15 +1,17 @@
-# LiSA - Lista Spesa Assistita
+# RitA - Assistente Intelligente per il Parcheggio
 
-**LiSA** è un'applicazione React/Capacitor per la gestione avanzata della lista della spesa, con supporto per reparti, ricette, negozi, tessere fedeltà, suggerimenti AI e backup cloud. Progettata per funzionare come app mobile (Android).
+**RitA** è un'applicazione React/Capacitor per la gestione intelligente del parcheggio con assistente vocale AI integrato. Supporta geolocalizzazione, integrazione con app parcheggio (EasyPark, Telepass, MooneyGo, ParkAppy, DropTicket) e cronologia completa. Progettata per funzionare come app mobile (Android).
 
 ## Funzionalità principali
 
-- **Lista della spesa intelligente**: aggiunta rapida prodotti, gestione reparti, spunta, ordinamento e suggerimenti.
-- **Ricette e AI**: ricerca, salvataggio e aggiunta ingredienti da ricette, suggerimenti pratici tramite AI (Gemini).
-- **Gestione negozi e tessere**: salvataggio negozi preferiti, carte fedeltà, barcode, gestione geolocalizzazione.
-- **Personalizzazione**: temi, font, colori, modalità social, backup/ripristino dati, esportazione/importazione.
-- **Modalità offline**: funziona anche senza connessione, con sincronizzazione dati locale.
-- **Sicurezza**: autenticazione, gestione licenze, backup cloud, privacy.
+- **Assistente vocale AI**: comandi e risposte via voce (text-to-speech e speech recognition).
+- **Integrazione app parcheggio**: accesso rapido a EasyPark, Telepass, MooneyGo, ParkAppy, DropTicket direttamente dall'app.
+- **Geolocalizzazione**: salvataggio automatico posizione parcheggio, geocodifica indirizzi.
+- **Cronologia parcheggi**: traccia completa dei tuoi parcheggi con date, orari e posizioni.
+- **Gestione mezzi**: salvataggio multipli mezzi (auto, moto, bici) con dettagli personalizzati.
+- **Appunti intelligenti**: salva note sul parcheggio, zone critiche e preferenze locali.
+- **Modalità offline**: consulta cronologia e dettagli anche senza connessione.
+- **Personalizzazione**: temi, font, colori e preferenze AI personalizzate.
 
 ## Struttura del progetto
 
@@ -42,7 +44,7 @@
 
 4. **Build Android**
    ```sh
-   npm run android:build
+   npm run build && npm run sync:embedded-version && npx cap sync android && cd android && gradlew.bat assembleDebug
    ```
 
 ## Stack tecnologico
@@ -55,14 +57,16 @@
 
 ## Personalizzazione e AI
 
-- Attiva/disattiva AI e scegli il modello Gemini dalle impostazioni.
-- Personalizza reparti, categorie, temi, font e colori.
-- Gestisci backup, esporta/importa dati, ripristina ricette e negozi.
+- Configura chiave API Gemini per attivare l'assistente AI avanzato.
+- Personalizza comportamento assistente, scegli voce e velocità text-to-speech.
+- Salva preferenze per app parcheggio (associa app a zone geografiche).
+- Gestisci cronologia e appunti, esporta dati parcheggi.
 
 ## Sicurezza e privacy
 
-- Autenticazione utente, gestione licenze e backup cloud.
-- Privacy policy disponibile in app e su [sito ufficiale](https://www.sobrino.it/LiSA/privacy-policy.html).
+- Crittografia dati locali, nessun tracciamento intrusivo.
+- Privacy policy disponibile in app.
+- Dati di geolocalizzazione memorizzati solo localmente sul dispositivo.
 
 ## Contribuire
 

@@ -1,508 +1,172 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
-import { useShoppingList } from "./hooks/useShoppingList";
-import {
-  normalizeStoreEntry,
-  mergeStoreEntry,
-  hasLoyaltyCardData,
-  DEFAULT_CARD_LIBRARY_ENTRIES,
-  normalizeBarcodeFormatValue,
-  loyaltyCardIdentityKey,
-  loyaltyCardEntryScore,
-  getBestMatchingStandaloneLoyaltyCard,
-  loyaltyCardPatchFromStore,
-} from "./utils/storeUtils";
-import {
-  useAuth,
-  getNativeBiometricPlugin,
-  hasPaidSubscription,
-} from "./hooks/useAuth";
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useViewport } from "./hooks/useViewport";
-import { useDragAndDrop } from "./hooks/useDragAndDrop";
-import { useGeolocation } from "./hooks/useGeolocation";
 import { useGemini } from "./hooks/useGemini";
 import { useAiUI } from "./hooks/useAiUI";
 import { useAiProcessor } from "./hooks/useAiProcessor";
+import { useTextToSpeech } from "./hooks/useTextToSpeech";
+import { useSpeechRecognition } from "./hooks/useSpeechRecognition";
+import { useAssistant } from "./hooks/useAssistant";
+import { useGeolocation } from "./hooks/useGeolocation";
+import { geocodeAddress } from "./utils/geoUtils";
+import { DEFAULT_AI_SYSTEM_PROMPT } from "./utils/aiPrompt";
+import { PARKING_APPS } from "./utils/parkingApps";
+import { AppLauncher } from '@capacitor/app-launcher';
 import * as storage from "./utils/storage";
-import * as formatting from "./utils/formatting";
+import { appendAiDiagnosticEntry } from "./utils/aiUtils";
 import Header from "./components/Header";
 import InputArea from "./components/InputArea";
-import WaitingList from "./components/WaitingList";
-import ProductList from "./components/ProductList";
 import KeysModal from "./components/modals/KeysModal";
-import StoreLoyaltyManagerModal from "./components/modals/StoreLoyaltyManagerModal";
-import CategoryManagerModal from "./components/modals/CategoryManagerModal";
-import ProductManagerModal from "./components/modals/ProductManagerModal";
-import { useProductLibrary } from "./hooks/useProductLibrary";
-import ChangelogModal from "./components/modals/ChangelogModal";
 import NotificationModal from "./components/modals/NotificationModal";
 import NotificationsHistoryModal from "./components/modals/NotificationsHistoryModal";
 import { useNotifications } from "./hooks/useNotifications";
-import ReceiptManager from "./components/ReceiptManager";
 import ErrorModal from "./components/modals/ErrorModal";
-import LicenseStatusModal from "./components/modals/LicenseStatusModal";
-import BackupRestoreModal from "./components/modals/BackupRestoreModal";
-import RenameCategoryModal from "./components/modals/RenameCategoryModal";
-import DeleteCategoryConfirmModal from "./components/modals/DeleteCategoryConfirmModal";
-import StoreDetailModal from "./components/modals/StoreDetailModal";
-import LogoCropModal from "./components/modals/LogoCropModal";
-import AddLoyaltyCardModal from "./components/modals/AddLoyaltyCardModal";
-import LinkCardChoiceModal from "./components/modals/LinkCardChoiceModal";
-import CategoryWizardModal from "./components/modals/CategoryWizardModal";
-import AiRecipeModal from "./components/modals/AiRecipeModal";
-import SocialDeleteModal from "./components/modals/SocialDeleteModal";
-import ListItemEditModal from "./components/modals/ListItemEditModal";
-import DeleteModal from "./components/modals/DeleteModal";
-import RegisterLoyaltyCardModal from "./components/modals/RegisterLoyaltyCardModal";
-import GenericConfirmModal from "./components/modals/GenericConfirmModal";
-import ProductPriceModal from "./components/modals/ProductPriceModal";
-import ArchiveModal from "./components/modals/ArchiveModal";
-import ChannelsModal from "./components/modals/ChannelsModal";
-import GenericResponseModal from "./components/modals/GenericResponseModal";
 import ApiKeyGuideModal from "./components/modals/ApiKeyGuideModal";
-import RecipeConfirmModal from "./components/modals/RecipeConfirmModal";
-import SaveRecipeConfirmModal from "./components/modals/SaveRecipeConfirmModal";
-import SaveAppuntoModal from "./components/modals/SaveAppuntoModal";
 import AiDiagnosticsModal from "./components/modals/AiDiagnosticsModal";
-import PricesModal from "./components/modals/PricesModal";
-import ReceiptAnalysisResultModal from "./components/modals/ReceiptAnalysisResultModal";
-import { useReceipts } from "./hooks/useReceipts";
-import { useLoyalty } from "./hooks/useLoyalty";
-import ShoppingStoreModal from "./components/modals/ShoppingStoreModal";
-import ConfirmDeleteFavoriteStoreModal from "./components/modals/ConfirmDeleteFavoriteStoreModal";
-import ConfirmDeleteLoyaltyCardModal from "./components/modals/ConfirmDeleteLoyaltyCardModal";
-import ActiveCardsModal from "./components/modals/ActiveCardsModal";
-import AuthGate from "./components/auth/AuthGate";
+import GenericResponseModal from "./components/modals/GenericResponseModal";
+import SaveAppuntoModal from "./components/modals/SaveAppuntoModal";
 import FeedbackOverlay from "./components/layout/FeedbackOverlay";
 import OfflineBanner from "./components/layout/OfflineBanner";
-import PresentationModal from "./components/modals/PresentationModal";
 import HelpOverlay from "./components/layout/HelpOverlay";
-import {
-  normalizeForProductMatch,
-  scoreProductMatch,
-  getPriceHistoryForProduct,
-} from "./utils/productUtils";
-import {
-  putStoreMedia,
-  deleteStoreMedia,
-  buildStoreMediaKey,
-} from "./utils/storeMediaDb";
-import {
-  AI_QUOTA_TROUBLESHOOTING_URL,
-  AI_MIN_REQUEST_GAP_MS,
-  AI_QUOTA_BACKOFF_MS,
-  AI_TEXT_MODELS,
-  AI_RICH_MODELS,
-  isAiQuotaOrRateLimitError,
-  isAiInvalidKeyError,
-  parseAiRetryDelayMs,
-  buildGeminiRequestUrl,
-  getGeminiModelChain,
-  waitForAiSlot,
-  buildAiCommunicationErrorMessage,
-  readAiDiagnosticsEntries,
-  appendAiDiagnosticEntry,
-} from "./utils/aiUtils";
-
-import { sortStoreListByMode } from "./utils/geoUtils";
-import {
-  isNativeCapacitor,
-  isNativeCapacitorRuntime,
-  isAndroidCapacitor,
-  openAndroidAppSettings,
-  copyToClipboard,
-} from "./utils/capacitorUtils";
-import {
-  fileToBase64Data,
-  fileToDataUrl,
-  fileToResizedDataUrl,
-  fileToCardAreaDataUrl,
-  fileToThumbnailDataUrl,
-} from "./utils/fileUtils";
-import {
-  saveReceiptPhotoToDb,
-  loadReceiptPhotoFromDb,
-  deleteReceiptPhotoFromDb,
-  stripReceiptPhotoFromRecord,
-} from "./utils/photoDb";
-import ReactDOM from "react-dom";
-
-export const CATEGORIES = [
-  { id: "Frutta/Verdura", name: "Frutta/Verdura", icon: "🍎" },
-  { id: "Frigorifero", name: "Frigorifero", icon: "❄️" },
-  { id: "Macelleria", name: "Macelleria", icon: "🥩" },
-  { id: "Gastronomia", name: "Gastronomia", icon: "🧀" },
-  { id: "Pescheria", name: "Pescheria", icon: "🐟" },
-  { id: "Forno/Panificati", name: "Forno/Panificati", icon: "🍞" },
-  { id: "Dispensa", name: "Dispensa", icon: "🥫" },
-  { id: "Bevande", name: "Bevande", icon: "🥤" },
-  { id: "Casa/Igiene", name: "Casa/Igiene", icon: "🧼" },
-  { id: "Surgelati", name: "Surgelati", icon: "🧊" },
-  { id: "Altro", name: "Altro", icon: "📦" },
-];
-
-// Compatibilità crittografia universale
-// CryptoJS è ora fornito come variabile globale dal CDN in index.html
-// Compatibilità crittografia universale
-// File removed: non-definitive restore point
-const DEBUG_RUNTIME = (() => {
-  try {
-    // Debug esplicito: non abilitarlo automaticamente su localhost.
-    return window.localStorage?.getItem("lisa_debug_runtime") === "1";
-  } catch {
-    return false;
-  }
-})();
-
-const originalConsoleLog = console.log.bind(console);
-const originalConsoleError = console.error.bind(console);
-
-if (!DEBUG_RUNTIME) {
-  console.log = (...args) => {
-    if (typeof args[0] === "string" && args[0].startsWith("[DEBUG]")) return;
-    originalConsoleLog(...args);
-  };
-
-  console.error = (...args) => {
-    if (typeof args[0] === "string" && args[0].startsWith("[DEBUG]")) return;
-    originalConsoleError(...args);
-  };
-}
-
-// -----------------------------------------------------------------------------
-// Gestione errore autenticazione/CORS/429 bloccante
-// Lo stato ora viene gestito dentro il componente principale React
-let setAuthFatalError = () => {};
-
-if (DEBUG_RUNTIME) {
-  window.addEventListener("error", (e) => {
-    try {
-      const pre = document.createElement("pre");
-      pre.style.whiteSpace = "pre-wrap";
-      pre.style.background = "#111";
-      pre.style.color = "#fff";
-      pre.style.padding = "1rem";
-      pre.textContent = `JS Error: ${e.message}\n${e.filename}:${e.lineno}:${e.colno}\n${e.error && e.error.stack ? e.error.stack : ""}`;
-      document.getElementById("root").innerHTML = "";
-      document.getElementById("root").appendChild(pre);
-    } catch (err) {
-      console.error("Error handler failed", err);
-    }
-  });
-  window.addEventListener("unhandledrejection", (ev) => {
-    try {
-      const pre = document.createElement("pre");
-      pre.style.whiteSpace = "pre-wrap";
-      pre.style.background = "#111";
-      pre.style.color = "#fff";
-      pre.style.padding = "1rem";
-      pre.textContent = `Unhandled Rejection: ${ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason)}`;
-      document.getElementById("root").innerHTML = "";
-      document.getElementById("root").appendChild(pre);
-    } catch (err) {
-      console.error(err);
-    }
-  });
-}
-
-// Patch dei fetch di autenticazione per mostrare errore bloccante
-async function loadPrompt(filePath) {
-  try {
-    const response = await fetch(filePath);
-    if (!response.ok) throw new Error("Prompt file not found");
-    return await response.text();
-  } catch (e) {
-    return `Sei un classificatore. Ricevi il testo: "{{textInput}}". Rispondi SOLO in JSON con una proprietà "categoria" il cui valore sia esattamente uno di: RICETTA, LISTA, ELIMINAZIONE, GENERICA.`;
-  }
-}
-
-// Patch: intercetta errori fetch auth/me
-const originalFetch = window.fetch;
-window.fetch = async (...args) => {
-  try {
-    const url = args[0];
-    if (typeof url === "string" && url.includes("/auth/me")) {
-      const resp = await originalFetch(...args);
-      if (!resp.ok) {
-        let msg = `Errore autenticazione (${resp.status}): ${resp.statusText}`;
-        if (resp.status === 429)
-          msg += "\nTroppe richieste: attendi qualche minuto.";
-        if (resp.status === 0)
-          msg += "\nBackend non raggiungibile o CORS non abilitato.";
-        setAuthFatalError(msg);
-      }
-      return resp;
-    }
-    return await originalFetch(...args);
-  } catch (e) {
-    if (args[0] && String(args[0]).includes("/auth/me")) {
-      setAuthFatalError(`Errore di rete/CORS: ${e.message}`);
-    }
-    throw e;
-  }
-};
-
-// Canali di default per la ricerca delle ricette
-const DEFAULT_CHANNELS = [
-  {
-    id: 1,
-    label: "Giallo Zafferano",
-    domain: "giallozafferano.it",
-    active: true,
-  },
-  {
-    id: 2,
-    label: "Fatto in casa da Benedetta",
-    domain: "fattoincasadabenedetta.it",
-    active: true,
-  },
-  {
-    id: 3,
-    label: "Casa Pappagallo",
-    domain: "casapappagallo.it",
-    active: true,
-  },
-  {
-    id: 4,
-    label: "Le ricette di zia Franca",
-    domain: "lericettediziafranca.it",
-    active: true,
-  },
-  { id: 5, label: "Cookaround", domain: "cookaround.com", active: true },
-  {
-    id: 6,
-    label: "La cucina italiana",
-    domain: "lacucinaitaliana.it",
-    active: true,
-  },
-  { id: 7, label: "Jul's kitchen", domain: "julskitchen.it", active: true },
-  {
-    id: 8,
-    label: "Ho voglia di dolce",
-    domain: "hovogliadidolce.it",
-    active: true,
-  },
-  {
-    id: 9,
-    label: "La cucina di Vane",
-    domain: "blog.giallozafferano.it/vane77",
-    active: true,
-  },
-  {
-    id: 10,
-    label: "Vale cucina e fantasia",
-    domain: "blog.giallozafferano.it/valecucinaefantasia",
-    active: true,
-  },
-];
-
-// Riga cronologia con azioni esplicite (riutilizzo e cancellazione)
-const SwipeToDeleteHistoryItem = ({ entry, onDelete, onReuse }) => {
-  const entryText =
-    typeof entry === "string"
-      ? entry
-      : String(
-          entry?.text || entry?.query || entry?.input || entry?.prompt || "",
-        ).trim();
-  const entryTsValue =
-    typeof entry === "object" && entry !== null ? Number(entry.ts) : Number.NaN;
-  const entryTsLabel = Number.isFinite(entryTsValue)
-    ? new Date(entryTsValue).toLocaleString("it-IT")
-    : "Data non disponibile";
-
-  return (
-    <div className="flex items-center justify-between p-3 border-b border-gray-100 bg-white">
-      <div className="flex-1 min-w-0 pr-4" onClick={() => onReuse(entryText)}>
-        <p className="text-sm font-medium text-gray-900 truncate">
-          {entryText}
-        </p>
-        <p className="text-xs text-gray-500">{entryTsLabel}</p>
-      </div>
-      <div className="flex gap-2">
-        <button
-          onClick={() => onReuse(entryText)}
-          className="p-2 text-blue-600 hover:bg-blue-50 rounded-full"
-          title="Riutilizza"
-        >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-            />
-          </svg>
-        </button>
-        <button
-          onClick={() => onDelete(entry.id)}
-          className="p-2 text-red-600 hover:bg-red-50 rounded-full"
-          title="Elimina"
-        >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-            />
-          </svg>
-        </button>
-      </div>
-    </div>
-  );
-};
 
 const App = () => {
   const [appIsOnline, setAppIsOnline] = useState(navigator.onLine);
-  const [showSplash, setShowSplash] = useState(true);
-  const [activeShoppingStore, setActiveShoppingStore] = useState(() => {
-    try {
-      const saved = localStorage.getItem("chef_active_shopping_store");
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [tempSelectedStore, setTempSelectedStore] = useState(null);
-  const [nearbyStoreSortMode, setNearbyStoreSortMode] =
-    useState("alphabetical");
-  const [manualActiveCardName, setManualActiveCardName] = useState("");
-  const [authFatalError, setLocalAuthFatalError] = useState("");
-  const [confirmConfig, setConfirmConfig] = useState({
-    show: false,
-    title: "",
-    message: "",
-    onConfirm: null,
-    danger: false,
-  });
-  setAuthFatalError = setLocalAuthFatalError;
+  const [appVersion, setAppVersion] = useState(window.__RITA_VERSION || "26051813");
+  const [isInitialized, setIsInitialized] = useState(false);
 
-  const [appVersion, setAppVersion] = useState(
-    window.__LISA_VERSION || "26051516",
-  );
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [showAppearanceSettings, setShowAppearanceSettings] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [showMezziSettings, setShowMezziSettings] = useState(false);
+  const [showAiSettings, setShowAiSettings] = useState(false);
+  const [showBehaviorSettings, setShowBehaviorSettings] = useState(false);
+  const [showExternalAppsSettings, setShowExternalAppsSettings] = useState(false);
+  
+  const [apiKey, setApiKey] = useState("");
+  const [mezzi, setMezzi] = useState([]);
+  const [aiEnabled, setAiEnabled] = useState(false);
+  const [parkingApps, setParkingApps] = useState({});
+  const [parkingPreferences, setParkingPreferences] = useState({}); // { "lat,lng": "appId" }
+
+  const [fontSize, setFontSize] = useState(16);
+  const [themeMode, setThemeMode] = useState("light");
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const [autoVoiceResponse, setAutoVoiceResponse] = useState(true);
+  const [accentColor, setAccentColor] = useState("blue");
+  const [findVehicleMode, setFindVehicleMode] = useState("map"); // "map" | "address"
+  const [autoCloseAiResponse, setAutoCloseAiResponse] = useState(false);
+  const [autoCloseAiResponseDuration, setAutoCloseAiResponseDuration] = useState(6);
+  const [autoSubmitVoice, setAutoSubmitVoice] = useState(true);
+  const [voiceSubmitDelay, setVoiceSubmitDelay] = useState(0);
+  const [showGenericResponses, setShowGenericResponses] = useState(true);
+  const [genericResponseMode, setGenericResponseMode] = useState("normal");
+  const [watermarkOpacity, setWatermarkOpacity] = useState(0.05);
+  
+  const [isRecording, setIsRecording] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [textInput, setTextInput] = useState("");
+  const [history, setHistory] = useState([]);
+
+  const [timerDisplayModes, setTimerDisplayModes] = useState({}); // { mezzoId: 'duration' | 'clock' }
+  const [undoDepart, setUndoDepart] = useState(null); // { mezzoId, lastState }
+  const hasLoadedRef = useRef(false);
 
   useEffect(() => {
-    if (window.location.protocol.startsWith("capacitor")) return;
+    const initApp = async () => {
+      try {
+        // Breve attesa per assicurarsi che Capacitor sia pronto su device
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        const savedApiKey = await storage.getItem("rita_api_key");
+        if (savedApiKey) setApiKey(savedApiKey);
+
+        const savedMezzi = await storage.getItem("rita_mezzi");
+        if (savedMezzi) {
+          try {
+            setMezzi(JSON.parse(savedMezzi));
+          } catch (e) { console.error("Mezzi parse error", e); }
+        }
+
+        const savedAiEnabled = await storage.getItem("rita_ai_enabled");
+        if (savedAiEnabled !== null) setAiEnabled(savedAiEnabled === "1");
+
+        const savedFontSize = await storage.getItem("rita_font_size");
+        if (savedFontSize) setFontSize(parseInt(savedFontSize));
+
+        const savedTheme = await storage.getItem("rita_theme_mode");
+        if (savedTheme) setThemeMode(savedTheme);
+
+        const savedAutoVoice = await storage.getItem("rita_auto_voice_response");
+        if (savedAutoVoice !== null) setAutoVoiceResponse(savedAutoVoice === "true");
+
+        const savedAccent = await storage.getItem("rita_accent_color");
+        if (savedAccent) setAccentColor(savedAccent);
+
+        const savedHistory = await storage.getItem("rita_history");
+        if (savedHistory) {
+          try {
+            setHistory(JSON.parse(savedHistory));
+          } catch (e) { console.error("History parse error", e); }
+        }
+
+        const savedWatermark = await storage.getItem("rita_watermark_opacity");
+        if (savedWatermark) setWatermarkOpacity(parseFloat(savedWatermark));
+
+        const savedFindMode = await storage.getItem("rita_find_vehicle_mode");
+        if (savedFindMode) setFindVehicleMode(savedFindMode);
+
+        const savedAutoClose = await storage.getItem("rita_auto_close_ai_response");
+        if (savedAutoClose !== null) setAutoCloseAiResponse(savedAutoClose === "true");
+
+        const savedAutoCloseDuration = await storage.getItem("rita_auto_close_ai_response_duration");
+        if (savedAutoCloseDuration) setAutoCloseAiResponseDuration(parseInt(savedAutoCloseDuration));
+
+        const savedAutoSubmitVoice = await storage.getItem("rita_auto_submit_voice");
+        if (savedAutoSubmitVoice !== null) setAutoSubmitVoice(savedAutoSubmitVoice === "true");
+
+        const savedVoiceSubmitDelay = await storage.getItem("rita_voice_submit_delay");
+        if (savedVoiceSubmitDelay) setVoiceSubmitDelay(parseInt(savedVoiceSubmitDelay));
+
+        const savedTimerModes = await storage.getItem("rita_timer_display_modes");
+        if (savedTimerModes) {
+          try {
+            setTimerDisplayModes(JSON.parse(savedTimerModes));
+          } catch (e) { console.error("Timer modes parse error", e); }
+        }
+
+        const savedParkingApps = await storage.getItem("rita_parking_apps");
+        if (savedParkingApps) {
+          try {
+            setParkingApps(JSON.parse(savedParkingApps));
+          } catch (e) { console.error("Parking apps parse error", e); }
+        }
+
+        const savedParkingPrefs = await storage.getItem("rita_parking_preferences");
+        if (savedParkingPrefs) {
+          try {
+            setParkingPreferences(JSON.parse(savedParkingPrefs));
+          } catch (e) { console.error("Parking preferences parse error", e); }
+        }
+
+        hasLoadedRef.current = true;
+        setIsInitialized(true);
+      } catch (e) {
+        console.error("Initialization error", e);
+        setIsInitialized(true);
+      }
+    };
+    initApp();
+  }, []);
+
+  useEffect(() => {
     fetch("./versione.txt")
       .then((res) => res.text())
       .then((text) => {
-        if (text && text.trim()) {
-          setAppVersion(text.trim());
-        }
+        if (text && text.trim()) setAppVersion(text.trim());
       })
-      .catch((err) => {
-        if (typeof isNativeCapacitor === "function" && !isNativeCapacitor()) {
-          console.error("Error fetching version:", err);
-        }
-      });
+      .catch(() => {});
   }, []);
 
-  const VERSIONE_CHEF_SPESA = appVersion;
-
-  // Hooks principali
-  const {
-    productLibrary,
-    copiedProducts,
-    setCopiedProducts,
-    categoryMap,
-    setCategoryMap,
-    tempProductName,
-    setTempProductName,
-    tempProductCategory,
-    setTempProductCategory,
-    handleAddProduct,
-    handleRemoveProduct,
-    registerProduct,
-  } = useProductLibrary();
-
-  const {
-    items,
-    setItems,
-    manualNames,
-    localProducts,
-    rememberProducts,
-    deleteProductEverywhere: deleteProductFromLibrary,
-    addItem,
-    removeItem,
-    toggleItemBought,
-    updateItem,
-    saveListItemEdit: saveListItemEditHook,
-    clearBoughtItems,
-    clearAllItems,
-    setItemCategory,
-  } = useShoppingList({
-    copiedProducts,
-    setCopiedProducts,
-    categoryMap,
-    setCategoryMap,
-    registerProduct,
-  });
-
-  const handleDeleteProductCompletely = (productName) => {
-    const norm = (productName || "").toLowerCase().trim();
-    setConfirmConfig({
-      show: true,
-      title: "Elimina Prodotto",
-      message: `Sei sicuro di voler eliminare "${productName.toUpperCase()}"? Verrà rimosso anche dalla lista della spesa e verranno eliminate tutte le cronologie dei prezzi associate.`,
-      danger: true,
-      onConfirm: () => {
-        handleRemoveProduct(productName);
-        setItems((prev) =>
-          prev.filter((i) => (i.name || "").toLowerCase().trim() !== norm),
-        );
-        setPriceRecords((prev) =>
-          (prev || [])
-            .map((record) => ({
-              ...record,
-              items: (record.items || []).filter((item) => {
-                const itemDesc = (item.descrizione || "").toLowerCase().trim();
-                const itemAlt = (
-                  item.altDescription ||
-                  item.descrizioneAlternativa ||
-                  ""
-                )
-                  .toLowerCase()
-                  .trim();
-                const itemLinked = (item.linked || "").toLowerCase().trim();
-                return (
-                  itemDesc !== norm && itemAlt !== norm && itemLinked !== norm
-                );
-              }),
-            }))
-            .filter((record) => record.items.length > 0),
-        );
-        setConfirmConfig((prev) => ({ ...prev, show: false }));
-      },
-    });
-  };
-
-  const handleDeleteReceiptWithConfirmation = (record) => {
-    if (!record) return;
-    setConfirmConfig({
-      show: true,
-      title: "Elimina Scontrino",
-      message: `Sei sicuro di voler eliminare lo scontrino di "${record.store || "Sconosciuto"}" del ${record.date}? Questa azione cancellerà anche tutti i prezzi assegnati ai prodotti registrati in questo scontrino.`,
-      danger: true,
-      onConfirm: () => {
-        if (economico?.deleteReceiptRecord) {
-          economico.deleteReceiptRecord(record.id);
-        }
-        setConfirmConfig((prev) => ({ ...prev, show: false }));
-      },
-    });
-  };
-
-  const auth = useAuth();
-  const [showNotificationsHistory, setShowNotificationsHistory] = useState(false);
   const {
     allNotifications,
     notification,
@@ -510,208 +174,273 @@ const App = () => {
     setShowNotification,
     dismissNotification,
     deleteNotification,
-    showSpecificNotification,
     lastSeenId,
   } = useNotifications(appIsOnline, appVersion);
-  const {
-    authMode,
-    setAuthMode,
-    authLoading,
-    authCheckingSession,
-    setAuthCheckingSession,
-    authError,
-    setAuthError,
-    authInfo,
-    setAuthInfo,
-    authPasswordVisible,
-    setAuthPasswordVisible,
-    authEmail,
-    setAuthEmail,
-    authPassword,
-    setAuthPassword,
-    authResetCode,
-    setAuthResetCode,
-    authResetPhase,
-    setAuthResetPhase,
-    authRememberMe,
-    setAuthRememberMe,
-    licenseStatus,
-    authSession,
-    mustAuthGate,
-    logout,
-    login,
-    forgotPassword,
-    fetchLicenseStatus,
-    getLicensePlanStatus,
-    isAiLockedByLicense,
-    buildLicenseCompactLabel,
-    resetAuthRecoveryState,
-    backupInProgress,
-    backupError,
-    backupSuccess,
-    backupsList,
-    isLoadingBackups,
-    selectedBackupToRestore,
-    setSelectedBackupToRestore,
-    restoreInProgress,
-    restoreError,
-    restoreDebugLog,
-    performBackup,
-    loadBackupsList,
-    performRestore,
-    setRestoreError,
-    AUTH_MVP_CONFIG,
-    isTrialActiveFromLicense,
-    licenseStatusError,
-    licenseStatusLoading,
-    handlePurchaseBasePlan,
-    purchaseLoading,
-  } = auth;
 
-  const {
-    shoppingAutoMinStores,
-    setShoppingAutoMinStores,
-    shoppingNearbyStores,
-    shoppingStoreRadiusMeters,
-    setShoppingStoreRadiusMeters,
-    loadShoppingNearbyStores,
-    shoppingStoreGeoMessage,
-    setShoppingStoreGeoMessage,
-    setShoppingNearbyStores,
-    storeSearchRadiusMeters,
-    setStoreSearchRadiusMeters,
-    isLoadingShoppingStoreOptions,
-  } = useGeolocation();
+  const unreadNotificationsCount = useMemo(() => {
+    return allNotifications.filter((n) => n.id > lastSeenId).length;
+  }, [allNotifications, lastSeenId]);
 
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [showHistory, setShowHistory] = useState(false);
-  const [showPricesModal, setShowPricesModal] = useState(false);
-  const [pricesModalCaller, setPricesModalCaller] = useState(null); // 'shopping-list' | 'settings'
+  const { speak } = useTextToSpeech();
+  const { updatePosition } = useGeolocation();
 
-  const [showProductStoreSettings, setShowProductStoreSettings] =
-    useState(false);
-  const [showAppearanceSettings, setShowAppearanceSettings] = useState(false);
-  const [showAiSettings, setShowAiSettings] = useState(false);
-  const [settingsCallerSection, setSettingsCallerSection] = useState(null);
 
-  const [recipeMode, setRecipeMode] = useState(() => {
-    return localStorage.getItem("chef_recipe_mode") || "medium";
-  });
-  const [showSocial, setShowSocial] = useState(() => {
-    return localStorage.getItem("chef_show_social") === "true";
-  });
-  const [enableInstagram, setEnableInstagram] = useState(() => {
-    return localStorage.getItem("chef_enable_instagram") !== "false";
-  });
-  const [enableTiktok, setEnableTiktok] = useState(() => {
-    return localStorage.getItem("chef_enable_tiktok") !== "false";
-  });
-  const [enableFacebook, setEnableFacebook] = useState(() => {
-    return localStorage.getItem("chef_enable_facebook") !== "false";
-  });
-  const [enablePinterest, setEnablePinterest] = useState(() => {
-    return localStorage.getItem("chef_enable_pinterest") !== "false";
-  });
-  const [showGenericResponses, setShowGenericResponses] = useState(() => {
-    const saved = localStorage.getItem("chef_show_generic_responses");
-    return saved !== null ? saved === "true" : true;
-  });
-  const [genericResponseMode, setGenericResponseMode] = useState(() => {
-    return localStorage.getItem("chef_generic_response_mode") || "normal";
-  });
-
-  const [apiKey, setApiKey] = useState(() => {
-    return localStorage.getItem("chef_api_key") || "";
-  });
-  const [showAiDiagnosticsModal, setShowAiDiagnosticsModal] = useState(false);
-  const [aiDiagnosticsRefreshToken, setAiDiagnosticsRefreshToken] = useState(0);
-
-  const [aiEnabled, setAiEnabled] = useState(() => {
-    const saved = localStorage.getItem("chef_ai_enabled");
-    return saved !== null ? saved === "1" : true;
-  });
-
-  const [fontSize, setFontSize] = useState(() => {
-    return parseInt(localStorage.getItem("chef_font_size") || "16");
-  });
-  const [watermarkIntensity, setWatermarkIntensity] = useState(() => {
-    return parseInt(localStorage.getItem("lisa_watermark_intensity") || "15");
-  });
-  const [themeMode, setThemeMode] = useState(() => {
-    return localStorage.getItem("lisa_theme_mode") || "light";
-  });
-  const [accentColor, setAccentColor] = useState(() => {
-    return localStorage.getItem("lisa_accent_color") || "blue";
-  });
-  const [autoSubmitVoice, setAutoSubmitVoice] = useState(() => {
-    return localStorage.getItem("lisa_auto_submit_voice") === "true";
-  });
-  const [showDepartmentIcons, setShowDepartmentIcons] = useState(() => {
-    return localStorage.getItem("lisa_show_department_icons") === "true";
-  });
-  const [autoCheckPhoto, setAutoCheckPhoto] = useState(() => {
-    return localStorage.getItem("lisa_auto_check_photo") === "true";
-  });
-  const [lotteryNumber, setLotteryNumber] = useState(() => {
-    return localStorage.getItem("chef_lottery_number") || "";
-  });
-  const [taxCode, setTaxCode] = useState(() => {
-    return localStorage.getItem("chef_tax_code") || "";
-  });
-  const [suggestionDuration, setSuggestionDuration] = useState(() => {
-    return parseInt(localStorage.getItem("lisa_suggestion_duration") || "2");
-  });
-
-  const clampFontSize = (val) => {
-    const n = parseInt(val);
-    if (isNaN(n)) return 16;
-    return Math.min(Math.max(n, 14), 18);
+  const handleUndoDepart = () => {
+    if (!undoDepart) return;
+    const { mezzoId, lastState } = undoDepart;
+    setMezzi(prev => prev.map(m => m.id === mezzoId ? { ...m, ...lastState } : m));
+    setUndoDepart(null);
   };
 
-  const clampWatermarkIntensity = (val) => {
-    const n = parseInt(val);
-    if (isNaN(n)) return 15;
-    return Math.min(Math.max(n, 0), 100);
+  const toggleParcheggio = async (mezzoId) => {
+    setUndoDepart(null);
+    const mezzo = mezzi.find(m => m.id === mezzoId);
+    if (!mezzo) return;
+
+    const isNowParked = !mezzo.isParked;
+    
+    if (isNowParked) {
+      // Registra posizione parcheggio
+      setIsLoading(true);
+      const pos = await updatePosition();
+      const nowTs = Date.now();
+      const timestamp = new Date(nowTs).toLocaleString("it-IT");
+      
+      let coords = null;
+      if (pos && pos.coords) {
+        coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      } else {
+        setErrorModal({
+          show: true,
+          title: "Geolocalizzazione fallita",
+          message: "Non è stato possibile recuperare la tua posizione GPS. Il parcheggio è stato registrato senza coordinate. Verifica di avere il GPS attivo e i permessi concessi."
+        });
+      }
+
+      setMezzi(prev => prev.map(m => {
+        if (m.id === mezzoId) {
+          const history = m.history || [];
+          return {
+            ...m,
+            isParked: true,
+            lastPos: coords || m.lastPos,
+            lastUpdate: timestamp,
+            lastUpdateTs: nowTs,
+            history: [{ type: 'parcheggio', coords, ts: timestamp }, ...history].slice(0, 50)
+          };
+        }
+        return m;
+      }));
+      setIsLoading(false);
+    } else {
+      // Fine parcheggio
+      const timestamp = new Date().toLocaleString("it-IT");
+      const mezzoPrimaDelReset = mezzo;
+      
+      setMezzi(prev => prev.map(m => {
+        if (m.id === mezzoId) {
+          const history = m.history || [];
+          return {
+            ...m,
+            isParked: false,
+            lastUpdateTs: null,
+            fotoPromemoria: null,
+            alarmTs: null,
+            history: [{ type: 'partenza', ts: timestamp }, ...history].slice(0, 50)
+          };
+        }
+        return m;
+      }));
+      
+      setUndoDepart({ 
+        mezzoId, 
+        lastState: { 
+          isParked: true, 
+          lastUpdateTs: mezzoPrimaDelReset.lastUpdateTs, 
+          lastPos: mezzoPrimaDelReset.lastPos,
+          fotoPromemoria: mezzoPrimaDelReset.fotoPromemoria,
+          alarmTs: mezzoPrimaDelReset.alarmTs
+        } 
+      });
+      
+      // Auto-hide undo after 60 seconds
+      setTimeout(() => setUndoDepart(prev => (prev?.mezzoId === mezzoId ? null : prev)), 60000);
+    }
   };
 
-  const clampSuggestionDuration = (val) => {
-    const n = parseInt(val);
-    if (isNaN(n)) return 2;
-    return Math.min(Math.max(n, 0), 10);
+  const handleParcheggioManuale = async (mezzoId) => {
+    const address = window.prompt("Inserisci l'indirizzo del parcheggio:");
+    if (!address) return;
+
+    setIsLoading(true);
+    const result = await geocodeAddress(address);
+    if (result) {
+      const { lat, lng } = result;
+      const nowTs = Date.now();
+      const timestamp = new Date(nowTs).toLocaleString("it-IT");
+      const coords = { lat, lng };
+
+      setMezzi(prev => prev.map(m => {
+        if (m.id === mezzoId) {
+          const history = m.history || [];
+          return {
+            ...m,
+            isParked: true,
+            lastPos: coords,
+            lastUpdate: timestamp,
+            lastUpdateTs: nowTs,
+            history: [{ type: 'parcheggio_manuale', coords, address, ts: timestamp }, ...history].slice(0, 50)
+          };
+        }
+        return m;
+      }));
+    } else {
+      setErrorModal({
+        show: true,
+        title: "Errore Geocodifica",
+        message: "Non è stato possibile trovare le coordinate per l'indirizzo inserito."
+      });
+    }
+    setIsLoading(false);
   };
 
-  const effectiveApiKey = apiKey || authSession?.user?.apiKey || "";
+  const { requestGeminiContent, aiLastModelRef } = useGemini(apiKey, aiEnabled, appendAiDiagnosticEntry);
 
-  const { requestGeminiContent, aiLastModelRef } = useGemini(
-    effectiveApiKey,
-    aiEnabled,
-    appendAiDiagnosticEntry,
-  );
-
-  const [showModal, setShowModal] = useState(false);
+  const [errorModal, setErrorModal] = useState({ show: false, title: "", message: "" });
+  const [showAiModal, setShowAiModal] = useState(false);
+  const [aiModalContent, setAiModalContent] = useState("");
+  const [aiModalTitle, setAiModalTitle] = useState("");
+  const [aiModalAutoClose, setAiModalAutoClose] = useState(false);
+  const [aiModalHideSave, setAiModalHideSave] = useState(false);
   const [showApiKeyGuide, setShowApiKeyGuide] = useState(false);
-  const [modalContent, setModalContent] = useState("");
-  const [modalTitle, setModalTitle] = useState("");
-  const [errorModal, setErrorModal] = useState({
-    show: false,
-    title: "",
-    message: "",
-  });
+  const [showSaveAppuntoModal, setShowSaveAppuntoModal] = useState(false);
+  const [appuntoTitle, setAppuntoTitle] = useState("");
+  const [tempAppuntoText, setTempAppuntoText] = useState("");
   const [showEmptyResponseToast, setShowEmptyResponseToast] = useState(false);
+  const [showAiDiagnosticsModal, setShowAiDiagnosticsModal] = useState(false);
+  const [showNotificationsHistory, setShowNotificationsHistory] = useState(false);
+  const [photoViewer, setPhotoViewer] = useState({ show: false, url: "", mezzoId: null });
+  const [now, setNow] = useState(Date.now());
+  const [alarmModal, setAlarmModal] = useState({ show: false, mezzoId: null });
+  const [customAlarmTime, setCustomAlarmTime] = useState("");
+  const [alarmAnticipo, setAlarmAnticipo] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Alarm Check Logic
+  useEffect(() => {
+    mezzi.forEach(mezzo => {
+      if (mezzo.alarmTs && now >= mezzo.alarmTs) {
+        // Trigger Alarm
+        const message = `SVEGLIA PARCHEGGIO: ${mezzo.modello}\nIl tempo impostato è scaduto!`;
+        
+        // Browser Alert (standard fallback)
+        alert(message);
+
+        // Optional: Capacitor Local Notification would go here if plugin was configured
+        
+        // Reset alarm for this mezzo
+        setMezzi(prev => prev.map(m => m.id === mezzo.id ? { ...m, alarmTs: null, alarmCustomTime: "", alarmAnticipo: 0 } : m));
+      }
+    });
+  }, [now, mezzi]);
+
+  const toggleTimerMode = (mezzoId) => {
+    setTimerDisplayModes(prev => ({
+      ...prev,
+      [mezzoId]: prev[mezzoId] === 'clock' ? 'duration' : 'clock'
+    }));
+  };
+
+  const formatDuration = (ms) => {
+    if (!ms || ms < 0) return "0 sec";
+    const totalSec = Math.floor(ms / 1000);
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+
+    if (d > 0) return `${d}g ${h}h`;
+    if (h > 0) return `${h}h ${m}m`;
+    if (m > 0) return `${m}min ${s}sec`;
+    return `${s} sec`;
+  };
+
+  const updateMezzoPhoto = async (mezzoId, fotoUrl) => {
+    setIsLoading(true);
+    const pos = await updatePosition();
+    const timestamp = new Date().toLocaleString("it-IT");
+    
+    let coords = null;
+    if (pos && pos.coords) {
+      coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    }
+    
+    setMezzi(prev => prev.map(m => {
+      if (m.id === mezzoId) {
+        const history = m.history || [];
+        return {
+          ...m,
+          fotoPromemoria: fotoUrl, // Foto del punto esatto
+          lastPos: coords || m.lastPos, // Mantieni vecchia posizione se fallisce la nuova
+          lastUpdate: timestamp,
+          lastUpdateTs: m.lastUpdateTs || Date.now(),
+          history: [{ type: 'foto_promemoria', coords: coords || m.lastPos, ts: timestamp }, ...history].slice(0, 50)
+        };
+      }
+      return m;
+    }));
+    setIsLoading(false);
+  };
+
+  const handleOpenParkingApp = async (appId, pkg) => {
+    // TODO: In futuro si potrebbe integrare un'API di copertura (es: Parkopedia o simili)
+    // per determinare quale app è effettivamente gestita nella zona specifica.
+    // Al momento mostriamo tutte le app selezionate dall'utente nelle impostazioni.
+    
+    try {
+      const { value: installed } = await AppLauncher.canOpenUrl({ url: pkg });
+      if (!installed) {
+        throw new Error("App not installed");
+      }
+      await AppLauncher.openUrl({ url: pkg });
+    } catch (e) {
+      console.error("Errore apertura app", e);
+      alert("Non è stato possibile aprire l'app. Potrebbe essere stata disinstallata. Verrà rimossa dalle tue preferenze.");
+      
+      // Disabilita automaticamente l'app dalle impostazioni
+      setParkingApps(prev => ({ ...prev, [appId]: false }));
+      
+      // Opzionale: rimuovi anche la preferenza di zona se esistente
+      // Nota: qui non abbiamo facile accesso a mezzo.lastPos senza passarlo, 
+      // ma il disattivare l'app globalmente è già sufficiente.
+    }
+  };
+
+  const getAreaKey = (coords) => {
+    if (!coords || !coords.lat || !coords.lng) return null;
+    // Arrotondiamo a 3 decimali (~110 metri) per raggruppare la stessa area
+    const lat = parseFloat(coords.lat).toFixed(3);
+    const lng = parseFloat(coords.lng).toFixed(3);
+    return `${lat},${lng}`;
+  };
 
   const {
     handleGeminiUiFailure,
-    showApiKeyGuideModal,
     showEmptyResponseBadge,
     callGenericFallback,
+    showApiKeyGuideModal,
   } = useAiUI({
-    apiKey: effectiveApiKey,
+    apiKey,
     aiEnabled,
-    setShowSettings: (val) => setSettingsOpen(val),
-    setShowModal,
+    setShowSettings: setSettingsOpen,
+    setShowModal: setShowAiModal,
     setShowApiKeyGuide,
-    setModalContent,
-    setModalTitle,
+    setModalContent: setAiModalContent,
+    setModalTitle: setAiModalTitle,
     setErrorModal,
     setShowEmptyResponseToast,
     genericResponseMode,
@@ -720,2679 +449,588 @@ const App = () => {
     aiLastModelRef,
   });
 
-  // --- ECONOMIC STATES ---
-  const [showProductPriceModal, setShowProductPriceModal] = useState(false);
-  const [selectedProductPriceName, setSelectedProductPriceName] = useState("");
-  const [selectedProductPriceMatchMode, setSelectedProductPriceMatchMode] =
-    useState("similar");
-
-  const [showEconomicoModal, setShowEconomicoModal] = useState(false);
-  const [priceRecords, setPriceRecords] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("chef_price_records") || "[]");
-    } catch {
-      return [];
-    }
-  });
-
-  useEffect(() => {
-    localStorage.setItem("chef_price_records", JSON.stringify(priceRecords));
-  }, [priceRecords]);
-
-  const [receiptPhotoCacheByRecordId, setReceiptPhotoCacheByRecordId] =
-    useState({});
-
-  const [userStores, setUserStores] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("chef_stores") || "[]");
-    } catch {
-      return [];
-    }
-  });
-
-  useEffect(() => {
-    const loadPhotos = async () => {
-      const cache = {};
-      let hasPhotos = false;
-      for (const record of priceRecords) {
-        if (record.id) {
-          try {
-            const dataUrl = await loadReceiptPhotoFromDb(record.id);
-            if (dataUrl) {
-              cache[record.id] = dataUrl;
-              hasPhotos = true;
-            }
-          } catch (e) {
-            console.error("Errore caricamento foto scontrino", e);
-          }
-        }
-      }
-      if (hasPhotos) {
-        setReceiptPhotoCacheByRecordId(cache);
-      }
-    };
-    loadPhotos();
-  }, []); // Solo all'avvio
-
-  const [isLoading, setIsLoading] = useState(false);
-  const [history, setHistory] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("chef_history") || "[]");
-    } catch {
-      return [];
-    }
-  });
-  const [pendingCategoryItems, setPendingCategoryItems] = useState([]);
-  const [currentPendingIndex, setCurrentPendingIndex] = useState(0);
-  const [categoryWizardOpen, setCategoryWizardOpen] = useState(false);
-  const [textInput, setTextInput] = useState("");
-  const [classificationLabel, setClassificationLabel] = useState("");
-  const [showClassifyToast, setShowClassifyToast] = useState(false);
-  const [recipeChannels, setRecipeChannels] = useState(DEFAULT_CHANNELS);
-  const [pendingRecipeAdd, setPendingRecipeAdd] = useState(null);
-  const [showRecipeConfirmModal, setShowRecipeConfirmModal] = useState(false);
-  const [tempRecipeData, setTempRecipeData] = useState(null);
-  const [recipeTitle, setRecipeTitle] = useState("");
-
-  const [userCategories, setUserCategories] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("chef_categories") || "[]");
-    } catch {
-      return [];
-    }
-  });
-
-  const [systemCategoryOverrides, setSystemCategoryOverrides] = useState(() => {
-    try {
-      return JSON.parse(
-        localStorage.getItem("chef_system_category_overrides") || "{}",
-      );
-    } catch {
-      return {};
-    }
-  });
-
-  const [removedSystemCategories, setRemovedSystemCategories] = useState(() => {
-    try {
-      return JSON.parse(
-        localStorage.getItem("chef_removed_system_categories") || "[]",
-      );
-    } catch {
-      return [];
-    }
-  });
-
-  useEffect(() => {
-    localStorage.setItem(
-      "chef_system_category_overrides",
-      JSON.stringify(systemCategoryOverrides),
-    );
-  }, [systemCategoryOverrides]);
-
-  useEffect(() => {
-    localStorage.setItem(
-      "chef_removed_system_categories",
-      JSON.stringify(removedSystemCategories),
-    );
-  }, [removedSystemCategories]);
-
-  const effectiveSystemCategories = useMemo(() => {
-    return CATEGORIES.filter(
-      (c) => !removedSystemCategories.includes(c.id),
-    ).map((c) => {
-      const override = systemCategoryOverrides[c.id];
-      if (typeof override === "object" && override !== null) {
-        return {
-          ...c,
-          name: override.name || c.name,
-          icon: override.icon || c.icon,
-          manualIcon: !!override.manualIcon,
-        };
-      }
-      return {
-        ...c,
-        name: override || c.name,
-      };
-    });
-  }, [systemCategoryOverrides, removedSystemCategories]);
-
-  const categoryOptions = useMemo(() => {
-    const sys = effectiveSystemCategories.map((c) => c.name);
-    const user = userCategories.map((c) => c.name);
-    return Array.from(new Set([...sys, ...user])).sort();
-  }, [userCategories, effectiveSystemCategories]);
-
-  useViewport(showSplash);
-
-  const { onDragStartItem, onDropCategory, onDragOverCategory } =
-    useDragAndDrop(items, setItems, setCategoryMap);
-
-  // Altri stati locali
-  const [helpDoc, setHelpDoc] = useState(null);
-  const [helpSrc, setHelpSrc] = useState(null);
-  const [hideOfflineBanner, setHideOfflineBanner] = useState(false);
-  const [peopleCount, setPeopleCount] = useState(4);
-  const [showExcludeSelect, setShowExcludeSelect] = useState(false);
-  const [excludedIngredientIndices, setExcludedIngredientIndices] = useState(
-    [],
-  );
-  const [showIngredientSelect, setShowIngredientSelect] = useState(false);
-  const [selectedIngredientIndex, setSelectedIngredientIndex] = useState(null);
-  const [showQuantitySelect, setShowQuantitySelect] = useState(false);
-  const [selectedQuantityIndex, setSelectedQuantityIndex] = useState(null);
-  const [altIngredientName, setAltIngredientName] = useState("");
-  const [quantityValue, setQuantityValue] = useState("");
-  const [quantityUnit, setQuantityUnit] = useState("");
-  const [showPeopleInput, setShowPeopleInput] = useState(false);
-  const [showSaveConfirmModal, setShowSaveConfirmModal] = useState(false);
-  const [selectionMode, setSelectionMode] = useState(null);
-  const [showRecipeUpdatedToast, setShowRecipeUpdatedToast] = useState(false);
-  const [showVisibleRemoveToast, setShowVisibleRemoveToast] = useState(false);
-  const [visibleRemovedItemName, setVisibleRemovedItemName] = useState("");
-  const [showPresentationModal, setShowPresentationModal] = useState(false);
-  const [presentationMessage, setPresentationMessage] = useState("");
-  const [shoppingListViewMode, setShoppingListViewMode] = useState("list");
-  const [hideBought, setHideBought] = useState(() => {
-    try {
-      const saved = localStorage.getItem("lisa_hide_bought");
-      return saved === "true";
-    } catch {
-      return false;
-    }
-  });
-
-  useEffect(() => {
-    localStorage.setItem("lisa_hide_bought", hideBought);
-  }, [hideBought]);
-
-  const [clearMode, setClearMode] = useState(null);
-  const [showAuthMenu, setShowAuthMenu] = useState(false);
-  const [showLicenseStatusModal, setShowLicenseStatusModal] = useState(false);
-  const [showBackupRestoreModal, setShowBackupRestoreModal] = useState(false);
-  const [collapsedCats, setCollapsedCats] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("chef_collapsed_cats") || "{}");
-    } catch {
-      return {};
-    }
-  });
-
-  useEffect(() => {
-    localStorage.setItem("chef_collapsed_cats", JSON.stringify(collapsedCats));
-  }, [collapsedCats]);
-  const [flashBoughtIds, setFlashBoughtIds] = useState([]);
-  const [visibleListItemToDelete, setVisibleListItemToDelete] = useState(null);
-  const [showListItemEditModal, setShowListItemEditModal] = useState(false);
-  const [listItemEditNameDraft, setListItemEditNameDraft] = useState("");
-  const [listItemEditNoteDraft, setListItemEditNoteDraft] = useState("");
-  const [editingListItemId, setEditingListItemId] = useState(null);
-  const [exportMenuOpen, setExportMenuOpen] = useState(false);
-  const [viewMenuOpen, setViewMenuOpen] = useState(false);
-  const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
-  const [changelogOpen, setChangelogOpen] = useState(false);
-
-  // Refs
-  const listItemTapRef = useRef({ id: null, ts: 0 });
-  const visibleRemoveToastTimerRef = useRef(null);
-  const presentationHelpSourceRef = useRef(null);
-  const getRecipePlatformLabel = (recipe) => {
-    if (!recipe) return "Video";
-    const url = (recipe.search_url || recipe.searchUrl || "").toLowerCase();
-    if (url.includes("youtube.com") || url.includes("youtu.be"))
-      return "YouTube";
-    if (url.includes("instagram.com")) return "Instagram";
-    if (url.includes("tiktok.com")) return "TikTok";
-    if (url.includes("facebook.com")) return "Facebook";
-    if (url.includes("pinterest.com")) return "Pinterest";
-    return recipe.source || recipe.platform || "Web";
-  };
-
-  const getRecipeExternalUrl = (recipe) => {
-    if (!recipe) return "#";
-    return (
-      recipe.search_url ||
-      recipe.searchUrl ||
-      `https://www.google.com/search?q=${encodeURIComponent(recipe.title || "ricetta")}`
-    );
-  };
-
-  const presentationHistoryRef = useRef([]);
-  const [aiRichMode, setAiRichMode] = useState(false);
-  const [shoppingMode, setShoppingMode] = useState("smart");
-  const [storeManagerOpen, setStoreManagerOpen] = useState(false);
-  const [storeManagerMode, setStoreManagerMode] = useState("store");
-  const [selectedStoreDetail, setSelectedStoreDetail] = useState(null);
-  const [categoryManagerOpen, setCategoryManagerOpen] = useState(false);
-  const [productManagerOpen, setProductManagerOpen] = useState(false);
-  const [renameCategoryTarget, setRenameCategoryTarget] = useState(null);
-  const [renameCategoryNewName, setRenameCategoryNewName] = useState("");
-  const [deleteCategoryTarget, setDeleteCategoryTarget] = useState(null);
-  const [showSocialDeleteModal, setShowSocialDeleteModal] = useState(false);
-  const [socialDeleteData, setSocialDeleteData] = useState(null);
-  const [selectedAiRecipe, setSelectedAiRecipe] = useState(null);
-  const [loyaltySelectorTargetStore, setLoyaltySelectorTargetStore] =
-    useState(null);
-  const [loyaltySelectorTargetCard, setLoyaltySelectorTargetCard] =
-    useState(null);
-
-  const [showArchivioRicetteModal, setShowArchivioRicetteModal] =
-    useState(false);
-  const [archivioItems, setArchivioItems] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("chef_recipes") || "[]");
-    } catch {
-      return [];
-    }
-  });
-  const [expandedMap, setExpandedMap] = useState({});
-  const [archiveDeleteTarget, setArchiveDeleteTarget] = useState(null);
-  const [archiveEditTarget, setArchiveEditTarget] = useState(null);
-  const [archiveEditTitleDraft, setArchiveEditTitleDraft] = useState("");
-  const [showChannelsModal, setShowChannelsModal] = useState(false);
-  const [errorModalActionBusy, setErrorModalActionBusy] = useState(false);
-  const [showActiveCardsModal, setShowActiveCardsModal] = useState(false);
-  const [showShoppingStoreModal, setShowShoppingStoreModal] = useState(false);
-  const [shoppingStoreSettingsMode, setShoppingStoreSettingsMode] =
-    useState(false);
-  const [expandedActiveBarcode, setExpandedActiveBarcode] = useState(null);
-  const activeBarcodeTapRef = useRef({ key: "", ts: 0 });
-  const [showSaveAppuntoModal, setShowSaveAppuntoModal] = useState(false);
-  const [showAnalysisResultModal, setShowAnalysisResultModal] = useState(false);
-  const [analysisResultData, setAnalysisResultData] = useState(null);
-  const [appuntoTitle, setAppuntoTitle] = useState("");
-  const [tempAppuntoText, setTempAppuntoText] = useState("");
-  const [activeRecipes, setActiveRecipes] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("chef_ai_recipes") || "[]");
-    } catch {
-      return [];
-    }
-  });
-  const [lastRecipeId, setLastRecipeId] = useState(() => {
-    try {
-      return Number(localStorage.getItem("lisa_last_recipe_id") || "0");
-    } catch {
-      return 0;
-    }
-  });
-
-  const [tempStoreName, setTempStoreName] = useState("");
-
-  const renderModalHelpButton = (topic, title) => (
-    <button
-      className="modal-help"
-      onClick={() => setHelpDoc(topic)}
-      title={title}
-    >
-      ?
-    </button>
-  );
-
-  const renderModalCloseButton = (onClick, title = "Chiudi") => (
-    <button
-      onClick={onClick}
-      className="absolute top-4 right-4 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-lg transition-colors z-[110]"
-      title={title}
-      aria-label={title}
-    >
-      <span className="text-[11px] font-black uppercase tracking-tight">Chiudi</span>
-    </button>
-  );
-
-  const loyalty = useLoyalty({
-    userStores,
-    setUserStores,
-    setShowModal,
-    setModalContent,
-    setErrorModal,
-    selectedStoreDetail,
-    setSelectedStoreDetail,
-  });
-
   const {
-    showAddLoyaltyCardModal,
-    setShowAddLoyaltyCardModal,
-    addCardEditTargetFile,
-    setAddCardEditTargetFile,
-    newCardLibraryName,
-    setNewCardLibraryName,
-    newCardLibraryImageUrl,
-    setNewCardLibraryImageUrl,
-    newCardLibraryRemoteUrl,
-    setNewCardLibraryRemoteUrl,
-    showRegisterLoyaltyCardModal,
-    setShowRegisterLoyaltyCardModal,
-    registerLoyaltyEditTargetKey,
-    setRegisterLoyaltyEditTargetKey,
-    registerLoyaltyCardFile,
-    setRegisterLoyaltyCardFile,
-    showRegisterLoyaltyCardDropdown,
-    setShowRegisterLoyaltyCardDropdown,
-    registerLoyaltyBarcode,
-    setRegisterLoyaltyBarcode,
-    registerLoyaltyBarcodeFormat,
-    setRegisterLoyaltyBarcodeFormat,
-    registerLoyaltyBarcodeSource,
-    setRegisterLoyaltyBarcodeSource,
-    isDetectingRegisterLoyaltyBarcode,
-    resolvedCardLibraryEntries,
-    openAddLoyaltyCardModal,
-    closeAddLoyaltyCardModal,
-    openRegisterLoyaltyCardModal,
-    closeRegisterLoyaltyCardModal,
-    detectBarcodeForLoyaltyRegistration,
-    handleConfirmLoyaltyCardRegistration,
-    resolveCardLibraryImageSrc,
-    openEditCardLibraryModalFromFile,
-    handleAddCardImageFromUpload,
-    importCardImageFromRemoteUrl,
-    openWebLogoSearchForCardName,
-    addCardLibraryEntryFromCurrentInputs,
-    removeCardLibraryEntry,
-    openEditRegisteredLoyaltyCardModal,
-    uniqueLoyaltyCards,
-    getLoyaltyCardUsageCount,
-    noLoyaltyCardOption,
-    selectableLoyaltyCards,
-    storesWithoutStandaloneLoyalty,
-    showLogoCropModal,
-    logoCropStoreName,
-    logoCropSourceDataUrl,
-    logoCropPreviewDataUrl,
-    logoCropZoom,
-    setLogoCropZoom,
-    logoCropPanX,
-    setLogoCropPanX,
-    logoCropPanY,
-    setLogoCropPanY,
-    closeLogoCropModal,
-    confirmLogoCropSelection,
-    handleFidelityFrontPhoto,
-    handleFidelityBackPhoto,
-    updateStoreDetailField,
-    storeToDeleteConfirm,
-    setStoreToDeleteConfirm,
-    confirmDeleteUserStore,
-    showLinkCardChoiceModal,
-    setShowLinkCardChoiceModal,
-    linkCardChoiceCandidates,
-    linkExistingLoyaltyCardToSelectedStore,
-    closeLinkCardChoiceModal,
-    chooseLoyaltyCardForSelectedStore,
-    handleStoreLogoClick,
-    deriveLoyaltyCardNameFromFile,
-  } = loyalty;
-
-  useEffect(() => {
-    if (activeShoppingStore) {
-      localStorage.setItem(
-        "chef_active_shopping_store",
-        JSON.stringify(activeShoppingStore),
-      );
-    }
-  }, [activeShoppingStore]);
-
-  const [showConfirmDeleteFavoriteStore, setShowConfirmDeleteFavoriteStore] =
-    useState(null);
-
-  const handleToggleFavoriteStore = (store) => {
-    const isPreferred = userStores.some(
-      (s) =>
-        (s.name || "").toLowerCase() === (store?.name || "").toLowerCase() &&
-        (s.address === store?.address ||
-          (s.latitude === store?.latitude && s.longitude === store?.longitude)),
-    );
-
-    if (isPreferred) {
-      setShowConfirmDeleteFavoriteStore(store);
-    } else {
-      toggleUserStore(store);
-    }
-  };
-
-  const sortedShoppingStoreOptions = useMemo(() => {
-    const combined = [
-      ...userStores.map((s) => ({ ...s, preferred: true })),
-      ...shoppingNearbyStores.filter(
-        (nearby) =>
-          !userStores.some(
-            (us) =>
-              (us.name || "").toLowerCase() === (nearby.name || "").toLowerCase() &&
-              us.address === nearby.address,
-          ),
-      ),
-    ];
-
-    // Deduplicazione finale basata su nome e indirizzo
-    const unique = [];
-    const seen = new Set();
-    combined.forEach((s) => {
-      const key = `${(s.name || "").toLowerCase()}|${(s.address || "").toLowerCase()}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        unique.push(s);
-      }
-    });
-
-    if (nearbyStoreSortMode === "distance") {
-      return [...unique].sort(
-        (a, b) => (a.distanceKm || 9999) - (b.distanceKm || 9999),
-      );
-    }
-    return [...unique].sort((a, b) => a.name.localeCompare(b.name));
-  }, [userStores, shoppingNearbyStores, nearbyStoreSortMode]);
-
-  const barcodeToSvgDataUrl = (
-    barcodeValue,
-    barcodeFormat,
-    showValue = false,
-  ) => {
-    const value = (barcodeValue || "").toString().trim();
-    if (!value) return "";
-    if (!window.JsBarcode) return "";
-    const normalized = normalizeBarcodeFormatValue(barcodeFormat || "");
-    const formatMap = {
-      code_128: "CODE128",
-      code_39: "CODE39",
-      ean_13: "EAN13",
-      ean_8: "EAN8",
-      upc_a: "UPC",
-      upc_e: "UPCE",
-      itf: "ITF",
-      itf14: "ITF14",
-    };
-    const jsFmt = formatMap[normalized] || "CODE128";
-    const tryRender = (fmt) => {
-      const svgEl = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "svg",
-      );
-      window.JsBarcode(svgEl, value, {
-        format: fmt,
-        width: 2,
-        height: showValue ? 100 : 86,
-        displayValue: showValue,
-        fontSize: 14,
-        fontOptions: "bold",
-        background: "transparent",
-        lineColor: "#111827",
-      });
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgEl.outerHTML)}`;
-    };
-    try {
-      return tryRender(jsFmt);
-    } catch (_) {
-      try {
-        return tryRender("CODE128");
-      } catch (__) {
-        return "";
-      }
-    }
-  };
-
-  const codePreviewSrcByFormat = (value, format, showValue = false) => {
-    const normalizedValue = (value || "").toString().trim();
-    if (!normalizedValue) return "";
-    const normalizedFormat = normalizeBarcodeFormatValue(format);
-    if (normalizedFormat === "qr_code") {
-      return `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(normalizedValue)}`;
-    }
-    return barcodeToSvgDataUrl(normalizedValue, format, showValue);
-  };
-
-  useEffect(() => {
-    localStorage.setItem("lisa_watermark_intensity", watermarkIntensity);
-
-    // Calcolo opacità, contrasto e saturazione in base all'intensità (0-100)
-    const factor = watermarkIntensity / 100;
-    const opacity = 0.06 + factor * 0.58;
-    const contrast = 0.35 + factor * 1.15;
-    const saturate = 0.6 + factor * 0.8;
-
-    document.documentElement.style.setProperty(
-      "--lisa-watermark-opacity",
-      opacity.toFixed(3),
-    );
-    document.documentElement.style.setProperty(
-      "--lisa-watermark-contrast",
-      contrast.toFixed(3),
-    );
-    document.documentElement.style.setProperty(
-      "--lisa-watermark-saturate",
-      saturate.toFixed(3),
-    );
-  }, [watermarkIntensity]);
-
-  useEffect(() => {
-    localStorage.setItem("lisa_theme_mode", themeMode);
-    document.documentElement.setAttribute("data-theme", themeMode);
-
-    // Gestione classe dark sul body per stili globali
-    const isDark =
-      themeMode === "dark" ||
-      (themeMode === "auto" &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches);
-    if (isDark) {
-      document.body.classList.add("lisa-dark");
-    } else {
-      document.body.classList.remove("lisa-dark");
-    }
-  }, [themeMode]);
-
-  useEffect(() => {
-    localStorage.setItem("lisa_suggestion_duration", suggestionDuration);
-  }, [suggestionDuration]);
-
-  const activeShoppingStoreRecord = useMemo(() => {
-    if (!activeShoppingStore?.name) return null;
-    return (
-      (userStores || []).find(
-        (store) =>
-          (store.name || "").toLowerCase() === (activeShoppingStore.name || "").toLowerCase(),
-      ) || null
-    );
-  }, [activeShoppingStore, userStores]);
-
-  const selectedLoyaltyStore = useMemo(() => {
-    if (activeShoppingStore?.type && activeShoppingStore.type !== "neutral") {
-      if (
-        activeShoppingStoreRecord &&
-        hasLoyaltyCardData(activeShoppingStoreRecord)
-      ) {
-        return activeShoppingStoreRecord;
-      }
-      if (manualActiveCardName) {
-        const manualCard = (selectableLoyaltyCards || []).find(
-          (store) =>
-            (store.name || "").toLowerCase() === (manualActiveCardName || "").toLowerCase(),
-        );
-        if (manualCard) return manualCard;
-      }
-      const similarCard = getBestMatchingStandaloneLoyaltyCard(
-        activeShoppingStore?.name || "",
-        userStores,
-      );
-      if (similarCard) return similarCard;
-      return noLoyaltyCardOption;
-    }
-    if (!manualActiveCardName) return null;
-    return (
-      (selectableLoyaltyCards || []).find(
-        (store) =>
-          (store.name || "").toLowerCase() === (manualActiveCardName || "").toLowerCase(),
-      ) || null
-    );
-  }, [
-    activeShoppingStore,
-    activeShoppingStoreRecord,
-    manualActiveCardName,
-    noLoyaltyCardOption,
-    userStores,
-    selectableLoyaltyCards,
-  ]);
-
-  const hasSelectedLoyaltyCard = Boolean(
-    selectedLoyaltyStore && hasLoyaltyCardData(selectedLoyaltyStore),
-  );
-
-  const isNoLoyaltyCardSelected = Boolean(
-    selectedLoyaltyStore &&
-    (String(selectedLoyaltyStore?.name || "")
-      .trim()
-      .toLowerCase() === "nessuna carta fedelta" ||
-      /no_card\.(jpg|jpeg)$/i.test(
-        String(selectedLoyaltyStore?.logoUrl || "").trim(),
-      )),
-  );
-
-  const getLoyaltyCardDisplayLabel = (store) => {
-    if (!store) return "";
-    return String(store.name || "").trim() || "";
-  };
-
-  const selectedLoyaltyStoreLabel = useMemo(
-    () => getLoyaltyCardDisplayLabel(selectedLoyaltyStore),
-    [selectedLoyaltyStore, storesWithoutStandaloneLoyalty],
-  );
-
-  const getLoyaltyCardLinkedStoreNames = (cardStore) => {
-    if (!cardStore) return [];
-    const key = loyaltyCardIdentityKey(cardStore);
-    if (!key) return [];
-    const names = (storesWithoutStandaloneLoyalty || [])
-      .filter(
-        (store) =>
-          hasLoyaltyCardData(store) && loyaltyCardIdentityKey(store) === key,
-      )
-      .map((store) => String(store.name || "").trim())
-      .filter(Boolean);
-    return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b, "it"));
-  };
-
-  const selectedLoyaltyStoreFullLabel = useMemo(() => {
-    if (!selectedLoyaltyStore) return "Carta fedelta";
-    const linkedNames = getLoyaltyCardLinkedStoreNames(selectedLoyaltyStore);
-    if (linkedNames.length > 0) return linkedNames.join(", ");
-    return (
-      String(selectedLoyaltyStore.name || "Carta fedelta").trim() ||
-      "Carta fedelta"
-    );
-  }, [selectedLoyaltyStore, storesWithoutStandaloneLoyalty]);
-
-  const economico = useReceipts({
-    userStores,
-    priceRecords,
-    setPriceRecords,
-    aiEnabled,
-    apiKey: effectiveApiKey,
-    formatEuroAmount: formatting.formatEuroAmount,
-    showApiKeyGuideModal: () => setShowApiKeyGuide(true),
-    setShowSettings: () => setSettingsOpen(true),
-    rememberProducts,
-    deleteProductEverywhere: deleteProductFromLibrary,
-    setReceiptPhotoCacheByRecordId,
-    deleteReceiptPhotoFromDb,
-    setCopiedProducts,
-    selectedProductPriceName,
-    selectedProductPriceMatchMode,
-    requestGeminiContent,
-    appendAiDiagnosticEntry,
-    activeShoppingStore,
-    selectedLoyaltyStore,
-  });
-
-  const {
-    productPriceHistoryIndex,
-    findStoreByName,
-    selectedProductPriceRows,
-    selectedProductPriceLevelByRowId,
-  } = economico;
-  // --- END ECONOMIC STATES ---
-
-  const [tempCategoryName, setTempCategoryName] = useState("");
-  const [tempCategoryIcon, setTempCategoryIcon] = useState("");
-  const [editingCategory, setEditingCategory] = useState(null);
-  const [iconWasManuallyEdited, setIconWasManuallyEdited] = useState(false);
-  const categoryIconDebounceRef = useRef(null);
-
-  const activeShoppingStoreLabel =
-    activeShoppingStore?.type === "neutral"
-      ? "Nessun negozio in particolare"
-      : activeShoppingStore?.name || "Nessun negozio in particolare";
-
-  const activeShoppingStoreDistanceLabel = Number.isFinite(
-    activeShoppingStore?.distanceKm,
-  )
-    ? `${Math.round(activeShoppingStore.distanceKm * 1000)} m`
-    : "";
-
-  const toggleExpandedActiveBarcode = (payload) => {
-    if (!payload?.key || !payload?.src) return;
-    setExpandedActiveBarcode((prev) =>
-      prev?.key === payload.key ? null : payload,
-    );
-  };
-
-  const handleActiveBarcodeTouchEnd = (event, payload) => {
-    const now = Date.now();
-    const previous = activeBarcodeTapRef.current || { key: "", ts: 0 };
-    const sameTarget = previous.key === payload?.key;
-    const isDoubleTap = sameTarget && now - Number(previous.ts || 0) <= 320;
-    if (isDoubleTap) {
-      if (event?.cancelable) event.preventDefault();
-      activeBarcodeTapRef.current = { key: "", ts: 0 };
-      toggleExpandedActiveBarcode(payload);
-      return;
-    }
-    activeBarcodeTapRef.current = { key: payload?.key || "", ts: now };
-  };
-
-  useEffect(() => {
-    localStorage.setItem("lisa_accent_color", accentColor);
-    document.documentElement.setAttribute("data-accent", accentColor);
-  }, [accentColor]);
-
-  useEffect(() => {
-    localStorage.setItem("lisa_auto_submit_voice", autoSubmitVoice);
-  }, [autoSubmitVoice]);
-
-  useEffect(() => {
-    localStorage.setItem("lisa_show_department_icons", showDepartmentIcons);
-  }, [showDepartmentIcons]);
-
-  useEffect(() => {
-    localStorage.setItem("lisa_auto_check_photo", autoCheckPhoto);
-  }, [autoCheckPhoto]);
-
-  // Gestione dinamica dell'immagine di sfondo (watermark) e StatusBar
-  useEffect(() => {
-    const watermarkByAccent = {
-      blue: "/img/LiSA_blu.jpg",
-      green: "/img/LiSA_verde.jpg",
-      violet: "/img/LiSA_viola.jpg",
-      orange: "/img/LiSA_arancio.jpg",
-      rose: "/img/LiSA_rosso.jpg",
-      white: "/img/LiSA_bianco.jpg",
-    };
-
-    const resolveDarkActive = () => {
-      if (themeMode === "dark") return true;
-      if (themeMode === "light") return false;
-      return window.matchMedia("(prefers-color-scheme: dark)").matches;
-    };
-
-    const accentColors700 = {
-      blue: "#1d4ed8",
-      green: "#15803d",
-      violet: "#6d28d9",
-      orange: "#c2410c",
-      rose: "#be123c",
-      white: "#475569",
-    };
-
-    const applyWatermark = () => {
-      const isDarkActive = resolveDarkActive();
-      const fileName = isDarkActive
-        ? "/img/LiSA_nero.jpg"
-        : watermarkByAccent[accentColor] || watermarkByAccent.blue;
-      document.documentElement.style.setProperty(
-        "--lisa-watermark-image",
-        `url('${fileName}')`,
-      );
-
-      const SB = window.Capacitor?.Plugins?.StatusBar;
-      const barColor = isDarkActive
-        ? "#0f172a"
-        : accentColors700[accentColor] || "#1d4ed8";
-
-      if (SB) {
-        // Usiamo DARK (icone bianche) dato che il colore di sfondo della testata è sempre scuro (accent-700 o slate-900)
-        // In Capacitor: Style.Dark = icone bianche, Style.Light = icone nere
-        SB.setStyle({ style: "DARK" }).catch(() => {});
-        if (SB.setBackgroundColor) {
-          SB.setBackgroundColor({ color: barColor }).catch(() => {});
-        }
-        if (SB.setOverlaysWebView) {
-          SB.setOverlaysWebView({ overlay: true }).catch(() => {});
-        }
-      }
-
-      // Prova a impostare anche la NavigationBar se il plugin è disponibile
-      const NB =
-        window.Capacitor?.Plugins?.NavigationBar ||
-        window.Capacitor?.Plugins?.SystemBars;
-      if (NB) {
-        if (NB.setNavigationBarColor) {
-          NB.setNavigationBarColor({ color: barColor }).catch(() => {});
-        } else if (NB.setBackgroundColor && NB !== SB) {
-          NB.setBackgroundColor({ color: barColor }).catch(() => {});
-        }
-      }
-    };
-
-    applyWatermark();
-
-    if (themeMode !== "auto") return;
-
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const handler = () => applyWatermark();
-
-    if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", handler);
-      return () => mq.removeEventListener("change", handler);
-    } else if (typeof mq.addListener === "function") {
-      mq.addListener(handler);
-      return () => mq.removeListener(handler);
-    }
-  }, [accentColor, themeMode]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_recipe_mode", recipeMode);
-  }, [recipeMode]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_show_social", showSocial);
-  }, [showSocial]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_enable_instagram", enableInstagram);
-  }, [enableInstagram]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_enable_tiktok", enableTiktok);
-  }, [enableTiktok]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_enable_facebook", enableFacebook);
-  }, [enableFacebook]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_enable_pinterest", enablePinterest);
-  }, [enablePinterest]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_show_generic_responses", showGenericResponses);
-  }, [showGenericResponses]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_generic_response_mode", genericResponseMode);
-  }, [genericResponseMode]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_lottery_number", lotteryNumber);
-  }, [lotteryNumber]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_tax_code", taxCode);
-  }, [taxCode]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_api_key", apiKey);
-  }, [apiKey]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_recipes", JSON.stringify(archivioItems));
-  }, [archivioItems]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_ai_recipes", JSON.stringify(activeRecipes));
-  }, [activeRecipes]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_last_recipe_id", lastRecipeId.toString());
-  }, [lastRecipeId]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_font_size", fontSize);
-    document.documentElement.style.setProperty(
-      "--chef-font-size",
-      `${fontSize}px`,
-    );
-  }, [fontSize]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_ai_enabled", aiEnabled ? "1" : "0");
-  }, [aiEnabled]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_history", JSON.stringify(history));
-  }, [history]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_categories", JSON.stringify(userCategories));
-  }, [userCategories]);
-
-  useEffect(() => {
-    localStorage.setItem("chef_stores", JSON.stringify(userStores));
-  }, [userStores]);
-
-  useEffect(() => {
-    localStorage.setItem(
-      "custom_recipe_channels",
-      JSON.stringify(recipeChannels),
-    );
-  }, [recipeChannels]);
-
-  // Funzioni per gestione Carte Fedeltà spostate in useLoyalty.js
-
-  const handleAddStore = () => {
-    if (!tempStoreName.trim()) return;
-    const newStore = normalizeStoreEntry(tempStoreName.trim());
-    if (!newStore) return;
-    setUserStores((prev) => {
-      if (
-        prev.some((s) => (s.name || "").toLowerCase() === (newStore.name || "").toLowerCase())
-      ) {
-        return prev;
-      }
-      return [...prev, newStore].sort((a, b) =>
-        a.name.localeCompare(b.name, "it"),
-      );
-    });
-    setTempStoreName("");
-  };
-
-  const handleRemoveStore = (id) => {
-    setUserStores((prev) => prev.filter((s) => (s.id || s.name) !== id));
-  };
-
-  const toggleUserStore = (store) => {
-    if (!store || !store.name) return;
-    setUserStores((prev) => {
-      const exists = prev.some(
-        (s) =>
-          s.name.toLowerCase() === store.name.toLowerCase() &&
-          (s.address === store.address ||
-            (s.latitude === store.latitude && s.longitude === store.longitude)),
-      );
-      if (exists) {
-        return prev.filter(
-          (s) =>
-            !(
-              s.name.toLowerCase() === store.name.toLowerCase() &&
-              (s.address === store.address ||
-                (s.latitude === store.latitude &&
-                  s.longitude === store.longitude))
-            ),
-        );
-      }
-      return [...prev, { ...store, preferred: true }].sort((a, b) =>
-        a.name.localeCompare(b.name, "it"),
-      );
-    });
-  };
-
-  const openDeleteCategoryConfirmModal = (cat) => setDeleteCategoryTarget(cat);
-
-  const handleEditCategory = (catName) => {
-    if (!catName) return;
-    const all = [...effectiveSystemCategories, ...userCategories];
-    const cat = all.find((c) => c.name === catName);
-    if (cat) {
-      setEditingCategory(catName);
-      setTempCategoryName(cat.name || "");
-      setTempCategoryIcon(cat.icon || "📁");
-      // Se stiamo modificando un reparto esistente, consideriamo l'icona come "manuale" se era già tale
-      setIconWasManuallyEdited(!!cat.manualIcon);
-    }
-  };
-
-  const handleAddCategory = () => {
-    if (!tempCategoryName.trim()) return;
-
-    const newName = tempCategoryName.trim();
-    const newIcon = tempCategoryIcon.trim() || "📁";
-
-    if (editingCategory) {
-      // Caso modifica: usiamo la logica di confirmRenameCategory
-      const oldCat = editingCategory;
-      const newCat = newName;
-
-      // Se è un reparto di sistema, aggiorniamo l'override
-      const sysCat = CATEGORIES.find((c) => {
-        const ovr = systemCategoryOverrides[c.id];
-        const currentName =
-          typeof ovr === "object" && ovr !== null ? ovr.name : ovr || c.name;
-        return currentName === oldCat;
-      });
-      if (sysCat) {
-        setSystemCategoryOverrides((prev) => ({
-          ...prev,
-          [sysCat.id]: {
-            name: newCat,
-            icon: newIcon,
-            manualIcon: iconWasManuallyEdited,
-          },
-        }));
-      }
-
-      // Aggiorniamo anche i reparti utente se presente
-      setUserCategories((prev) =>
-        prev.map((c) =>
-          c.name === oldCat
-            ? {
-                ...c,
-                name: newCat,
-                icon: newIcon,
-                manualIcon: iconWasManuallyEdited,
-              }
-            : c,
-        ),
-      );
-
-      setCategoryMap((prev) => {
-        const next = { ...prev };
-        Object.keys(next).forEach((key) => {
-          if (next[key] === oldCat) next[key] = newCat;
-        });
-        return next;
-      });
-
-      setItems((prev) =>
-        prev.map((item) =>
-          item.category === oldCat ? { ...item, category: newCat } : item,
-        ),
-      );
-
-      setEditingCategory(null);
-      setIconWasManuallyEdited(false);
-    } else {
-      // Caso nuovo inserimento
-      const newCat = {
-        id: "user_" + Date.now(),
-        name: newName,
-        icon: newIcon,
-        manualIcon: iconWasManuallyEdited,
-      };
-      setUserCategories((prev) => [...prev, newCat]);
-    }
-
-    setTempCategoryName("");
-    setTempCategoryIcon("");
-    setIconWasManuallyEdited(false);
-  };
-
-  const handleRemoveCategory = (catName) => {
-    if (!catName || String(catName).toUpperCase() === "ALTRO") return;
-    openDeleteCategoryConfirmModal(catName);
-  };
-
-  const authMenuRef = useRef(null);
-  const recipeModalContentRef = useRef(null);
-  const importDataInputRef = useRef(null);
-  const fidelityFrontInputRef = useRef(null);
-  const fidelityBackInputRef = useRef(null);
-  const registerLoyaltyCustomCardInputRef = useRef(null);
-  const registerLoyaltyCameraInputRef = useRef(null);
-  const registerLoyaltyGalleryInputRef = useRef(null);
-
-  const user = authSession?.user || null;
-  const isPremium = hasPaidSubscription(licenseStatus);
-  const licenseCompactLabel = buildLicenseCompactLabel();
-  const aiLockedByPlan = isAiLockedByLicense(licenseStatus);
-
-  // Funzioni helper locali
-  const PRIVACY_POLICY_URL = "https://lucianosobrino.github.io/LiSA-ia-dist/docs/privacy-policy.html";
-  const CAMERA_NOTICE_URL = "https://lucianosobrino.github.io/LiSA-ia-dist/docs/camera-notice.html";
-  const AI_POLICY_URL = "https://lucianosobrino.github.io/LiSA-ia-dist/docs/ai-policy.html";
-  const ACCOUNT_DELETION_URL = "https://lucianosobrino.github.io/LiSA-ia-dist/docs/account-deletion.html";
-
-  const openExternalDocument = (url) => {
-    window.open(url, "_blank");
-  };
-
-  const closeEconomicoModal = () => {
-    setShowEconomicoModal(false);
-    if (settingsCallerSection === "product-store") {
-      setShowProductStoreSettings(true);
-      setSettingsCallerSection("");
-    }
-  };
-
-  const openModalHelp = (topic) => {
-    setHelpDoc(topic);
-  };
-
-  const buildLocalHelpUrl = (topic) => `help/${topic}.html`;
-  const handleHelpFrameError = () => {};
-
-  const requestAiToggle = () => {
-    if (isAiLockedByLicense(licenseStatus)) {
-      setAiEnabled(false);
-      setErrorModal({
-        show: true,
-        title: "IA non disponibile",
-        message:
-          "Il trial è scaduto (plan_status=expired). L'app resta utilizzabile, ma l'IA è bloccata finché non viene riattivato un piano attivo.",
-      });
-      return;
-    }
-    if (!appIsOnline) {
-      setAiEnabled(false);
-      setErrorModal({
-        show: true,
-        title: "Modalità offline",
-        message:
-          "Connessione internet assente: IA disattivata. Puoi continuare con le funzioni locali usando l'account salvato.",
-      });
-      return;
-    }
-    setAiEnabled((prev) => !prev);
-  };
-
-  const handleAuthSubmit = async (e) => {
-    e.preventDefault();
-    if (authMode === "forgot") {
-      await forgotPassword();
-    } else {
-      await login();
-    }
-  };
-
-  const exportList = () => {
-    if (items.length === 0) {
-      setErrorModal({
-        show: true,
-        title: "Lista vuota",
-        message: "La lista è vuota!",
-      });
-      return;
-    }
-    setExportMenuOpen(true);
-  };
-
-  const generateListText = () => {
-    if (items.length === 0) return null;
-    return Object.entries(groupedItems)
-      .map(([cat, items]) => {
-        const catItems = items
-          .map((i) => `- ${i.name}${i.note ? ` (${i.note})` : ""}`)
-          .join("\n");
-        return `[${cat}]\n${catItems}`;
-      })
-      .join("\n\n");
-  };
-
-  const shareList = async () => {
-    const text = generateListText();
-    if (!text) return;
-
-    if (window.Capacitor?.Plugins?.Share) {
-      try {
-        await window.Capacitor.Plugins.Share.share({
-          title: "La mia lista della spesa",
-          text: text,
-        });
-        setExportMenuOpen(false);
-        return;
-      } catch (err) {
-        console.error("Capacitor Share fallito:", err);
-      }
-    }
-
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: "La mia lista della spesa",
-          text: text,
-        });
-        setExportMenuOpen(false);
-        return;
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          console.error("Web Share API fallito:", err);
-        } else {
-          setExportMenuOpen(false);
-          return;
-        }
-      }
-    }
-
-    if (await copyToClipboard(text)) {
-      setErrorModal({
-        show: true,
-        title: "Copia completata",
-        message: "Lista copiata negli appunti!",
-      });
-    } else {
-      setErrorModal({
-        show: true,
-        title: "Errore",
-        message: "Errore durante la condivisione. Prova il pulsante 'Copia'.",
-      });
-    }
-    setExportMenuOpen(false);
-  };
-
-  const copyList = async () => {
-    const text = generateListText();
-    if (!text) return;
-
-    if (await copyToClipboard(text)) {
-      setErrorModal({
-        show: true,
-        title: "Copia completata",
-        message: "Lista copiata negli appunti!",
-      });
-    } else {
-      setErrorModal({
-        show: true,
-        title: "Errore",
-        message: "Errore durante la copia.",
-      });
-    }
-    setExportMenuOpen(false);
-  };
-
-  const rememberPresentationSuggestion = (message) => {
-    const normalized = normalizePresentationSuggestion(message);
-    if (!normalized) return;
-    const next = [
-      ...presentationHistoryRef.current.filter((m) => m !== normalized),
-      normalized,
-    ].slice(-10);
-    presentationHistoryRef.current = next;
-    try {
-      localStorage.setItem("lisa_presentation_history", JSON.stringify(next));
-    } catch {
-      // no-op
-    }
-  };
-
-  const isRecentPresentationSuggestion = (message) => {
-    const normalized = normalizePresentationSuggestion(message);
-    if (!normalized) return false;
-    return presentationHistoryRef.current.includes(normalized);
-  };
-
-  const loadPresentationHelpSource = async () => {
-    if (presentationHelpSourceRef.current) {
-      return presentationHelpSourceRef.current;
-    }
-
-    const LOCAL_FAQ_URL = "docs/FAQ_e_CONSIGLI.md";
-
-    const fetchManual = async (url) => {
-      const response = await fetch(`${url}?v=${Date.now()}`, {
-        cache: "no-store",
-      });
-      if (!response.ok) throw new Error(`${url} non disponibile`);
-      return await response.text();
-    };
-
-    try {
-      const text = await fetchManual(LOCAL_FAQ_URL);
-
-      const sections = {
-        comandi: "",
-        consigli: "",
-        faq: "",
-      };
-
-      const lines = text.split("\n");
-      let currentSection = null;
-
-      for (const line of lines) {
-        const trimmed = line.trim();
-        const lower = trimmed.toLowerCase();
-
-        if (lower.includes("## azioni rapide e comandi vocali")) {
-          currentSection = "comandi";
-          continue;
-        } else if (lower.includes("## consigli ed esempi di utilizzo")) {
-          currentSection = "consigli";
-          continue;
-        } else if (lower.includes("## faq / risoluzione problemi")) {
-          currentSection = "faq";
-          continue;
-        } else if (trimmed.startsWith("## ")) {
-          currentSection = null;
-        }
-
-        if (currentSection && trimmed) {
-          sections[currentSection] += line + "\n";
-        }
-      }
-
-      const guidanceText = `
-### COMANDI RAPIDI E VOCALI:
-${sections.comandi || "(Nessun dato trovato in questa sezione)"}
-
-### CONSIGLI D'USO:
-${sections.consigli || "(Nessun dato trovato in questa sezione)"}
-
-### DOMANDE FREQUENTI (FAQ):
-${sections.faq || "(Nessun dato trovato in questa sezione)"}
-      `.trim();
-
-      const suggestions = [];
-      if (sections.comandi) {
-        const linesArr = sections.comandi.split("\n");
-        let currentCommandDesc = "";
-        linesArr.forEach(l => {
-          const trimmed = l.trim();
-          if (/^\d+\./.test(trimmed)) {
-            currentCommandDesc = trimmed.replace(/^\d+\.\s*/, "");
-          } else if (trimmed.startsWith("- *Esempi*:")) {
-            const examples = trimmed.replace("- *Esempi*:", "").split(",").map(s => s.trim().replace(/['"]/g, ""));
-            if (currentCommandDesc && examples.length > 0) {
-              suggestions.push(`💡 **Azioni Rapide**: ${currentCommandDesc}\n\nPuoi usare comandi come: "${examples[0]}" oppure "${examples[1] || examples[0]}". Provali subito nella barra di inserimento!`);
-            }
-          }
-        });
-      }
-
-      if (sections.consigli) {
-        const linesArr = sections.consigli.split("\n");
-        let currentContext = "";
-        linesArr.forEach(l => {
-          const trimmed = l.trim();
-          if (trimmed.startsWith("###")) {
-            currentContext = trimmed.replace(/###\s*(.*)/, "$1").replace(/[📝👨‍🍳💡📸💰]/g, "").trim();
-          } else if (trimmed.startsWith("- *") || trimmed.startsWith("- **")) {
-             const clean = trimmed.replace(/^- [\*]+/, "").replace(/[\*]+$/, "").replace(/"/g, "").trim();
-             if (clean) {
-               let msg = `👨‍🍳 **Consiglio LiSA**`;
-               if (currentContext) msg += ` su ${currentContext}`;
-               msg += `:\n\n"${clean}"\n\nInteragire in modo naturale con l'app ti permette di scoprire funzioni avanzate come questa. Sapevi che LiSA impara dalle tue abitudini per aiutarti meglio ogni giorno?`;
-               suggestions.push(msg);
-             }
-          } else if (trimmed.length > 40 && !trimmed.startsWith("#") && !trimmed.startsWith("-")) {
-             suggestions.push(`💡 **Lo sapevi?**\n\n${trimmed}\n\nSfrutta al massimo queste potenzialità per risparmiare tempo e rendere la tua spesa un'esperienza più organizzata e piacevole.`);
-          }
-        });
-      }
-
-      if (sections.faq) {
-        const linesArr = sections.faq.split("\n");
-        for (let i = 0; i < linesArr.length; i++) {
-          const line = linesArr[i].trim();
-          if (line.startsWith("**D:")) {
-            const question = line.replace(/^\*\*D:\s*/, "").replace(/\*\*$/, "").trim();
-            const answerLine = linesArr[i + 1] ? linesArr[i + 1].trim() : "";
-            if (answerLine.startsWith("R:")) {
-              const answer = answerLine.replace(/^R:\s*/, "").trim();
-              suggestions.push(`❓ **FAQ - Risoluzione Problemi**\n\n**Domanda**: ${question}\n\n**Risposta**: ${answer}\n\nSe hai ancora dubbi, consulta il manuale completo nelle impostazioni.`);
-            }
-          }
-        }
-      }
-
-      const finalSuggestions = suggestions.length > 0 ? [...new Set(suggestions)] : defaultPresentationMessages;
-
-      presentationHelpSourceRef.current = {
-        suggestions: finalSuggestions,
-        guidanceText: guidanceText.slice(0, 4000),
-      };
-    } catch (e) {
-      console.warn("Help suggestion source fallback (manual local)", e);
-      presentationHelpSourceRef.current = {
-        suggestions: defaultPresentationMessages,
-        guidanceText:
-          "Usa solo funzioni reali di LiSA: lista, reparti, spunta, ricette, negozi, tessere, cronologia, configurazione IA e suggerimenti d'uso.",
-      };
-    }
-
-    return presentationHelpSourceRef.current;
-  };
-
-  const pickPresentationMessage = (pool, excludeMessage = "") => {
-    const sourcePool =
-      Array.isArray(pool) && pool.length > 0
-        ? pool
-        : defaultPresentationMessages;
-    const normalizedExclude = normalizePresentationSuggestion(excludeMessage);
-    const availableMessages = sourcePool.filter((msg) => {
-      const normalized = normalizePresentationSuggestion(msg);
-      if (!normalized) return false;
-      if (normalized === normalizedExclude) return false;
-      return !presentationHistoryRef.current.includes(normalized);
-    });
-    const source =
-      availableMessages.length > 0 ? availableMessages : sourcePool;
-    const randomIndex = Math.floor(Math.random() * source.length);
-    return source[randomIndex] || sourcePool[0];
-  };
-
-  const getAiPresentationMessage = async () => {
-    const key = (authSession?.user?.apiKey || "").trim();
-    if (!aiEnabled || !key) return null;
-
-    const { suggestions, guidanceText } = await loadPresentationHelpSource();
-
-    const countWords = (text) => {
-      if (!text) return 0;
-      const words = text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu);
-      return words ? words.length : 0;
-    };
-
-    const buildPrompt = (
-      previousAttempt = "",
-    ) => `Sei LiSA, l'assistente per la spesa. Il tuo compito è dare un suggerimento SEMPRE DIVERSO rielaborando il manuale.
-Scegli un argomento a caso SOLO tra le sezioni del manuale fornite sotto e crea una frase di senso compiuto, amichevole e utile.
-Dialoga con l'utente in modo naturale, come se fossi un'assistente reale.
-
-REGOLE DI FORMATTAZIONE OBBLIGATORIE:
-1. Se scegli un argomento dalla sezione FAQ: inizia con "Sai come fare se..." o "Mi hanno chiesto spesso..." descrivendo il problema e riporta la soluzione completa citando il manuale.
-2. Se scegli un argomento dalla sezione CONSIGLI o COMANDI: inizia con "Ti do un consiglio prezioso!" o "Lo sapevi che LiSA può..." e spiega la funzionalità in modo approfondito e incoraggiante.
-3. NON copiare letteralmente: interpreta il testo e rielabora il concetto in modo fluido e discorsivo.
-4. Lunghezza: tra 25 e 80 parole.
-5. Usa solo informazioni realmente presenti nel testo fornito.
-6. Restituisci SOLO il testo della frase, niente introduzioni o commenti tecnici.
-
-CONTESTO DAL MANUALE (Usa SOLO queste sezioni):
-${guidanceText}
-
-Suggerimenti recenti da NON ripetere (VARIA IL PIÙ POSSIBILE):
-${presentationHistoryRef.current.length > 0 ? presentationHistoryRef.current.map((m) => `- ${m}`).join("\n") : "- (nessuno)"}
-Seed casuale per la varietà: ${Math.random()}
-${previousAttempt ? `\nERRORE PRECEDENTE (NON RIPETERE): ${previousAttempt}` : ""}`;
-
-    try {
-      let previousAttempt = "";
-      for (let attempt = 0; attempt < 4; attempt++) {
-        const json = await requestGeminiContent(buildPrompt(previousAttempt));
-
-        const generated = (json?.candidates?.[0]?.content?.parts || [])
-          .map((part) => (part?.text || "").trim())
-          .join(" ")
-          .trim()
-          .replace(/^['"\s]+|['"\s]+$/g, "");
-
-        if (!generated) {
-          previousAttempt = "";
-          continue;
-        }
-
-        const words = countWords(generated);
-        if (
-          words >= 26 &&
-          words <= 78 &&
-          !isRecentPresentationSuggestion(generated)
-        ) {
-          return generated;
-        }
-
-        if (isRecentPresentationSuggestion(generated)) {
-          previousAttempt = `${generated}\nQuesto testo è troppo simile ai suggerimenti recenti: riscrivilo con idea diversa.`;
-        } else {
-          previousAttempt = generated;
-        }
-      }
-
-      return null;
-    } catch (e) {
-      console.error("Errore generazione suggerimento AI", e);
-      return null;
-    }
-  };
-
-  const updatePresentationMessage = async (currentMsg = "") => {
-    const { suggestions } = await loadPresentationHelpSource();
-
-    if (!aiEnabled) {
-      const localMessage = pickPresentationMessage(
-        suggestions,
-        currentMsg || presentationMessage,
-      );
-      setPresentationMessage(localMessage);
-      rememberPresentationSuggestion(localMessage);
-      return;
-    }
-
-    setPresentationMessage("Ti preparo un suggerimento pratico su LiSA...");
-    const aiMessage = await getAiPresentationMessage();
-
-    if (aiMessage) {
-      setPresentationMessage(aiMessage);
-      rememberPresentationSuggestion(aiMessage);
-    } else {
-      const localFallback = pickPresentationMessage(
-        suggestions,
-        currentMsg || presentationMessage,
-      );
-      setPresentationMessage(localFallback);
-      rememberPresentationSuggestion(localFallback);
-    }
-  };
-
-  const openPresentationModal = async () => {
-    setShowPresentationModal(true);
-    await updatePresentationMessage();
-  };
-
-  const confirmDeleteSocialSuggestion = (removeIngredients = false) => {
-    if (!socialDeleteData) return;
-    const targetId = socialDeleteData.id;
-    if (targetId) {
-      if (removeIngredients) {
-        setItems((prev) =>
-          prev.filter((item) => {
-            const refs = Array.isArray(item.recipeRefIds)
-              ? item.recipeRefIds
-              : item.recipeRefId
-                ? [item.recipeRefId]
-                : [];
-
-            if (!refs.includes(targetId)) return true;
-            return refs.length > 1;
-          }),
-        );
-      }
-      removeActiveRecipe(targetId);
-    }
-    setShowSocialDeleteModal(false);
-    setSocialDeleteData(null);
-  };
-
-  const groupedItems = useMemo(() => {
-    const groups = {};
-    items.forEach((item) => {
-      // Se hideBought è attivo, saltiamo i prodotti già presi
-      if (hideBought && item.bought) return;
-
-      const cat = item.category || "Altro";
-      if (!groups[cat]) groups[cat] = [];
-      groups[cat].push(item);
-    });
-    return groups;
-  }, [items, hideBought, shoppingListViewMode]);
-
-  const areAllCollapsed = useMemo(() => {
-    const cats = Object.keys(groupedItems);
-    if (cats.length === 0) return false;
-    return cats.every((cat) => collapsedCats[cat]);
-  }, [groupedItems, collapsedCats]);
-
-  const toggleGlobalCollapse = () => {
-    if (areAllCollapsed) {
-      setCollapsedCats({});
-    } else {
-      const allCats = Object.keys(groupedItems);
-      const next = {};
-      allCats.forEach((cat) => (next[cat] = true));
-      setCollapsedCats(next);
-    }
-  };
-
-  const handleResetData = () => {
-    if (
-      window.confirm(
-        "Sei sicuro di voler resettare tutti i dati? Questa azione non è reversibile.",
-      )
-    ) {
-      localStorage.clear();
-      window.location.reload();
-    }
-  };
-
-  const confirmRenameCategory = () => {
-    if (renameCategoryTarget && renameCategoryNewName) {
-      const oldCat = renameCategoryTarget;
-      const newCat = renameCategoryNewName.trim();
-
-      // Se è un reparto di sistema, aggiorniamo l'override
-      const sysCat = CATEGORIES.find(
-        (c) => (systemCategoryOverrides[c.id] || c.name) === oldCat,
-      );
-      if (sysCat) {
-        setSystemCategoryOverrides((prev) => ({
-          ...prev,
-          [sysCat.id]: newCat,
-        }));
-      }
-
-      // Aggiorniamo anche i reparti utente se presente
-      setUserCategories((prev) =>
-        prev.map((c) => (c.name === oldCat ? { ...c, name: newCat } : c)),
-      );
-
-      setCategoryMap((prev) => {
-        const next = { ...prev };
-        Object.keys(next).forEach((key) => {
-          if (next[key] === oldCat) next[key] = newCat;
-        });
-        return next;
-      });
-
-      setItems((prev) =>
-        prev.map((item) =>
-          item.category === oldCat ? { ...item, category: newCat } : item,
-        ),
-      );
-
-      setRenameCategoryTarget(null);
-    }
-  };
-
-  const confirmDeleteCategory = async () => {
-    if (deleteCategoryTarget) {
-      const catToDelete = deleteCategoryTarget;
-
-      // Trova i prodotti che appartengono a questo reparto per la riassegnazione IA
-      const productsToReassign = Object.keys(categoryMap).filter(
-        (name) => categoryMap[name] === catToDelete,
-      );
-
-      // 1. Riassegnazione immediata a "Altro" (fallback sicuro)
-      setCategoryMap((prev) => {
-        const next = { ...prev };
-        Object.keys(next).forEach((key) => {
-          if (next[key] === catToDelete) next[key] = "Altro";
-        });
-        return next;
-      });
-
-      setItems((prev) =>
-        prev.map((item) =>
-          item.category === catToDelete ? { ...item, category: "Altro" } : item,
-        ),
-      );
-
-      // 2. Rimozione effettiva del reparto
-      // Se è un reparto di sistema, lo aggiungiamo a quelli rimossi
-      const sysCat = CATEGORIES.find(
-        (c) => (systemCategoryOverrides[c.id] || c.name) === catToDelete,
-      );
-      if (sysCat) {
-        setRemovedSystemCategories((prev) =>
-          Array.from(new Set([...prev, sysCat.id])),
-        );
-      }
-
-      // Rimuoviamo anche dai reparti utente se presente
-      setUserCategories((prev) => prev.filter((c) => c.name !== catToDelete));
-
-      setDeleteCategoryTarget(null);
-
-      // 3. Riassegnazione intelligente tramite IA (se abilitata)
-      if (aiEnabled && productsToReassign.length > 0) {
-        const otherCats = [
-          ...effectiveSystemCategories.filter((c) => c.name !== catToDelete),
-          ...userCategories.filter((c) => c.name !== catToDelete),
-        ].map((c) => c.name);
-
-        // Chiamata asincrona in background
-        reassignProducts(productsToReassign, otherCats).then(
-          (reassignments) => {
-            if (reassignments && Object.keys(reassignments).length > 0) {
-              setCategoryMap((prev) => {
-                const next = { ...prev };
-                Object.entries(reassignments).forEach(([prod, newCat]) => {
-                  if (next[prod.toLowerCase().trim()] === "Altro") {
-                    next[prod.toLowerCase().trim()] = newCat;
-                  }
-                });
-                return next;
-              });
-
-              setItems((prev) =>
-                prev.map((item) => {
-                  const suggested =
-                    reassignments[item.name] ||
-                    reassignments[item.name.toLowerCase().trim()];
-                  if (item.category === "Altro" && suggested) {
-                    return { ...item, category: suggested };
-                  }
-                  return item;
-                }),
-              );
-            }
-          },
-        );
-      }
-    }
-  };
-
-  const formatEuroAmount = (val) =>
-    Number(val).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
-
-  const handleShareArchivioItem = (item) => {
-    // Logic
-  };
-
-  const handleEditArchivioTitle = (item) => {
-    setArchiveEditTarget(item);
-    setArchiveEditTitleDraft(item.titolo);
-  };
-
-  const handleConfirmArchiveTitleEdit = () => {
-    if (archiveEditTarget) {
-      setArchivioItems((prev) =>
-        prev.map((i) =>
-          i.id === archiveEditTarget.id
-            ? { ...i, titolo: archiveEditTitleDraft }
-            : i,
-        ),
-      );
-      setArchiveEditTarget(null);
-    }
-  };
-
-  const handleDeleteArchivioItem = (item) => {
-    setArchivioItems((prev) => prev.filter((i) => i.id !== item.id));
-    setArchiveDeleteTarget(null);
-  };
-
-  const handleSaveAppunto = (title, text) => {
-    const newAppunto = {
-      id: Date.now(),
-      titolo: title || appuntoTitle || "Nuovo appunto",
-      testo: text || tempAppuntoText,
-      data: new Date().toLocaleString("it-IT"),
-      tipo: "appunto",
-    };
-    setArchivioItems((prev) => [newAppunto, ...prev]);
-    setShowSaveAppuntoModal(false);
-    setAppuntoTitle("");
-    setTempAppuntoText("");
-  };
-
-  const handleConfirmSaveRecipe = (title, data) => {
-    const recipeData = data || tempRecipeData;
-    if (recipeData) {
-      const newRecipe = {
-        id: Date.now(),
-        titolo: title || recipeTitle || "Nuova ricetta",
-        testo: recipeData.testo,
-        social_links: recipeData.links || [],
-        ingredienti: recipeData.add || [],
-        data: new Date().toLocaleString("it-IT"),
-        tipo: "ricetta",
-      };
-      setArchivioItems((prev) => [newRecipe, ...prev]);
-      setShowSaveConfirmModal(false);
-      setRecipeTitle("");
-    }
-  };
-  const closeErrorModal = () =>
-    setErrorModal({ show: false, title: "", message: "" });
-  const handleSelectShoppingStore = (store) => {
-    setActiveShoppingStore(store);
-    setShowShoppingStoreModal(false);
-    // Se il negozio ha una carta fedeltà associata, questa viene abilitata automaticamente
-  };
-
-  const selectLoyaltyCardAndResetStore = (cardName) => {
-    setManualActiveCardName(cardName);
-    // Quando scelgo una carta libera, disabilito il vincolo del negozio specifico
-    setActiveShoppingStore({ type: "neutral", name: "", distanceKm: null });
-  };
-
-  const handleOpenLoyaltySelectorForStore = (store) => {
-    setLoyaltySelectorTargetStore(store);
-    setLoyaltySelectorTargetCard(null); // Reset selection
-    setStoreManagerOpen(true);
-    setStoreManagerMode("loyalty");
-  };
-
-  const handleConfirmLoyaltySelection = (card) => {
-    if (!loyaltySelectorTargetStore || !card) return;
-
-    // Estrae solo i campi rilevanti della card (barcode, logo, etc.) per non sovrascrivere
-    // accidentalmente dati del negozio (come l'indirizzo o il nome) se non necessario.
-    const patch = loyaltyCardPatchFromStore(card);
-    const updatedStore = mergeStoreEntry(loyaltySelectorTargetStore, patch);
-
-    // Persisti nei negozi utente
-    setUserStores((prev) => {
-      const list = Array.isArray(prev) ? prev : [];
-      let found = false;
-      const newList = list.map((s) => {
-        const isSame =
-          s.name.toLowerCase() ===
-            loyaltySelectorTargetStore.name.toLowerCase() &&
-          (s.address === loyaltySelectorTargetStore.address ||
-            (s.latitude === loyaltySelectorTargetStore.latitude &&
-              s.longitude === loyaltySelectorTargetStore.longitude));
-        if (isSame) {
-          found = true;
-          return { ...updatedStore, preferred: true };
-        }
-        return s;
-      });
-
-      if (!found) {
-        // Se non era nei preferiti, lo aggiungiamo ora che ha una card
-        return [...newList, { ...updatedStore, preferred: true }].sort((a, b) =>
-          a.name.localeCompare(b.name, "it"),
-        );
-      }
-      return newList;
-    });
-
-    // Se è il negozio attivo, aggiorna anche quello
-    if (activeShoppingStore?.name === loyaltySelectorTargetStore.name) {
-      setActiveShoppingStore(updatedStore);
-    }
-
-    // Chiudi e resetta
-    setStoreManagerOpen(false);
-    setLoyaltySelectorTargetStore(null);
-    setLoyaltySelectorTargetCard(null);
-  };
-
-  const {
-    identifyProductFromPhoto,
+    savePositionFromPhoto,
     processWithAI,
     cancelAiProcessing,
-    suggestCategoryIcon,
-    reassignProducts,
   } = useAiProcessor({
     isLoading,
     setIsLoading,
     setHistory,
     aiEnabled,
-    apiKey: effectiveApiKey,
-    categoryMap,
-    items,
-    manualNames,
-    copiedProducts,
-    setItems,
-    addItem,
-    rememberProducts,
-    setPendingCategoryItems,
-    setCurrentPendingIndex,
-    setCategoryWizardOpen,
+    apiKey,
     setTextInput,
     showApiKeyGuideModal,
-    setShowSettings: (val) => setSettingsOpen(val),
+    setShowSettings: setSettingsOpen,
     requestGeminiContent,
     handleGeminiUiFailure,
     showEmptyResponseBadge,
     callGenericFallback,
-    setShowModal,
-    setModalContent,
-    setModalTitle,
-    setClassificationLabel,
-    setShowClassifyToast,
-    recipeChannels,
-    recipeMode,
-    setPendingRecipeAdd,
-    setShowRecipeConfirmModal,
-    setTempRecipeData,
-    setRecipeTitle,
-    setPeopleCount,
+    setShowModal: setShowAiModal,
+    setModalContent: setAiModalContent,
+    setModalTitle: setAiModalTitle,
+    setAutoClose: setAiModalAutoClose,
+    setHideSaveButton: setAiModalHideSave,
     setErrorModal,
-    categoryOptions,
-    toggleItemBought,
-    economicoSelectedStore: economico.economicoSelectedStore,
-    saveProductPriceFromPhoto: economico.saveProductPriceFromPhoto,
-    autoCheckPhoto,
-    setConfirmConfig,
-    clearBoughtItems,
-    toggleGlobalCollapse,
-    selectLoyaltyCardAndResetStore,
-    setShowActiveCardsModal,
-    setAccentColor,
-    selectableLoyaltyCards,
-    setExpandedActiveBarcode,
-    barcodeToSvgDataUrl,
-    lotteryNumber,
-    taxCode,
+    mezzi,
+    toggleParcheggio,
+    updateMezzoPhoto,
+    autoVoiceResponse,
+    speak,
+    findVehicleMode,
+    appendAiDiagnosticEntry,
+    parkingApps,
+    handleOpenParkingApp,
+    parkingPreferences,
+    getAreaKey
   });
 
+  const { speechRecognitionAvailable, toggleSpeechRecording } = useSpeechRecognition({
+    setTextInput,
+    setIsRecording,
+    isRecording,
+    autoSubmitVoice,
+    voiceSubmitDelay,
+    processWithAI
+  });
+
+  useAssistant({ speak, toggleSpeechRecording, voiceEnabled });
+  useViewport(false);
+
   useEffect(() => {
-    if (!tempCategoryName.trim() || !aiEnabled) return;
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_api_key", apiKey);
+    }
+  }, [apiKey, isInitialized]);
 
-    if (categoryIconDebounceRef.current)
-      clearTimeout(categoryIconDebounceRef.current);
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_ai_enabled", aiEnabled ? "1" : "0");
+    }
+  }, [aiEnabled, isInitialized]);
 
-    categoryIconDebounceRef.current = setTimeout(async () => {
-      // NON attivare IA se l'icona è già presente (diversa da default) o se è stata modificata manualmente
-      if (
-        (!tempCategoryIcon.trim() || tempCategoryIcon === "📁") &&
-        !iconWasManuallyEdited
-      ) {
-        const suggested = await suggestCategoryIcon(tempCategoryName);
-        if (suggested) setTempCategoryIcon(suggested);
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_font_size", fontSize.toString());
+    }
+    document.documentElement.style.setProperty("--rita-font-size", `${fontSize}px`);
+  }, [fontSize, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_theme_mode", themeMode);
+    }
+    document.documentElement.setAttribute("data-theme", themeMode);
+  }, [themeMode, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_auto_voice_response", autoVoiceResponse.toString());
+    }
+  }, [autoVoiceResponse, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_accent_color", accentColor);
+    }
+    document.documentElement.setAttribute("data-accent", accentColor);
+  }, [accentColor, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_watermark_opacity", watermarkOpacity.toString());
+    }
+    document.documentElement.style.setProperty("--rita-watermark-opacity", watermarkOpacity.toString());
+  }, [watermarkOpacity, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_history", JSON.stringify(history));
+    }
+  }, [history, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_mezzi", JSON.stringify(mezzi));
+    }
+  }, [mezzi, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_find_vehicle_mode", findVehicleMode);
+    }
+  }, [findVehicleMode, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_auto_close_ai_response", autoCloseAiResponse.toString());
+    }
+  }, [autoCloseAiResponse, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_auto_close_ai_response_duration", autoCloseAiResponseDuration.toString());
+    }
+  }, [autoCloseAiResponseDuration, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_auto_submit_voice", autoSubmitVoice.toString());
+    }
+  }, [autoSubmitVoice, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_voice_submit_delay", voiceSubmitDelay.toString());
+    }
+  }, [voiceSubmitDelay, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_timer_display_modes", JSON.stringify(timerDisplayModes));
+    }
+  }, [timerDisplayModes, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_parking_apps", JSON.stringify(parkingApps));
+    }
+  }, [parkingApps, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_parking_preferences", JSON.stringify(parkingPreferences));
+    }
+  }, [parkingPreferences, isInitialized]);
+
+  const setMezzoAlarm = (mezzoId, expiryTs, customTime = "", anticipo = 0) => {
+    setMezzi(prev => prev.map(m => m.id === mezzoId ? { 
+      ...m, 
+      alarmTs: expiryTs,
+      alarmCustomTime: customTime,
+      alarmAnticipo: anticipo
+    } : m));
+    setAlarmModal({ show: false, mezzoId: null });
+  };
+
+  const handleSetCustomAlarm = () => {
+    if (!customAlarmTime) return;
+    
+    const [hours, minutes] = customAlarmTime.split(':').map(Number);
+    const targetDate = new Date();
+    targetDate.setHours(hours, minutes, 0, 0);
+    
+    if (targetDate.getTime() <= Date.now()) {
+      targetDate.setDate(targetDate.getDate() + 1);
+    }
+    
+    const finalTs = targetDate.getTime() - (alarmAnticipo * 60 * 1000);
+    setMezzoAlarm(alarmModal.mezzoId, finalTs, customAlarmTime, alarmAnticipo);
+    setCustomAlarmTime("");
+    setAlarmAnticipo(0);
+  };
+
+  useEffect(() => {
+    if (alarmModal.show && alarmModal.mezzoId) {
+      const mezzo = mezzi.find(m => m.id === alarmModal.mezzoId);
+      if (mezzo) {
+        setCustomAlarmTime(mezzo.alarmCustomTime || "");
+        setAlarmAnticipo(mezzo.alarmAnticipo || 0);
       }
-    }, 1200);
-
-    return () => {
-      if (categoryIconDebounceRef.current)
-        clearTimeout(categoryIconDebounceRef.current);
-    };
-  }, [tempCategoryName, aiEnabled, suggestCategoryIcon, iconWasManuallyEdited]);
-
-  window.getSuggestedTitleFromHistory = () => {
-    if (!history || history.length === 0) return "";
-    const lastItem = history[history.length - 1];
-    let rawText =
-      typeof lastItem === "object"
-        ? lastItem.text || lastItem.query || ""
-        : lastItem;
-    return (rawText || "").toString().split("\n")[0].trim().substring(0, 40);
-  };
-
-  const getListItemBaseName = (item) => formatting.getListItemBaseName(item);
-  const getListItemNote = (item) => formatting.getListItemNote(item);
-  const getListItemDisplayName = (item) =>
-    formatting.getListItemDisplayName(item);
-  const normalizeListItemIdentity = (name, note) =>
-    formatting.normalizeListItemIdentity(name, note);
-
-  const openVisibleListItemDeleteModal = (item) => {
-    if (!item?.id) return;
-    setVisibleListItemToDelete(item);
-  };
-
-  const closeVisibleListItemDeleteModal = () => {
-    setVisibleListItemToDelete(null);
-  };
-
-  const removeVisibleListItem = (item) => {
-    if (!item?.id) return;
-    setItems((prev) => prev.filter((i) => i.id !== item.id));
-    setVisibleRemovedItemName(getListItemDisplayName(item) || "Prodotto");
-    setShowVisibleRemoveToast(true);
-    if (visibleRemoveToastTimerRef.current)
-      clearTimeout(visibleRemoveToastTimerRef.current);
-    visibleRemoveToastTimerRef.current = setTimeout(() => {
-      setShowVisibleRemoveToast(false);
-    }, 1200);
-  };
-
-  const confirmVisibleListItemDelete = () => {
-    if (!visibleListItemToDelete?.id) return;
-    removeVisibleListItem(visibleListItemToDelete);
-    closeVisibleListItemDeleteModal();
-  };
-
-  const openListItemEditModal = (item) => {
-    if (!item?.id) return;
-    const baseName = getListItemBaseName(item);
-    const note = getListItemNote(item);
-    setEditingListItemId(item.id);
-    setListItemEditNameDraft(baseName || String(item.name || "").trim());
-    setListItemEditNoteDraft(note);
-    setShowListItemEditModal(true);
-  };
-
-  const closeListItemEditModal = () => {
-    setShowListItemEditModal(false);
-    setEditingListItemId(null);
-    setListItemEditNameDraft("");
-    setListItemEditNoteDraft("");
-    listItemTapRef.current = { id: null, ts: 0 };
-  };
-
-  const handleListItemTouchEnd = (event, item) => {
-    if (shoppingListViewMode !== "list" || !item?.id) return;
-    if (event?.target?.closest?.("button, a, input, textarea, select, label"))
-      return;
-
-    const now = Date.now();
-    const previous = listItemTapRef.current || { id: null, ts: 0 };
-    const isDoubleTap =
-      previous.id === item.id && now - Number(previous.ts || 0) <= 320;
-
-    if (isDoubleTap) {
-      if (event?.cancelable) event.preventDefault();
-      listItemTapRef.current = { id: null, ts: 0 };
-      openListItemEditModal(item);
-      return;
     }
+  }, [alarmModal.show, alarmModal.mezzoId, mezzi]);
 
-    listItemTapRef.current = { id: item.id, ts: now };
+  const deleteMezzoPhoto = (mezzoId) => {
+    setMezzi(prev => prev.map(m => {
+      if (m.id === mezzoId) {
+        const history = m.history || [];
+        return {
+          ...m,
+          fotoPromemoria: null,
+          history: [{ type: 'eliminazione_foto', ts: new Date().toLocaleString("it-IT") }, ...history].slice(0, 50)
+        };
+      }
+      return m;
+    }));
+    setPhotoViewer({ show: false, url: "", mezzoId: null });
   };
 
-  const saveListItemEdit = () => {
-    if (!editingListItemId) return;
-    const success = saveListItemEditHook(
-      editingListItemId,
-      listItemEditNameDraft,
-      listItemEditNoteDraft,
-    );
-    if (success) {
-      closeListItemEditModal();
-    }
+  const openMezzoMaps = (mezzo) => {
+    if (!mezzo.lastPos) return;
+    const { lat, lng } = mezzo.lastPos;
+    const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
+    window.open(url, "_blank");
   };
 
-  const openShoppingStoreModal = async (settingsMode = false) => {
-    const isSettings = settingsMode === true;
-    setShoppingStoreSettingsMode(isSettings);
-    setShowShoppingStoreModal(true);
-    if (aiEnabled) {
-      await loadShoppingNearbyStores(shoppingStoreRadiusMeters);
-    }
+  const setAreaPreference = (coords, appId) => {
+    const key = getAreaKey(coords);
+    if (!key) return;
+    setParkingPreferences(prev => ({
+      ...prev,
+      [key]: appId
+    }));
   };
 
-  const forgetCategory = (item) => {
-    const itemBaseName = getListItemBaseName(item);
-    const originalName = item.name;
-    const norm = itemBaseName.toLowerCase();
-
-    setCategoryMap((prev) => {
-      const copy = { ...prev };
-      delete copy[norm];
-      return copy;
+  const removeAreaPreference = (coords) => {
+    const key = getAreaKey(coords);
+    if (!key) return;
+    setParkingPreferences(prev => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
     });
-
-    setPendingCategoryItems([
-      {
-        id: item.id,
-        name: originalName, // Usiamo il nome originale per garantire il matching in addItem
-        note: getListItemNote(item),
-        q: item.q || "",
-        bought: item.bought,
-        recipeRefId: item.recipeRefId,
-        recipeRefIds: Array.isArray(item.recipeRefIds)
-          ? [...item.recipeRefIds]
-          : undefined,
-      },
-    ]);
-    setCurrentPendingIndex(0);
-    setCategoryWizardOpen(true);
   };
 
-  const openProductPhotosModal = (item) => {
-    console.warn(
-      "openProductPhotosModal is not implemented in reference file.",
-    );
-  };
+  const saveAppuntoWithTitle = async (title, text) => {
+    if (!text || !title) return;
+    const newAppunto = {
+      id: Date.now(),
+      titolo: title,
+      testo: text,
+      data: new Date().toLocaleString("it-IT"),
+      tipo: "appunto"
+    };
 
-  const defaultPresentationMessages = [
-    "Per fare la spesa con meno stress, prova la modalità spunta e nascondi i prodotti già presi: così vedi solo ciò che manca e il percorso tra i reparti diventa molto più lineare.",
-    "Quando scrivi la lista in modo naturale, LiSA prova a ordinare tutto per reparti; se vuoi una precisione ancora migliore, indica anche quantità e priorità direttamente nella richiesta iniziale.",
-    'Se vuoi un\'idea diversa dal solito, prova a chiedere "stupiscimi" specificando il contesto, ad esempio cena veloce, serata con amici o aperitivo casalingo: la risposta sarà più mirata e utile.',
-    "Puoi chiedere una ricetta da zero e poi decidere con calma quali ingredienti aggiungere davvero alla lista, evitando acquisti inutili e mantenendo il controllo del budget della settimana.",
-    "Ti conviene salvare negozi e tessere fedeltà nelle impostazioni dedicate: quando sei in uscita trovi tutto subito e riduci il tempo perso a cercare codici, numeri o dettagli utili.",
-    "Se la domanda riguarda i prodotti già presenti, scrivilo chiaramente nella richiesta: LiSA si concentrerà solo sulla lista attiva e ti darà consigli pratici senza uscire dal tuo contesto.",
-  ];
-
-  const normalizePresentationSuggestion = (text) =>
-    String(text || "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .replace(/^[-•\d.)\s]+/, "")
-      .replace(/^['"]+|['"]+$/g, "");
-
-  // Effects
-  useEffect(() => {
     try {
-      const saved = JSON.parse(
-        localStorage.getItem("lisa_presentation_history") || "[]",
-      );
-      if (Array.isArray(saved)) {
-        presentationHistoryRef.current = saved
-          .map((msg) => normalizePresentationSuggestion(msg))
-          .filter(Boolean)
-          .slice(-10);
-      }
-    } catch {
-      presentationHistoryRef.current = [];
+      const value = await storage.getItem("archivio_appunti");
+      const currentAppunti = value ? JSON.parse(value) : [];
+      const updated = [newAppunto, ...currentAppunti];
+      await storage.setItem("archivio_appunti", JSON.stringify(updated));
+      
+      setAppuntoTitle("");
+      setTempAppuntoText("");
+    } catch (e) {
+      console.error("Errore salvataggio appunto", e);
     }
+  };
+
+  const handleAiModalClose = useCallback(() => {
+    setShowAiModal(false);
+    setAiModalAutoClose(false);
+    setAiModalHideSave(false);
   }, []);
 
-  useEffect(() => {
-    const handleOnline = () => setAppIsOnline(true);
-    const handleOffline = () => setAppIsOnline(false);
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-    return () => {
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setShowSplash(false), 2500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const isListInteractionMode = !isLoading && !categoryWizardOpen;
-
-  const recipeIndexMap = useMemo(() => {
-    const map = {};
-    activeRecipes.forEach((r, idx) => {
-      map[r.id] = idx + 1;
-    });
-    return map;
-  }, [activeRecipes]);
-
-  const recipeTitleMap = useMemo(() => {
-    const map = {};
-    activeRecipes.forEach((r) => {
-      map[r.id] = r.title;
-    });
-    return map;
-  }, [activeRecipes]);
-
-  const receiptStoreOptions = useMemo(() => {
-    return Array.from(new Set(userStores.map((s) => s.name))).sort();
-  }, [userStores]);
-
-  const handleOfflineBannerTap = () => setHideOfflineBanner(true);
-  const closeSplash = () => setShowSplash(false);
-
-  const addPendingItemWithCategory = (category) => {
-    const item = pendingCategoryItems[currentPendingIndex];
-    if (!item) return;
-
-    const itemName = typeof item === "string" ? item : item.name;
-    const itemNote = typeof item === "string" ? "" : item.note;
-    const itemRecipeRefIds = typeof item === "string" ? [] : item.recipeRefIds;
-    const itemBought = typeof item === "object" ? !!item.bought : false;
-
-    // Aggiunge o aggiorna l'item con la nuova categoria.
-    // addItem gestisce internamente la prevenzione dei duplicati.
-    addItem(itemName, itemNote, category, itemRecipeRefIds, itemBought);
-
-    setPendingCategoryItems((prev) =>
-      prev.filter((_, idx) => idx !== currentPendingIndex),
-    );
-    if (currentPendingIndex >= pendingCategoryItems.length - 1) {
-      setCategoryWizardOpen(false);
-      setCurrentPendingIndex(0);
-    }
-    // Non incrementiamo currentPendingIndex perché abbiamo rimosso l'elemento,
-    // quindi il prossimo elemento slitta all'indice attuale.
-  };
-
-  const handleDeleteAccount = () => {
-    if (
-      window.confirm(
-        "Sei sicuro di voler eliminare il tuo account? Questa azione è irreversibile.",
-      )
-    ) {
-      // Logic for account deletion
-      logout();
-    }
-  };
-
-  const exportData = () => {
-    const data = {
-      items,
-      categoryMap,
-      localProducts,
-      history,
-      archivioItems,
-      userStores,
-    };
-    const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `lisa_backup_${new Date().toISOString().split("T")[0]}.json`;
-    a.click();
-  };
-
-  const triggerImportData = () => importDataInputRef.current?.click();
-
-  const importData = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const data = JSON.parse(text);
-      if (data.items) setItems(data.items);
-      if (data.categoryMap) setCategoryMap(data.categoryMap);
-      if (data.history) setHistory(data.history);
-      setErrorModal({
-        show: true,
-        title: "Importazione completata",
-        message: "Dati importati con successo!",
-      });
-    } catch (err) {
-      console.error("Errore importazione", err);
-      setErrorModal({
-        show: true,
-        title: "Errore",
-        message: "Errore durante l'importazione dei dati.",
-      });
-    }
-  };
-
-  const closeRecipeConfirmModal = () => {
-    setShowRecipeConfirmModal(false);
-    setExcludedIngredientIndices([]);
-    setShowExcludeSelect(false);
-    setShowIngredientSelect(false);
-    setShowQuantitySelect(false);
-    setShowPeopleInput(false);
-    setSelectionMode(null);
-  };
-  const confirmRecipeAdd = () => {
-    if (pendingRecipeAdd && pendingRecipeAdd.add) {
-      const nextId = lastRecipeId + 1;
-      setLastRecipeId(nextId);
-
-      const recipeEntry = {
-        id: nextId,
-        title: pendingRecipeAdd.recipes?.[0]?.title || "Ricetta",
-        source: pendingRecipeAdd.recipes?.[0]?.platform || "Web",
-        links: pendingRecipeAdd.recipes?.[0]?.social_links || [],
-        full_text: pendingRecipeAdd.recipes?.[0]?.full_text || "",
-      };
-
-      setActiveRecipes((prev) => [...prev, recipeEntry]);
-
-      if (pendingRecipeAdd.add && Array.isArray(pendingRecipeAdd.add)) {
-        pendingRecipeAdd.add.forEach((i, idx) => {
-          if (!excludedIngredientIndices.includes(idx)) {
-            addItem(i.n, i.q || "", i.c || "Altro", [nextId]);
-          }
-        });
-      }
-
-      setShowRecipeConfirmModal(false);
-      setExcludedIngredientIndices([]);
-      setShowExcludeSelect(false);
-      setShowIngredientSelect(false);
-      setShowQuantitySelect(false);
-      setShowPeopleInput(false);
-      setSelectionMode(null);
-      setPendingRecipeAdd(null);
-      setTextInput("");
-    }
-  };
-
-  const removeActiveRecipe = (recipeId) => {
-    setActiveRecipes((prev) => prev.filter((r) => r.id !== recipeId));
-    setItems((prev) =>
-      prev.map((item) => {
-        let updated = false;
-        let newRefs = item.recipeRefIds;
-        let newRefId = item.recipeRefId;
-
-        if (
-          Array.isArray(item.recipeRefIds) &&
-          item.recipeRefIds.includes(recipeId)
-        ) {
-          newRefs = item.recipeRefIds.filter((id) => id !== recipeId);
-          updated = true;
-        }
-
-        if (item.recipeRefId === recipeId) {
-          newRefId = null;
-          updated = true;
-        }
-
-        if (updated) {
-          return {
-            ...item,
-            recipeRefIds: newRefs,
-            recipeRefId: newRefId,
-          };
-        }
-        return item;
-      }),
-    );
-  };
-
-  const toggleIngredientSelect = () => {
-    const nextVal = !showIngredientSelect;
-    setShowIngredientSelect(nextVal);
-    setSelectionMode(nextVal ? "ingredient" : null);
-    if (nextVal) {
-      setShowQuantitySelect(false);
-      setShowPeopleInput(false);
-      setShowExcludeSelect(false);
-      setSelectedIngredientIndex(null);
-      setAltIngredientName("");
-    }
-  };
-  const toggleQuantitySelect = () => {
-    const nextVal = !showQuantitySelect;
-    setShowQuantitySelect(nextVal);
-    setSelectionMode(nextVal ? "quantity" : null);
-    if (nextVal) {
-      setShowIngredientSelect(false);
-      setShowPeopleInput(false);
-      setShowExcludeSelect(false);
-      setSelectedQuantityIndex(null);
-      setQuantityValue("");
-      setQuantityUnit("");
-    }
-  };
-  const togglePeopleInput = () => {
-    const nextVal = !showPeopleInput;
-    setShowPeopleInput(nextVal);
-    setSelectionMode(nextVal ? "people" : null);
-    if (nextVal) {
-      setShowIngredientSelect(false);
-      setShowQuantitySelect(false);
-      setShowExcludeSelect(false);
-    }
-  };
-  const toggleExcludeSelect = () => {
-    const nextVal = !showExcludeSelect;
-    setShowExcludeSelect(nextVal);
-    setSelectionMode(nextVal ? "exclude" : null);
-    if (nextVal) {
-      setShowIngredientSelect(false);
-      setShowQuantitySelect(false);
-      setShowPeopleInput(false);
-    }
-  };
-
-  const recalcIngredientsForSubstitution = () => {
-    if (selectedIngredientIndex === null || !altIngredientName || !pendingRecipeAdd) return;
-    const oldIng = pendingRecipeAdd.add[selectedIngredientIndex].n;
-    const currentTitle = pendingRecipeAdd.recipes?.[0]?.title || "Ricetta";
-    const query = `Sostituisci ${oldIng} con ${altIngredientName} nella ricetta ${currentTitle}`;
-    setShowIngredientSelect(false);
-    setSelectedIngredientIndex(null);
-    setAltIngredientName("");
-    setSelectionMode(null);
-    // Visualizza immediatamente il gettone IA
-    setClassificationLabel("RICETTA");
-    setShowClassifyToast(true);
-    processWithAI(query);
-  };
-
-  const recalcIngredientsForQuantity = () => {
-    if (selectedQuantityIndex === null || !quantityValue || !pendingRecipeAdd) return;
-    const ingName = pendingRecipeAdd.add[selectedQuantityIndex].n;
-    const currentTitle = pendingRecipeAdd.recipes?.[0]?.title || "Ricetta";
-    const fullQty = `${quantityValue} ${quantityUnit}`.trim();
-    const query = `Modifica la quantità di ${ingName} in ${fullQty} nella ricetta ${currentTitle} e ricalcola il resto se necessario`;
-    setShowQuantitySelect(false);
-    setSelectedQuantityIndex(null);
-    setQuantityValue("");
-    setQuantityUnit("");
-    setSelectionMode(null);
-    // Visualizza immediatamente il gettone IA
-    setClassificationLabel("RICETTA");
-    setShowClassifyToast(true);
-    processWithAI(query);
-  };
-
-  const recalcIngredientsForPeople = () => {
-    if (!peopleCount || !pendingRecipeAdd) return;
-    const currentTitle = pendingRecipeAdd.recipes?.[0]?.title || "Ricetta";
-    const query = `Ricalcola la ricetta ${currentTitle} per ${peopleCount} persone`;
-    setShowPeopleInput(false);
-    setSelectionMode(null);
-    // Visualizza immediatamente il gettone IA
-    setClassificationLabel("RICETTA");
-    setShowClassifyToast(true);
-    processWithAI(query);
-  };
-
-  const recalcRecipeForChannel = (channel) => {
-    if (!channel) return;
-
-    // Cerchiamo l'ultima query dell'utente nella history
-    const lastUserQuery =
-      history.length > 0 ? history[history.length - 1].text : "";
-    if (!lastUserQuery) return;
-
-    setShowRecipeConfirmModal(false);
-
-    // Costruiamo una nuova query che forza il canale
-    const forcedQuery = `${lastUserQuery} su ${channel.domain || channel.label}`;
-
-    // Visualizza immediatamente il gettone IA
-    setClassificationLabel("RICETTA");
-    setShowClassifyToast(true);
-
-    processWithAI(forcedQuery, {
-      forcedRecipeSource: channel,
-      skipHistory: false, // Vogliamo che la nuova query appaia in history
-    });
-  };
-
-  const recalcRecipeForMode = (mode) => {
-    const input =
-      pendingRecipeAdd?.original_input ||
-      (history.length > 0 ? history[history.length - 1].text : "");
-    if (!input) return;
-    setShowRecipeConfirmModal(false);
-    processWithAI(input, { forcedRecipeMode: mode, skipHistory: true });
-  };
-
-  const parseQuantityParts = (qty) => {
-    const m = String(qty || "").match(/^([\d\.,\/]+)\s*(.*)$/);
-    if (m) return { value: m[1], unit: m[2] };
-    return { value: qty, unit: "" };
-  };
-
-  const authIsPasswordRecovery = authMode === "forgot";
-  const authRecoveryNeedsCode = authResetPhase === "confirm";
-  const barcodeFormatLabel = (fmt) => {
-    const normalized = normalizeBarcodeFormatValue(fmt);
-    if (!normalized) return "Sconosciuto";
-    return normalized
-      .replace(/_/g, " ")
-      .replace(/\b\w/g, (char) => char.toUpperCase());
-  };
-  const modalTopIconButtonClass =
-    "p-2 hover:bg-slate-100 rounded-full transition-colors";
-
-  const handleClearBoughtItems = () => {
-    setConfirmConfig({
-      show: true,
-      title: "Pulisci Presi?",
-      message: "Vuoi rimuovere tutti i prodotti già acquistati dalla lista?",
-      danger: true,
-      onConfirm: () => {
-        clearBoughtItems();
-        setConfirmConfig({ show: false });
-      },
-    });
-  };
-
-  const handleClearAllItems = () => {
-    setConfirmConfig({
-      show: true,
-      title: "Svuota Tutto?",
-      message:
-        "Sei sicuro di voler eliminare TUTTI i prodotti dalla lista? Questa azione non può essere annullata.",
-      danger: true,
-      onConfirm: () => {
-        clearAllItems();
-        setConfirmConfig({ show: false });
-      },
-    });
-  };
-
-  // Priorità assoluta: Splash screen
-  if (showSplash) {
-    return (
-      <FeedbackOverlay
-        showSplash={true}
-        closeSplash={closeSplash}
-        aiEnabled={aiEnabled}
-        VERSIONE_CHEF_SPESA={VERSIONE_CHEF_SPESA}
-      />
-    );
-  }
-
-  const showAiLoadingModal = isLoading || showClassifyToast;
+  const renderModalCloseButton = (onClick, title = "Chiudi") => (
+    <button onClick={onClick} className="absolute top-4 right-4 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-lg transition-colors z-[110]">
+      <span className="text-[11px] font-black uppercase tracking-tight">Chiudi</span>
+    </button>
+  );
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
+    <div className="flex flex-col h-full overflow-hidden relative">
       <Header
         isOffline={!appIsOnline}
-        shoppingListViewMode={shoppingListViewMode}
-        setShoppingListViewMode={setShoppingListViewMode}
-        hideBought={hideBought}
-        setHideBought={setHideBought}
-        toggleGlobalCollapse={toggleGlobalCollapse}
-        areAllCollapsed={areAllCollapsed}
-        clearMode={clearMode}
-        setClearMode={setClearMode}
-        clearListBought={handleClearBoughtItems}
-        clearListAll={handleClearAllItems}
-        viewMenuOpen={viewMenuOpen}
-        setViewMenuOpen={setViewMenuOpen}
-        openShoppingStoreModal={openShoppingStoreModal}
-        openActiveCardsModal={() => setShowActiveCardsModal(true)}
-        selectedLoyaltyStore={selectedLoyaltyStore}
-        selectedLoyaltyStoreLabel={selectedLoyaltyStoreLabel}
-        activeShoppingStoreLabel={activeShoppingStoreLabel}
-        exportMenuOpen={exportMenuOpen}
-        setExportMenuOpen={setExportMenuOpen}
-        exportListAsText={copyList}
-        shareListAsText={shareList}
-        requestAiToggle={requestAiToggle}
-        aiLockedByPlan={aiLockedByPlan}
+        requestAiToggle={() => setAiEnabled(!aiEnabled)}
         aiEnabled={aiEnabled}
-        showAuthMenu={showAuthMenu}
-        setShowAuthMenu={setShowAuthMenu}
-        authMenuRef={authMenuRef}
-        openLicenseStatusModal={() => setShowLicenseStatusModal(true)}
-        openBackupRestoreModal={() => setShowBackupRestoreModal(true)}
-        handleAuthLogout={() => {
-          setShowAuthMenu(false);
-          setShowLicenseStatusModal(false);
-          logout();
-        }}
-        isListInteractionMode={isListInteractionMode}
-        helpDoc={helpDoc}
-        openModalHelp={openModalHelp}
-        openPresentationModal={openPresentationModal}
-        VERSIONE_CHEF_SPESA={VERSIONE_CHEF_SPESA}
-        licenseCompactLabel={licenseCompactLabel}
-        authSession={authSession}
-        getLicensePlanStatus={getLicensePlanStatus}
-        licenseStatus={licenseStatus}
-        settingsMenuOpen={settingsMenuOpen}
-        setSettingsMenuOpen={setSettingsMenuOpen}
-        setShowSettings={setSettingsOpen}
-        setShowHistory={setShowHistory}
-        setShowPricesModal={setShowPricesModal}
-        setPricesModalCaller={setPricesModalCaller}
-        setProductManagerOpen={setProductManagerOpen}
-        setCategoryManagerOpen={setCategoryManagerOpen}
-        openStoreManagerFromProductStore={(mode) => {
-          if (mode === "store") {
-            openShoppingStoreModal(true);
-          } else {
-            setStoreManagerOpen(true);
-            if (mode) setStoreManagerMode(mode);
-          }
-        }}
-        setShowAppearanceSettings={setShowAppearanceSettings}
-        setShowAiSettings={setShowAiSettings}
-        setShowEconomicoModal={setShowEconomicoModal}
-        setShowArchivioRicetteModal={setShowArchivioRicetteModal}
+        unreadNotificationsCount={unreadNotificationsCount}
         onShowNotifications={() => setShowNotificationsHistory(true)}
-        onShowAiLog={() => {
-          setAiDiagnosticsRefreshToken((token) => token + 1);
-          setShowAiDiagnosticsModal(true);
-        }}
-        onShowApiKeyGuide={() => setShowApiKeyGuide(true)}
-        showAiLoadingModal={showAiLoadingModal}
-        toggleExpandedActiveBarcode={toggleExpandedActiveBarcode}
-        barcodeToSvgDataUrl={barcodeToSvgDataUrl}
+        setShowSettings={setSettingsOpen}
+        setShowMezziSettings={setShowMezziSettings}
+        setShowAppearanceSettings={setShowAppearanceSettings}
+        setShowExternalAppsSettings={setShowExternalAppsSettings}
+        setShowBehaviorSettings={setShowBehaviorSettings}
+        setShowAiSettings={setShowAiSettings}
+        onShowAiLog={() => setShowAiDiagnosticsModal(true)}
       />
-      <div className="max-w-md mx-auto w-full box-border px-4 pt-0 main-container flex flex-col">
-        {/* HelpOverlay viene spostato in fondo per layering corretto */}
-        <OfflineBanner
-          appIsOnline={appIsOnline}
-          hideOfflineBanner={hideOfflineBanner}
-          setHideOfflineBanner={setHideOfflineBanner}
-          handleOfflineBannerTap={handleOfflineBannerTap}
-        />
 
-        <ProductList
-          groupedItems={groupedItems}
-          collapsedCats={collapsedCats}
-          setCollapsedCats={setCollapsedCats}
-          onDropCategory={onDropCategory}
-          onDragOverCategory={onDragOverCategory}
-          onDragStartItem={onDragStartItem}
-          openListItemEditModal={openListItemEditModal}
-          handleListItemTouchEnd={handleListItemTouchEnd}
-          setItems={setItems}
-          shoppingListViewMode={shoppingListViewMode}
-          isListInteractionMode={isListInteractionMode}
-          flashBoughtIds={flashBoughtIds}
-          openVisibleListItemDeleteModal={openVisibleListItemDeleteModal}
-          getListItemDisplayName={getListItemDisplayName}
-          getListItemBaseName={getListItemBaseName}
-          getPriceHistoryForProduct={(name, mode) =>
-            getPriceHistoryForProduct(name, productPriceHistoryIndex, mode)
-          }
-          recipeIndexMap={recipeIndexMap}
-          recipeTitleMap={recipeTitleMap}
-          aiEnabled={aiEnabled}
-          showSocial={showSocial}
-          setSelectedProductPriceMatchMode={setSelectedProductPriceMatchMode}
-          setSelectedProductPriceName={setSelectedProductPriceName}
-          setShowProductPriceModal={setShowProductPriceModal}
-          openProductPhotosModal={openProductPhotosModal}
-          forgetCategory={forgetCategory}
-          aiRecipes={activeRecipes}
-          toggleAllCategories={toggleGlobalCollapse}
-          showDepartmentIcons={showDepartmentIcons}
-          userCategories={userCategories}
-        >
-          <WaitingList
-            showSocial={showSocial}
-            aiRecipes={activeRecipes}
-            items={items}
-            getListItemDisplayName={getListItemDisplayName}
-            setSocialDeleteData={setSocialDeleteData}
-            setShowSocialDeleteModal={setShowSocialDeleteModal}
-            getRecipeExternalUrl={getRecipeExternalUrl}
-            getRecipePlatformLabel={getRecipePlatformLabel}
-            setSelectedAiRecipe={(recipe) => {
-              setPendingRecipeAdd({
-                source_note: "",
-                recipes: [
-                  {
-                    title: recipe.title,
-                    full_text: recipe.full_text,
-                    platform: recipe.source,
-                    social_links: recipe.links,
-                  },
-                ],
-                add: [],
-              });
-              setShowRecipeConfirmModal(true);
-            }}
-          />
-        </ProductList>
+      <div className="max-w-md mx-auto w-full box-border px-4 pt-0 main-container flex flex-col flex-1 overflow-y-auto relative">
+        <div className="rita-watermark-container" />
+        <OfflineBanner appIsOnline={appIsOnline} />
+        <div className="flex-1 py-4">
+          {mezzi.length > 0 ? (
+            <div className="grid grid-cols-1 gap-2">
+              {mezzi.map((mezzo) => {
+                const isParked = mezzo.isParked === true;
+                return (
+                  <div key={mezzo.id} className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm flex flex-col relative shrink-0">
+                    <div className="flex items-stretch h-[88px]">
+                      <div className="w-24 bg-slate-100 relative overflow-hidden shrink-0 border-r border-slate-50">
+                        <img 
+                          key={`${mezzo.id}-${mezzo.fotoUrl || 'none'}`}
+                          src={mezzo.fotoUrl || ""} 
+                          className="w-full h-full object-cover" 
+                          alt={mezzo.modello} 
+                          onLoad={(e) => {
+                            e.target.style.display = 'block';
+                            if (e.target.nextSibling) e.target.nextSibling.style.display = 'none';
+                          }}
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                            if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex';
+                          }}
+                        />
+                        <div className="hidden w-full h-full items-center justify-center text-2xl opacity-20 grayscale bg-slate-100">
+                          {mezzo.tipo === "moto" ? "🏍️" : mezzo.tipo === "bicicletta" ? "🚲" : "🚗"}
+                        </div>
+                      </div>
+                      
+                      <div className="p-3 ml-1 flex-1 min-w-0 flex flex-col justify-between">
+                        <div className="flex items-start justify-between gap-1 mb-1">
+                          <div className="min-w-0">
+                            <h3 className="text-[12px] font-black text-slate-800 uppercase italic truncate leading-tight mb-0.5">{mezzo.modello}</h3>
+                            {mezzo.targa && (
+                              <div className="inline-block px-1.5 py-0.5 bg-slate-50 rounded border border-slate-200">
+                                 <span className="text-[8px] font-bold text-slate-500 tracking-widest uppercase">{mezzo.targa}</span>
+                              </div>
+                            )}
+                          </div>
+                          <span className="text-[7px] font-black text-slate-300 uppercase tracking-widest shrink-0 bg-slate-50 px-2 py-1 rounded-full border border-slate-100">{mezzo.tipo}</span>
+                        </div>
+
+                        <div className="flex items-center justify-between mt-auto pt-1">
+                          <div className="flex items-center gap-2">
+                             <button 
+                              onClick={() => toggleParcheggio(mezzo.id)}
+                              className={`rounded-lg transition-all shadow-sm flex items-center justify-center ${isParked ? 'w-8 h-8 bg-emerald-50 text-emerald-600 border border-emerald-100' : 'w-10 h-10 bg-blue-600 text-white shadow-blue-200 scale-110'}`}
+                              title={isParked ? "Parti" : "Parcheggia"}
+                            >
+                              {isParked ? (
+                                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                                  <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                              ) : (
+                                <span className="text-xl font-black italic">P</span>
+                              )}
+                            </button>
+
+                            {!isParked && (
+                              <button 
+                                onClick={() => handleParcheggioManuale(mezzo.id)}
+                                className="w-8 h-8 bg-slate-100 text-slate-500 border border-slate-200 rounded-lg shadow-sm flex items-center justify-center active:scale-95 transition-transform"
+                                title="Parcheggio manuale (indirizzo)"
+                              >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                                </svg>
+                              </button>
+                            )}
+
+                            {undoDepart?.mezzoId === mezzo.id && (
+                              <button 
+                                onClick={handleUndoDepart}
+                                className="w-8 h-8 bg-amber-500 text-white rounded-lg shadow-sm flex items-center justify-center animate-bounce"
+                                title="Annulla partenza"
+                              >
+                                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M9 14L4 9l5-5" />
+                                  <path d="M20 20v-7a4 4 0 00-4-4H4" />
+                                </svg>
+                              </button>
+                            )}
+
+                            {isParked && (
+                              <>
+                                <button 
+                                  onClick={() => setAlarmModal({ show: true, mezzoId: mezzo.id })}
+                                  className={`w-8 h-8 rounded-lg shadow-sm flex items-center justify-center border transition-all ${mezzo.alarmTs ? 'bg-amber-50 text-amber-600 border-amber-200' : 'bg-slate-50 text-slate-400 border-slate-200'}`}
+                                  title="Imposta sveglia"
+                                >
+                                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <polyline points="12 6 12 12 16 14" />
+                                  </svg>
+                                </button>
+
+                                <div className="relative w-8 h-8">
+                                  <button 
+                                    onClick={() => {
+                                      if (mezzo.fotoPromemoria) {
+                                        setPhotoViewer({ show: true, url: mezzo.fotoPromemoria, mezzoId: mezzo.id });
+                                      } else {
+                                        document.getElementById(`photo-input-${mezzo.id}`).click();
+                                      }
+                                    }}
+                                    className={`w-8 h-8 rounded-lg shadow-sm flex items-center justify-center border transition-all active:scale-95 ${mezzo.fotoPromemoria ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-slate-100 text-slate-400 border-slate-200'}`}
+                                    title={mezzo.fotoPromemoria ? "Vedi foto parcheggio" : "Scatta foto parcheggio"}
+                                  >
+                                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                      <circle cx="12" cy="13" r="4" />
+                                    </svg>
+                                  </button>
+                                  {!mezzo.fotoPromemoria && (
+                                    <input 
+                                      id={`photo-input-${mezzo.id}`}
+                                      type="file" 
+                                      accept="image/*" 
+                                      capture="environment" 
+                                      className="hidden" 
+                                      onChange={(e) => {
+                                        const file = e.target.files[0];
+                                        if (file) {
+                                          const reader = new FileReader();
+                                          reader.onloadend = () => updateMezzoPhoto(mezzo.id, reader.result);
+                                          reader.readAsDataURL(file);
+                                        }
+                                      }} 
+                                    />
+                                  )}
+                                </div>
+
+                                {mezzo.lastPos && (
+                                  <button 
+                                    onClick={() => openMezzoMaps(mezzo)}
+                                    className={`bg-blue-50 text-blue-600 border border-blue-100 rounded-lg shadow-sm flex items-center justify-center transition-all ${isParked ? 'w-10 h-10 scale-110 shadow-blue-100' : 'w-8 h-8'}`}
+                                    title="Raggiungi a piedi"
+                                  >
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                                    </svg>
+                                  </button>
+                                )}
+                              </>
+                            )}
+                          </div>
+                          
+                          <div 
+                            className="flex flex-col items-end leading-none cursor-pointer select-none active:scale-95 transition-transform"
+                            onClick={() => toggleTimerMode(mezzo.id)}
+                          >
+                            <span className={`text-[9px] font-black uppercase mb-1.5 ${isParked ? 'text-blue-600' : 'text-emerald-500'}`}>
+                              {isParked ? '🅿️ Park' : '🏁 IN MOVIMENTO'}
+                            </span>
+                            {isParked && mezzo.lastUpdateTs && (
+                              <span className="font-mono font-bold bg-slate-50 px-1.5 py-0.5 rounded border border-slate-100 shadow-inner text-center text-[10px] text-slate-500">
+                                {timerDisplayModes[mezzo.id] === 'clock' 
+                                  ? (() => {
+                                      const d = new Date(mezzo.lastUpdateTs);
+                                      const day = String(d.getDate()).padStart(2, '0');
+                                      const month = String(d.getMonth() + 1).padStart(2, '0');
+                                      const year = String(d.getFullYear()).slice(-2);
+                                      const hours = String(d.getHours()).padStart(2, '0');
+                                      const minutes = String(d.getMinutes()).padStart(2, '0');
+                                      return `${day}/${month}/${year} ${hours}:${minutes}`;
+                                    })()
+                                  : formatDuration(now - mezzo.lastUpdateTs)
+                                }
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {isParked && ["auto", "moto", "motociclo"].includes(mezzo.tipo) && PARKING_APPS.some(app => parkingApps[app.id]) && (
+                      <div className="px-3 py-2 border-t border-slate-100 bg-slate-50/30 flex flex-wrap items-center gap-2">
+                        <div className="w-full flex justify-between items-center mb-1">
+                          <span className="text-[7px] font-black uppercase text-slate-400 tracking-widest">Paga Parcheggio:</span>
+                          <span className="text-[6px] font-bold text-slate-300 uppercase tracking-tighter">Seleziona APP preferita per questa zona</span>
+                        </div>
+                        {PARKING_APPS.filter(app => parkingApps[app.id]).map(app => {
+                          const areaKey = getAreaKey(mezzo.lastPos);
+                          const isPreferred = areaKey && parkingPreferences[areaKey] === app.id;
+                          
+                          return (
+                            <div key={app.id} className="flex items-center gap-1">
+                              <button 
+                                onClick={() => handleOpenParkingApp(app.id, app.pkg)}
+                                className={`h-7 px-2 bg-white border rounded-lg flex items-center gap-1.5 shadow-sm active:scale-95 transition-all ${isPreferred ? 'border-blue-500 bg-blue-50/50 ring-1 ring-blue-500/20' : 'border-slate-200 hover:border-blue-200'}`}
+                              >
+                                <div 
+                                  className="w-4 h-4 rounded flex items-center justify-center text-[8px] font-black text-white overflow-hidden bg-white"
+                                  style={{ border: `1px solid ${isPreferred ? '#3b82f6' : app.color}` }}
+                                >
+                                  {app.logo ? (
+                                    <img src={app.logo} alt={app.name} className="w-full h-full object-cover" />
+                                  ) : (
+                                    <span style={{ color: app.color }}>{app.icon}</span>
+                                  )}
+                                </div>
+                                <div className="flex flex-col items-start">
+                                  <span className={`text-[9px] font-black uppercase ${isPreferred ? 'text-blue-600' : 'text-slate-600'}`}>{app.name.split(' ')[0]}</span>
+                                  {isPreferred && <span className="text-[5px] font-black text-blue-500 uppercase -mt-1 tracking-tighter">Consigliata</span>}
+                                </div>
+                              </button>
+                              <button 
+                                onClick={() => isPreferred ? removeAreaPreference(mezzo.lastPos) : setAreaPreference(mezzo.lastPos, app.id)}
+                                className={`w-5 h-7 flex items-center justify-center rounded-md transition-colors ${isPreferred ? 'text-blue-500 bg-blue-50' : 'text-slate-300 hover:text-slate-400'}`}
+                                title={isPreferred ? "Rimuovi dalle preferite in questa zona" : "Imposta come preferita in questa zona"}
+                              >
+                                <svg className="w-3 h-3" fill={isPreferred ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.562.562 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                                </svg>
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-white/5 rounded-3xl p-6 border border-white/10 text-center">
+              <h2 className="text-xl font-black uppercase italic italic tracking-tight mb-2">Benvenuto in RitA</h2>
+              <p className="text-sm opacity-70 leading-relaxed">
+                Ritrova la mia Auto ti aiuta a non dimenticare mai dove hai parcheggiato.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
       <InputArea
-        shoppingListViewMode={shoppingListViewMode}
         isLoading={isLoading}
         aiEnabled={aiEnabled}
-        identifyProductFromPhoto={identifyProductFromPhoto}
+        savePositionFromPhoto={savePositionFromPhoto}
         textInput={textInput}
         setTextInput={setTextInput}
         processWithAI={processWithAI}
-        openShoppingStoreModal={openShoppingStoreModal}
-        activeShoppingStoreLabel={activeShoppingStoreLabel}
-        activeShoppingStoreDistanceLabel={activeShoppingStoreDistanceLabel}
-        activeShoppingStore={activeShoppingStore}
-        shoppingAutoMinStores={shoppingAutoMinStores}
-        setShowActiveCardsModal={setShowActiveCardsModal}
-        localProducts={localProducts}
+        isRecording={isRecording}
+        setIsRecording={setIsRecording}
+        speechRecognitionAvailable={speechRecognitionAvailable}
+        toggleSpeechRecording={toggleSpeechRecording}
+      />
+
+      <KeysModal
+        showSettings={settingsOpen}
+        setShowSettings={setSettingsOpen}
+        showHistory={showHistory}
+        setShowHistory={setShowHistory}
+        showMezziSettings={showMezziSettings}
+        setShowMezziSettings={setShowMezziSettings}
+        showBehaviorSettings={showBehaviorSettings}
+        setShowBehaviorSettings={setShowBehaviorSettings}
+        showAppearanceSettings={showAppearanceSettings}
+        setShowAppearanceSettings={setShowAppearanceSettings}
+        showAiSettings={showAiSettings}
+        setShowAiSettings={setShowAiSettings}
+        showExternalAppsSettings={showExternalAppsSettings}
+        setShowExternalAppsSettings={setShowExternalAppsSettings}
+        parkingApps={parkingApps}
+        setParkingApps={setParkingApps}
+        mezzi={mezzi}
+        setMezzi={setMezzi}
+        fontSize={fontSize}
+        setFontSize={setFontSize}
+        themeMode={themeMode}
+        setThemeMode={setThemeMode}
+        accentColor={accentColor}
+        setAccentColor={setAccentColor}
+        findVehicleMode={findVehicleMode}
+        setFindVehicleMode={setFindVehicleMode}
+        autoCloseAiResponse={autoCloseAiResponse}
+        setAutoCloseAiResponse={setAutoCloseAiResponse}
+        autoCloseAiResponseDuration={autoCloseAiResponseDuration}
+        setAutoCloseAiResponseDuration={setAutoCloseAiResponseDuration}
+        autoVoiceResponse={autoVoiceResponse}
+        setAutoVoiceResponse={setAutoVoiceResponse}
         autoSubmitVoice={autoSubmitVoice}
-        suggestionDuration={suggestionDuration}
-      />
-
-      {/* Portals and Modals Area */}
-      {!showSplash && (
-        <AuthGate
-          authCheckingSession={authCheckingSession}
-          mustAuthGate={mustAuthGate}
-          appIsOnline={appIsOnline}
-          handleAuthSubmit={handleAuthSubmit}
-          authMode={authMode}
-          authIsPasswordRecovery={authIsPasswordRecovery}
-          authRecoveryNeedsCode={authRecoveryNeedsCode}
-          licenseStatus={licenseStatus}
-          authEmail={authEmail}
-          setAuthEmail={setAuthEmail}
-          authResetCode={authResetCode}
-          setAuthResetCode={setAuthResetCode}
-          authPasswordVisible={authPasswordVisible}
-          authPassword={authPassword}
-          setAuthPassword={setAuthPassword}
-          setAuthPasswordVisible={setAuthPasswordVisible}
-          authRememberMe={authRememberMe}
-          setAuthRememberMe={setAuthRememberMe}
-          authInfo={authInfo}
-          authError={authError}
-          authLoading={authLoading}
-          setAuthMode={setAuthMode}
-          setAuthError={setAuthError}
-          setAuthInfo={setAuthInfo}
-          resetAuthRecoveryState={resetAuthRecoveryState}
-          setAuthResetPhase={setAuthResetPhase}
-          handlePurchaseBasePlan={handlePurchaseBasePlan}
-          purchaseLoading={purchaseLoading}
-        />
-      )}
-
-      <DeleteModal
-        visibleListItemToDelete={visibleListItemToDelete}
-        getListItemDisplayName={getListItemDisplayName}
-        confirmVisibleListItemDelete={confirmVisibleListItemDelete}
-        closeVisibleListItemDeleteModal={closeVisibleListItemDeleteModal}
-      />
-
-      <ListItemEditModal
-        showListItemEditModal={showListItemEditModal}
-        renderModalCloseButton={renderModalCloseButton}
-        closeListItemEditModal={closeListItemEditModal}
-        listItemEditNameDraft={listItemEditNameDraft}
-        setListItemEditNameDraft={setListItemEditNameDraft}
-        listItemEditNoteDraft={listItemEditNoteDraft}
-        setListItemEditNoteDraft={setListItemEditNoteDraft}
-        saveListItemEdit={saveListItemEdit}
-      />
-
-      <CategoryWizardModal
-        categoryWizardOpen={categoryWizardOpen}
-        categoryOptions={categoryOptions}
-        pendingCategoryItems={pendingCategoryItems}
-        currentPendingIndex={currentPendingIndex}
-        normalizeListItemIdentity={normalizeListItemIdentity}
-        addPendingItemWithCategory={addPendingItemWithCategory}
-      />
-
-      <ChangelogModal
-        changelogOpen={changelogOpen}
-        setChangelogOpen={setChangelogOpen}
-        renderModalCloseButton={renderModalCloseButton}
+        setAutoSubmitVoice={setAutoSubmitVoice}
+        voiceSubmitDelay={voiceSubmitDelay}
+        setVoiceSubmitDelay={setVoiceSubmitDelay}
+        watermarkOpacity={watermarkOpacity}
+        setWatermarkOpacity={setWatermarkOpacity}
+        aiEnabled={aiEnabled}
+        setAiEnabled={setAiEnabled}
+        apiKey={apiKey}
+        setApiKey={setApiKey}
+        onShowApiKeyGuide={() => setShowApiKeyGuide(true)}
+        onShowAiLog={() => setShowAiDiagnosticsModal(true)}
+        renderModalStandardCloseButton={renderModalCloseButton}
       />
 
       <NotificationModal
@@ -3400,7 +1038,6 @@ ${previousAttempt ? `\nERRORE PRECEDENTE (NON RIPETERE): ${previousAttempt}` : "
         setShow={setShowNotification}
         notification={notification}
         onDismiss={dismissNotification}
-        renderModalHelpButton={renderModalHelpButton}
         renderModalCloseButton={renderModalCloseButton}
       />
 
@@ -3409,440 +1046,32 @@ ${previousAttempt ? `\nERRORE PRECEDENTE (NON RIPETERE): ${previousAttempt}` : "
         onClose={() => setShowNotificationsHistory(false)}
         notifications={allNotifications}
         lastSeenId={lastSeenId}
-        onSelectNotification={(notif) => {
-          setShowNotificationsHistory(false);
-          showSpecificNotification(notif);
-        }}
         onDeleteNotification={deleteNotification}
         renderModalCloseButton={renderModalCloseButton}
       />
 
-      <KeysModal
-        renderModalStandardCloseButton={renderModalCloseButton}
-        showSettings={settingsOpen}
-        setShowSettings={setSettingsOpen}
-        showHistory={showHistory}
-        setShowHistory={setShowHistory}
-        showProductStoreSettings={showProductStoreSettings}
-        setShowProductStoreSettings={setShowProductStoreSettings}
-        showAppearanceSettings={showAppearanceSettings}
-        setShowAppearanceSettings={setShowAppearanceSettings}
-        showAiSettings={showAiSettings}
-        setShowAiSettings={setShowAiSettings}
-        setShowPricesModal={setShowPricesModal}
-        setPricesModalCaller={setPricesModalCaller}
-        modalTopIconButtonClass={modalTopIconButtonClass}
-        renderModalHelpButton={renderModalHelpButton}
-        fontSize={fontSize}
-        setFontSize={setFontSize}
-        clampFontSize={clampFontSize}
-        watermarkIntensity={watermarkIntensity}
-        setWatermarkIntensity={setWatermarkIntensity}
-        clampWatermarkIntensity={clampWatermarkIntensity}
-        themeMode={themeMode}
-        setThemeMode={setThemeMode}
-        accentColor={accentColor}
-        setAccentColor={setAccentColor}
-        suggestionDuration={suggestionDuration}
-        setSuggestionDuration={setSuggestionDuration}
-        clampSuggestionDuration={clampSuggestionDuration}
-        autoSubmitVoice={autoSubmitVoice}
-        setAutoSubmitVoice={setAutoSubmitVoice}
-        showDepartmentIcons={showDepartmentIcons}
-        setShowDepartmentIcons={setShowDepartmentIcons}
-        autoCheckPhoto={autoCheckPhoto}
-        setAutoCheckPhoto={setAutoCheckPhoto}
-        aiEnabled={aiEnabled}
-        recipeMode={recipeMode}
-        setRecipeMode={setRecipeMode}
-        showSocial={showSocial}
-        setShowSocial={setShowSocial}
-        enableInstagram={enableInstagram}
-        setEnableInstagram={setEnableInstagram}
-        enableTiktok={enableTiktok}
-        setEnableTiktok={setEnableTiktok}
-        enableFacebook={enableFacebook}
-        setEnableFacebook={setEnableFacebook}
-        enablePinterest={enablePinterest}
-        setEnablePinterest={setEnablePinterest}
-        recipeChannels={recipeChannels}
-        setRecipeChannels={setRecipeChannels}
-        DEFAULT_CHANNELS={DEFAULT_CHANNELS}
-        setShowChannelsModal={(val) => {
-          if (val) setSettingsOpen(false);
-          setShowChannelsModal(val);
-        }}
-        showGenericResponses={showGenericResponses}
-        setShowGenericResponses={setShowGenericResponses}
-        genericResponseMode={genericResponseMode}
-        setGenericResponseMode={setGenericResponseMode}
-        openExternalDocument={openExternalDocument}
-        PRIVACY_POLICY_URL={PRIVACY_POLICY_URL}
-        CAMERA_NOTICE_URL={CAMERA_NOTICE_URL}
-        openProductManagerFromProductStore={() => {
-          setSettingsOpen(false);
-          setProductManagerOpen(true);
-        }}
-        setShowCategoryManager={(val) => {
-          if (val) setSettingsOpen(false);
-          setCategoryManagerOpen(val);
-        }}
-        openStoreManagerFromProductStore={(mode) => {
-          setSettingsOpen(false);
-          setStoreManagerOpen(true);
-          if (mode) setStoreManagerMode(mode);
-        }}
-        setShowArchivioRicetteModal={(val) => {
-          if (val) setSettingsOpen(false);
-          setShowArchivioRicetteModal(val);
-        }}
-        lotteryNumber={lotteryNumber}
-        setLotteryNumber={setLotteryNumber}
-        taxCode={taxCode}
-        setTaxCode={setTaxCode}
-        setSettingsCallerSection={setSettingsCallerSection}
-        apiKey={apiKey}
-        setApiKey={setApiKey}
-        history={history}
-        setHistory={setHistory}
-        setTextInput={setTextInput}
-        processWithAI={processWithAI}
-        onShowAiLog={() => {
-          setAiDiagnosticsRefreshToken((token) => token + 1);
-          setShowAiDiagnosticsModal(true);
-        }}
-        onShowApiKeyGuide={() => setShowApiKeyGuide(true)}
-      />
-
-      <CategoryManagerModal
-        showCategoryManager={categoryManagerOpen}
-        setShowCategoryManager={setCategoryManagerOpen}
+      <GenericResponseModal
+        show={showAiModal}
+        risposta={aiModalContent}
+        domanda={aiModalTitle}
+        onClose={handleAiModalClose}
+        onSend={(txt) => processWithAI(txt)}
+        setTempAppuntoText={setTempAppuntoText}
+        setAppuntoTitle={setAppuntoTitle}
+        setShowSaveAppuntoModal={setShowSaveAppuntoModal}
         renderModalCloseButton={renderModalCloseButton}
-        renderModalHelpButton={renderModalHelpButton}
-        modalTopIconButtonClass={modalTopIconButtonClass}
-        tempCategoryName={tempCategoryName}
-        setTempCategoryName={setTempCategoryName}
-        tempCategoryIcon={tempCategoryIcon}
-        setTempCategoryIcon={setTempCategoryIcon}
-        handleAddCategory={handleAddCategory}
-        categories={userCategories}
-        handleRemoveCategory={handleRemoveCategory}
-        handleEditCategory={handleEditCategory}
-        isEditing={!!editingCategory}
-        setEditingCategory={setEditingCategory}
-        setIconWasManuallyEdited={setIconWasManuallyEdited}
-        CATEGORIES={effectiveSystemCategories}
+        autoClose={autoCloseAiResponse && (aiModalAutoClose || true)}
+        autoCloseDuration={autoCloseAiResponseDuration}
+        hideSaveButton={true}
       />
 
-      <ProductManagerModal
-        showProductManager={productManagerOpen}
-        setShowProductManager={setProductManagerOpen}
+      <ApiKeyGuideModal
+        show={showApiKeyGuide}
+        onClose={() => setShowApiKeyGuide(false)}
+        setTempAppuntoText={setTempAppuntoText}
+        setAppuntoTitle={setAppuntoTitle}
+        setShowSaveAppuntoModal={setShowSaveAppuntoModal}
         renderModalCloseButton={renderModalCloseButton}
-        renderModalHelpButton={renderModalHelpButton}
-        modalTopIconButtonClass={modalTopIconButtonClass}
-        tempProductName={tempProductName}
-        setTempProductName={setTempProductName}
-        tempProductCategory={tempProductCategory}
-        setTempProductCategory={setTempProductCategory}
-        handleAddProduct={handleAddProduct}
-        products={productLibrary}
-        handleRemoveProduct={handleDeleteProductCompletely}
-        categories={userCategories}
-        CATEGORIES={effectiveSystemCategories}
-        aiEnabled={aiEnabled}
-        getPriceHistoryForProduct={(name, mode) => getPriceHistoryForProduct(name, productPriceHistoryIndex, mode)}
-        setSelectedProductPriceMatchMode={setSelectedProductPriceMatchMode}
-        setSelectedProductPriceName={setSelectedProductPriceName}
-        setShowProductPriceModal={setShowProductPriceModal}
-      />
-
-      <LicenseStatusModal
-        showLicenseStatusModal={showLicenseStatusModal}
-        setShowLicenseStatusModal={setShowLicenseStatusModal}
-        licenseStatus={licenseStatus}
-        renderModalCloseButton={renderModalCloseButton}
-        AUTH_MVP_CONFIG={AUTH_MVP_CONFIG}
-        authSession={authSession}
-        buildLicensePlanDisplayLabel={buildLicenseCompactLabel}
-        isTrialActiveFromLicense={isTrialActiveFromLicense}
-        licenseStatusError={licenseStatusError}
-        fetchLicenseStatus={fetchLicenseStatus}
-        licenseStatusLoading={licenseStatusLoading}
-        handlePurchaseBasePlan={handlePurchaseBasePlan}
-        purchaseLoading={purchaseLoading}
-        onOpenBackupRestore={() => setShowBackupRestoreModal(true)}
-        onShowNotifications={() => setShowNotificationsHistory(true)}
-        onShowAiLog={() => {
-          setAiDiagnosticsRefreshToken((token) => token + 1);
-          setShowAiDiagnosticsModal(true);
-        }}
-        openExternalDocument={openExternalDocument}
-        PRIVACY_POLICY_URL={PRIVACY_POLICY_URL}
-        CAMERA_NOTICE_URL={CAMERA_NOTICE_URL}
-        AI_POLICY_URL={AI_POLICY_URL}
-        ACCOUNT_DELETION_URL={ACCOUNT_DELETION_URL}
-      />
-
-      <BackupRestoreModal
-        showModal={showBackupRestoreModal}
-        setShowModal={setShowBackupRestoreModal}
-        authSession={authSession}
-        backupSuccess={backupSuccess}
-        backupError={backupError}
-        restoreError={restoreError}
-        performBackup={performBackup}
-        backupInProgress={backupInProgress}
-        restoreInProgress={restoreInProgress}
-        isLoadingBackups={isLoadingBackups}
-        backupsList={backupsList}
-        setSelectedBackupToRestore={setSelectedBackupToRestore}
-        setRestoreError={setRestoreError}
-        selectedBackupToRestore={selectedBackupToRestore}
-        performRestore={performRestore}
-        restoreDebugLog={restoreDebugLog}
-        renderModalCloseButton={renderModalCloseButton}
-        loadBackupsList={loadBackupsList}
-        onOpenLicenseStatus={() => setShowLicenseStatusModal(true)}
-      />
-
-      <RenameCategoryModal
-        showRenameCatModal={!!renameCategoryTarget}
-        catToRename={renameCategoryTarget}
-        catRenameDraft={renameCategoryNewName}
-        setCatRenameDraft={setRenameCategoryNewName}
-        setShowRenameCatModal={(val) => {
-          if (!val) setRenameCategoryTarget(null);
-        }}
-        setCatToRename={setRenameCategoryTarget}
-        confirmRenameCategory={confirmRenameCategory}
-      />
-
-      <DeleteCategoryConfirmModal
-        showDeleteCatModal={!!deleteCategoryTarget}
-        catToDelete={deleteCategoryTarget}
-        deleteCategory={confirmDeleteCategory}
-        setShowDeleteCatModal={(val) => {
-          if (!val) setDeleteCategoryTarget(null);
-        }}
-        setCatToDelete={setDeleteCategoryTarget}
-      />
-
-      <StoreDetailModal
-        selectedStoreDetail={selectedStoreDetail}
-        setSelectedStoreDetail={setSelectedStoreDetail}
-        storeManagerMode={storeManagerMode}
-        renderModalCloseButton={renderModalCloseButton}
-        fidelityFrontInputRef={fidelityFrontInputRef}
-        fidelityBackInputRef={fidelityBackInputRef}
-        handleFidelityFrontPhoto={handleFidelityFrontPhoto}
-        handleFidelityBackPhoto={handleFidelityBackPhoto}
-        handleStoreLogoClick={handleStoreLogoClick}
-        barcodeFormatLabel={barcodeFormatLabel}
-        codePreviewSrcByFormat={codePreviewSrcByFormat}
-        normalizeBarcodeFormatValue={normalizeBarcodeFormatValue}
-        linkExistingLoyaltyCardToSelectedStore={
-          linkExistingLoyaltyCardToSelectedStore
-        }
-        setStoreToDeleteConfirm={setStoreToDeleteConfirm}
-        storeToDeleteConfirm={storeToDeleteConfirm}
-        confirmDeleteUserStore={confirmDeleteUserStore}
-      />
-
-      <AddLoyaltyCardModal
-        showAddLoyaltyCardModal={showAddLoyaltyCardModal}
-        registerLoyaltyCustomCardInputRef={registerLoyaltyCustomCardInputRef}
-        handleAddCardImageFromUpload={handleAddCardImageFromUpload}
-        addCardEditTargetFile={addCardEditTargetFile}
-        renderModalCloseButton={renderModalCloseButton}
-        setShowAddLoyaltyCardModal={setShowAddLoyaltyCardModal}
-        setAddCardEditTargetFile={setAddCardEditTargetFile}
-        setNewCardLibraryName={setNewCardLibraryName}
-        setNewCardLibraryImageUrl={setNewCardLibraryImageUrl}
-        setNewCardLibraryRemoteUrl={setNewCardLibraryRemoteUrl}
-        newCardLibraryName={newCardLibraryName}
-        openWebLogoSearchForCardName={openWebLogoSearchForCardName}
-        newCardLibraryRemoteUrl={newCardLibraryRemoteUrl}
-        importCardImageFromRemoteUrl={importCardImageFromRemoteUrl}
-        newCardLibraryImageUrl={newCardLibraryImageUrl}
-        addCardLibraryEntryFromCurrentInputs={
-          addCardLibraryEntryFromCurrentInputs
-        }
-        removeCardLibraryEntry={removeCardLibraryEntry}
-      />
-
-      <LinkCardChoiceModal
-        showLinkCardChoiceModal={showLinkCardChoiceModal}
-        selectedStoreDetail={selectedStoreDetail}
-        closeLinkCardChoiceModal={closeLinkCardChoiceModal}
-        linkCardChoiceCandidates={linkCardChoiceCandidates}
-        barcodeFormatLabel={barcodeFormatLabel}
-        chooseLoyaltyCardForSelectedStore={chooseLoyaltyCardForSelectedStore}
-      />
-
-      <SocialDeleteModal
-        showSocialDeleteModal={showSocialDeleteModal}
-        socialDeleteData={socialDeleteData}
-        confirmDeleteSocialSuggestion={confirmDeleteSocialSuggestion}
-        setShowSocialDeleteModal={setShowSocialDeleteModal}
-        setSocialDeleteData={setSocialDeleteData}
-      />
-
-      <AiRecipeModal
-        selectedAiRecipe={selectedAiRecipe}
-        setSelectedAiRecipe={setSelectedAiRecipe}
-        renderModalCloseButton={renderModalCloseButton}
-      />
-
-      <RecipeConfirmModal
-        showRecipeConfirmModal={showRecipeConfirmModal}
-        pendingRecipeAdd={pendingRecipeAdd}
-        peopleCount={peopleCount}
-        setPeopleCount={setPeopleCount}
-        recipeModalContentRef={recipeModalContentRef}
-        showExcludeSelect={showExcludeSelect}
-        excludedIngredientIndices={excludedIngredientIndices}
-        setExcludedIngredientIndices={setExcludedIngredientIndices}
-        showIngredientSelect={showIngredientSelect}
-        selectedIngredientIndex={selectedIngredientIndex}
-        setSelectedIngredientIndex={setSelectedIngredientIndex}
-        showQuantitySelect={showQuantitySelect}
-        selectedQuantityIndex={selectedQuantityIndex}
-        setSelectedQuantityIndex={setSelectedQuantityIndex}
-        closeRecipeConfirmModal={closeRecipeConfirmModal}
-        confirmRecipeAdd={confirmRecipeAdd}
-        toggleIngredientSelect={toggleIngredientSelect}
-        toggleQuantitySelect={toggleQuantitySelect}
-        togglePeopleInput={togglePeopleInput}
-        toggleExcludeSelect={toggleExcludeSelect}
-        altIngredientName={altIngredientName}
-        setAltIngredientName={setAltIngredientName}
-        recalcIngredientsForSubstitution={recalcIngredientsForSubstitution}
-        quantityValue={quantityValue}
-        setQuantityValue={setQuantityValue}
-        quantityUnit={quantityUnit}
-        setQuantityUnit={setQuantityUnit}
-        recalcIngredientsForQuantity={recalcIngredientsForQuantity}
-        showPeopleInput={showPeopleInput}
-        setShowPeopleInput={setShowPeopleInput}
-        recalcIngredientsForPeople={recalcIngredientsForPeople}
-        isLoading={isLoading}
-        getRecipePlatformLabel={getRecipePlatformLabel}
-        updateAvailable={false}
-        recalcRecipeForChannel={recalcRecipeForChannel}
-        recalcRecipeForMode={recalcRecipeForMode}
-        setTempRecipeData={setTempRecipeData}
-        setRecipeTitle={setRecipeTitle}
-        setShowSaveConfirmModal={setShowSaveConfirmModal}
-        parseQuantityParts={parseQuantityParts}
-        selectionMode={selectionMode}
-      />
-
-      <PresentationModal
-        showPresentationModal={showPresentationModal}
-        setShowPresentationModal={setShowPresentationModal}
-        presentationMessage={presentationMessage}
-        onNextSuggestion={() => updatePresentationMessage(presentationMessage)}
-        renderModalCloseButton={renderModalCloseButton}
-      />
-
-      <LogoCropModal
-        showLogoCropModal={showLogoCropModal}
-        closeLogoCropModal={closeLogoCropModal}
-        renderModalHelpButton={renderModalHelpButton}
-        renderModalCloseButton={renderModalCloseButton}
-        logoCropPreviewDataUrl={logoCropPreviewDataUrl}
-        logoCropZoom={logoCropZoom}
-        setLogoCropZoom={setLogoCropZoom}
-        logoCropPanX={logoCropPanX}
-        setLogoCropPanX={setLogoCropPanX}
-        logoCropPanY={logoCropPanY}
-        setLogoCropPanY={setLogoCropPanY}
-        confirmLogoCropSelection={confirmLogoCropSelection}
-      />
-
-      <ArchiveModal
-        showArchivioRicetteModal={showArchivioRicetteModal}
-        setShowArchivioRicetteModal={setShowArchivioRicetteModal}
-        renderModalHelpButton={renderModalHelpButton}
-        renderModalCloseButton={renderModalCloseButton}
-        archivioItems={archivioItems}
-        expandedMap={expandedMap}
-        setExpandedMap={setExpandedMap}
-        handleShareArchivioItem={handleShareArchivioItem}
-        handleEditArchivioTitle={handleEditArchivioTitle}
-        setArchiveDeleteTarget={setArchiveDeleteTarget}
-        archiveEditTarget={archiveEditTarget}
-        archiveEditTitleDraft={archiveEditTitleDraft}
-        setArchiveEditTarget={setArchiveEditTarget}
-        setArchiveEditTitleDraft={setArchiveEditTitleDraft}
-        handleConfirmArchiveTitleEdit={handleConfirmArchiveTitleEdit}
-        archiveDeleteTarget={archiveDeleteTarget}
-        handleDeleteArchivioItem={handleDeleteArchivioItem}
-        normalizeListItemIdentity={normalizeListItemIdentity}
-        getListItemDisplayName={getListItemDisplayName}
-      />
-
-      <ChannelsModal
-        showChannelsModal={showChannelsModal}
-        setShowChannelsModal={setShowChannelsModal}
-        recipeChannels={recipeChannels}
-        setRecipeChannels={setRecipeChannels}
-        DEFAULT_CHANNELS={DEFAULT_CHANNELS}
-        renderModalCloseButton={renderModalCloseButton}
-      />
-
-      {/* Mostra la modale IA solo se autenticato (come nel legacy) */}
-      {mustAuthGate === false && showModal && (
-        <GenericResponseModal
-          risposta={modalContent}
-          domanda={modalTitle}
-          onClose={() => setShowModal(false)}
-          onEmptyResponse={showEmptyResponseBadge}
-          onSend={async (msg) => {
-            setShowModal(false);
-            setTextInput(msg);
-            await processWithAI(msg, { context: modalContent });
-          }}
-          setTempAppuntoText={setTempAppuntoText}
-          setAppuntoTitle={setAppuntoTitle}
-          setShowSaveAppuntoModal={setShowSaveAppuntoModal}
-          localProducts={localProducts}
-          renderModalCloseButton={renderModalCloseButton}
-        />
-      )}
-
-      <ErrorModal
-        errorModal={errorModal}
-        errorModalActionBusy={errorModalActionBusy}
-        setErrorModalActionBusy={setErrorModalActionBusy}
-        closeErrorModal={closeErrorModal}
-      />
-
-      <ActiveCardsModal
-        showActiveCardsModal={showActiveCardsModal}
-        setShowActiveCardsModal={setShowActiveCardsModal}
-        renderModalHelpButton={renderModalHelpButton}
-        renderModalCloseButton={renderModalCloseButton}
-        setExpandedActiveBarcode={setExpandedActiveBarcode}
-        activeShoppingStore={activeShoppingStore}
-        hasSelectedLoyaltyCard={hasSelectedLoyaltyCard}
-        selectableLoyaltyCards={selectableLoyaltyCards}
-        setManualActiveCardName={selectLoyaltyCardAndResetStore}
-        manualActiveCardName={manualActiveCardName}
-        getLoyaltyCardLinkedStoreNames={getLoyaltyCardLinkedStoreNames}
-        getLoyaltyCardDisplayLabel={getLoyaltyCardDisplayLabel}
-        selectedLoyaltyStore={selectedLoyaltyStore}
-        isNoLoyaltyCardSelected={isNoLoyaltyCardSelected}
-        selectedLoyaltyStoreLabel={selectedLoyaltyStoreLabel}
-        selectedLoyaltyStoreFullLabel={selectedLoyaltyStoreFullLabel}
-        codePreviewSrcByFormat={codePreviewSrcByFormat}
-        normalizeBarcodeFormatValue={normalizeBarcodeFormatValue}
-        toggleExpandedActiveBarcode={toggleExpandedActiveBarcode}
-        handleActiveBarcodeTouchEnd={handleActiveBarcodeTouchEnd}
-        lotteryNumber={lotteryNumber}
-        taxCode={taxCode}
-        barcodeToSvgDataUrl={barcodeToSvgDataUrl}
-        expandedActiveBarcode={expandedActiveBarcode}
       />
 
       <SaveAppuntoModal
@@ -3850,259 +1079,164 @@ ${previousAttempt ? `\nERRORE PRECEDENTE (NON RIPETERE): ${previousAttempt}` : "
         setShowSaveAppuntoModal={setShowSaveAppuntoModal}
         appuntoTitle={appuntoTitle}
         setAppuntoTitle={setAppuntoTitle}
-        saveAppuntoWithTitle={handleSaveAppunto}
+        saveAppuntoWithTitle={saveAppuntoWithTitle}
         tempAppuntoText={tempAppuntoText}
       />
 
-      <SaveRecipeConfirmModal
-        showSaveConfirmModal={showSaveConfirmModal}
-        setShowSaveConfirmModal={setShowSaveConfirmModal}
-        recipeTitle={recipeTitle}
-        setRecipeTitle={setRecipeTitle}
-        saveRecipeWithTitle={handleConfirmSaveRecipe}
-        tempRecipeData={tempRecipeData}
+      <ErrorModal
+        errorModal={errorModal}
+        closeErrorModal={() => setErrorModal({ show: false, title: "", message: "" })}
       />
 
-      <ConfirmDeleteFavoriteStoreModal
-        store={showConfirmDeleteFavoriteStore}
-        onClose={() => setShowConfirmDeleteFavoriteStore(null)}
-        onConfirm={toggleUserStore}
-        renderModalCloseButton={renderModalCloseButton}
-      />
-
-      {/* ApiKeyGuideModal e AiDiagnosticsModal vengono spostate in fondo per layering corretto */}
-
-      <ShoppingStoreModal
-        showShoppingStoreModal={showShoppingStoreModal}
-        setShowShoppingStoreModal={setShowShoppingStoreModal}
-        renderModalHelpButton={renderModalHelpButton}
-        renderModalCloseButton={renderModalCloseButton}
-        activeShoppingStore={activeShoppingStore}
-        setActiveShoppingStore={setActiveShoppingStore}
-        shoppingStoreRadiusMeters={shoppingStoreRadiusMeters}
-        setShoppingStoreRadiusMeters={setShoppingStoreRadiusMeters}
-        loadShoppingNearbyStores={loadShoppingNearbyStores}
-        shoppingAutoMinStores={shoppingAutoMinStores}
-        isLoadingShoppingStoreOptions={isLoadingShoppingStoreOptions}
-        nearbyStoreSortMode={nearbyStoreSortMode}
-        setNearbyStoreSortMode={setNearbyStoreSortMode}
-        sortedShoppingStoreOptions={sortedShoppingStoreOptions}
-        selectShoppingStore={handleSelectShoppingStore}
-        shoppingStoreGeoMessage={shoppingStoreGeoMessage}
-        toggleFavoriteStore={handleToggleFavoriteStore}
-        userStores={userStores}
-        selectableLoyaltyCards={selectableLoyaltyCards}
-        onOpenLoyaltySelector={handleOpenLoyaltySelectorForStore}
-        settingsMode={shoppingStoreSettingsMode}
-        aiEnabled={aiEnabled}
-      />
-
-      <StoreLoyaltyManagerModal
-        showStoreManager={storeManagerOpen && storeManagerMode === "store"}
-        setShowStoreManager={(val) => {
-          if (!val) {
-            if (storeManagerMode === "store") setStoreManagerOpen(false);
-          } else {
-            setStoreManagerOpen(true);
-            setStoreManagerMode("store");
-          }
-        }}
-        showLoyaltyManager={storeManagerOpen && storeManagerMode === "loyalty"}
-        setShowLoyaltyManager={(val) => {
-          if (!val) {
-            if (storeManagerMode === "loyalty") setStoreManagerOpen(false);
-          } else {
-            setStoreManagerOpen(true);
-            setStoreManagerMode("loyalty");
-          }
-        }}
-        renderModalCloseButton={renderModalCloseButton}
-        renderModalHelpButton={renderModalHelpButton}
-        modalTopIconButtonClass={modalTopIconButtonClass}
-        tempStoreName={tempStoreName}
-        setTempStoreName={setTempStoreName}
-        handleAddStore={handleAddStore}
-        stores={userStores}
-        handleRemoveStore={handleRemoveStore}
-        toggleUserStore={toggleUserStore}
-        // Geolocation props for store management
-        shoppingNearbyStores={shoppingNearbyStores}
-        isLoadingShoppingStoreOptions={isLoadingShoppingStoreOptions}
-        loadShoppingNearbyStores={loadShoppingNearbyStores}
-        shoppingStoreRadiusMeters={shoppingStoreRadiusMeters}
-        setShoppingStoreRadiusMeters={setShoppingStoreRadiusMeters}
-        shoppingAutoMinStores={shoppingAutoMinStores}
-        shoppingStoreGeoMessage={shoppingStoreGeoMessage}
-        selectableLoyaltyCards={selectableLoyaltyCards}
-        getLoyaltyCardUsageCount={getLoyaltyCardUsageCount}
-        openRegisterLoyaltyCardModal={openRegisterLoyaltyCardModal}
-        openEditRegisteredLoyaltyCardModal={openEditRegisteredLoyaltyCardModal}
-        setLoyaltyCardToDeleteConfirm={setStoreToDeleteConfirm}
-        handleOpenStoreDetail={setSelectedStoreDetail}
-        isSelectionMode={!!loyaltySelectorTargetStore}
-        loyaltySelectorTargetStore={loyaltySelectorTargetStore}
-        selectedLoyaltyCard={loyaltySelectorTargetCard}
-        setSelectedLoyaltyCard={setLoyaltySelectorTargetCard}
-        onConfirmLoyaltySelection={handleConfirmLoyaltySelection}
-      />
-
-      <RegisterLoyaltyCardModal
-        showRegisterLoyaltyCardModal={showRegisterLoyaltyCardModal}
-        closeRegisterLoyaltyCardModal={closeRegisterLoyaltyCardModal}
-        registerLoyaltyCameraInputRef={registerLoyaltyCameraInputRef}
-        registerLoyaltyGalleryInputRef={registerLoyaltyGalleryInputRef}
-        detectBarcodeForLoyaltyRegistration={
-          detectBarcodeForLoyaltyRegistration
-        }
-        registerLoyaltyEditTargetKey={registerLoyaltyEditTargetKey}
-        renderModalHelpButton={renderModalHelpButton}
-        renderModalCloseButton={renderModalCloseButton}
-        showRegisterLoyaltyCardDropdown={showRegisterLoyaltyCardDropdown}
-        setShowRegisterLoyaltyCardDropdown={setShowRegisterLoyaltyCardDropdown}
-        registerLoyaltyCardFile={registerLoyaltyCardFile}
-        setRegisterLoyaltyCardFile={setRegisterLoyaltyCardFile}
-        resolvedCardLibraryEntries={resolvedCardLibraryEntries}
-        deriveLoyaltyCardNameFromFile={deriveLoyaltyCardNameFromFile}
-        openAddLoyaltyCardModal={openAddLoyaltyCardModal}
-        openEditCardLibraryModalFromFile={openEditCardLibraryModalFromFile}
-        resolveCardLibraryImageSrc={resolveCardLibraryImageSrc}
-        registerLoyaltyBarcode={registerLoyaltyBarcode}
-        setRegisterLoyaltyBarcode={setRegisterLoyaltyBarcode}
-        registerLoyaltyBarcodeFormat={registerLoyaltyBarcodeFormat}
-        setRegisterLoyaltyBarcodeFormat={setRegisterLoyaltyBarcodeFormat}
-        isDetectingRegisterLoyaltyBarcode={isDetectingRegisterLoyaltyBarcode}
-        handleConfirmLoyaltyCardRegistration={
-          handleConfirmLoyaltyCardRegistration
-        }
-      />
-
-      <ConfirmDeleteLoyaltyCardModal
-        card={storeToDeleteConfirm}
-        onClose={() => setStoreToDeleteConfirm(null)}
-        onConfirm={confirmDeleteUserStore}
-        renderModalCloseButton={renderModalCloseButton}
-      />
-
-      <GenericConfirmModal
-        show={confirmConfig.show}
-        title={confirmConfig.title}
-        message={confirmConfig.message}
-        onConfirm={confirmConfig.onConfirm}
-        onCancel={() => setConfirmConfig({ ...confirmConfig, show: false })}
-        danger={confirmConfig.danger}
-      />
-      {/* Overlay/modal finali sempre sopra tutto */}
-      <HelpOverlay
-        helpDoc={helpDoc}
-        setHelpDoc={setHelpDoc}
-        helpSrc={helpSrc}
-        setHelpSrc={setHelpSrc}
-        buildLocalHelpUrl={buildLocalHelpUrl}
-        handleHelpFrameError={handleHelpFrameError}
-      />
-      {showApiKeyGuide && (
-        <ApiKeyGuideModal
-          onClose={() => setShowApiKeyGuide(false)}
-          setTempAppuntoText={setTempAppuntoText}
-          setAppuntoTitle={setAppuntoTitle}
-          setShowSaveAppuntoModal={setShowSaveAppuntoModal}
-          renderModalCloseButton={renderModalCloseButton}
-        />
-      )}
       {showAiDiagnosticsModal && (
         <AiDiagnosticsModal
           onClose={() => setShowAiDiagnosticsModal(false)}
-          refreshToken={aiDiagnosticsRefreshToken}
+          refreshToken={Date.now()}
           renderModalCloseButton={renderModalCloseButton}
         />
       )}
 
-      <ReceiptManager
-        economico={economico}
-        showEconomicoModal={showEconomicoModal}
-        setShowEconomicoModal={setShowEconomicoModal}
-        renderModalHelpButton={renderModalHelpButton}
-        renderModalCloseButton={renderModalCloseButton}
-        aiEnabled={aiEnabled}
-        apiKey={effectiveApiKey}
-        userStores={userStores}
-        priceRecords={priceRecords}
-        setPriceRecords={setPriceRecords}
-        formatEuroAmount={formatting.formatEuroAmount}
-        showApiKeyGuideModal={() => setShowApiKeyGuide(true)}
-        setShowSettings={setSettingsOpen}
-        rememberProducts={rememberProducts}
-        deleteProductEverywhere={deleteProductFromLibrary}
-        deleteReceiptRecord={economico.deleteReceiptRecord}
-        receiptPhotoCacheByRecordId={receiptPhotoCacheByRecordId}
-        setReceiptPhotoCacheByRecordId={setReceiptPhotoCacheByRecordId}
-        deleteReceiptPhotoFromDb={deleteReceiptPhotoFromDb}
-        setCopiedProducts={setCopiedProducts}
-        showProductPriceModal={showProductPriceModal}
-        setShowProductPriceModal={setShowProductPriceModal}
-        selectedProductPriceName={selectedProductPriceName}
-        selectedProductPriceMatchMode={selectedProductPriceMatchMode}
-        setSelectedProductPriceMatchMode={setSelectedProductPriceMatchMode}
-        shoppingAutoMinStores={shoppingAutoMinStores}
-      />
-
-      <PricesModal
-        show={showPricesModal}
-        caller={pricesModalCaller}
-        setCaller={setPricesModalCaller}
-        onClose={() => setShowPricesModal(false)}
-        modalTopIconButtonClass={modalTopIconButtonClass}
-        aiEnabled={aiEnabled}
-        apiKey={apiKey}
-        categoryOptions={categoryOptions}
-        requestGeminiContent={requestGeminiContent}
-        appendAiDiagnosticEntry={appendAiDiagnosticEntry}
-        userStores={userStores}
-        priceRecords={priceRecords}
-        setPriceRecords={setPriceRecords}
-        registerProduct={registerProduct}
-        activeShoppingStore={activeShoppingStore}
-        handleGeminiUiFailure={handleGeminiUiFailure}
-        formatEuroAmount={formatEuroAmount}
-        renderModalCloseButton={renderModalCloseButton}
-        setShowAnalysisResultModal={setShowAnalysisResultModal}
-        setAnalysisResultData={setAnalysisResultData}
-        isAnalysisModalOpen={showAnalysisResultModal}
-        setConfirmConfig={setConfirmConfig}
-        setErrorModal={setErrorModal}
-      />
-
-      <ReceiptAnalysisResultModal
-        show={showAnalysisResultModal}
-        onClose={() => setShowAnalysisResultModal(false)}
-        data={analysisResultData}
-        categoryOptions={categoryOptions}
-        userStores={userStores}
-        priceRecords={priceRecords}
-        registerProduct={registerProduct}
-        setPriceRecords={setPriceRecords}
-        formatEuroAmount={formatEuroAmount}
-        renderModalCloseButton={renderModalCloseButton}
-        onPhotoProcessed={() => {
-          // Forza un ricaricamento se necessario, o gestito dal padre PricesModal
-        }}
-        setConfirmConfig={setConfirmConfig}
-        setErrorModal={setErrorModal}
-      />
       <FeedbackOverlay
         isLoading={isLoading}
-        cancelAiProcessing={cancelAiProcessing}
-        showClassifyToast={showClassifyToast}
-        classificationLabel={classificationLabel}
-        showEmptyResponseToast={showEmptyResponseToast}
-        showRecipeUpdatedToast={showRecipeUpdatedToast}
-        showVisibleRemoveToast={showVisibleRemoveToast}
-        visibleRemovedItemName={visibleRemovedItemName}
-        showSplash={showSplash}
-        closeSplash={closeSplash}
         aiEnabled={aiEnabled}
-        VERSIONE_CHEF_SPESA={VERSIONE_CHEF_SPESA}
+        VERSIONE_RITA={appVersion}
       />
+
+      {photoViewer.show && createPortal(
+        <div className="fixed inset-0 flex items-center justify-center p-4 bg-slate-900/95 backdrop-blur-sm animate-in fade-in duration-200" style={{ zIndex: 'var(--z-modal-topmost, 9999999)' }}>
+          <div className="relative w-full max-w-sm bg-white rounded-2xl overflow-hidden shadow-2xl flex flex-col">
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-white">
+              <h3 className="text-sm font-black uppercase italic tracking-tight text-slate-800">Foto Parcheggio</h3>
+              <button 
+                onClick={() => setPhotoViewer({ show: false, url: "", mezzoId: null })}
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 active:scale-95 transition-all"
+              >
+                ✕
+              </button>
+            </div>
+            
+            <div className="aspect-[4/3] bg-slate-100 relative">
+              <img src={photoViewer.url} className="w-full h-full object-contain" alt="Promemoria parcheggio" />
+            </div>
+
+            <div className="p-4 bg-slate-50 flex items-center gap-3">
+              <button 
+                onClick={() => deleteMezzoPhoto(photoViewer.mezzoId)}
+                className="flex-1 py-3 bg-red-50 text-red-600 border border-red-100 rounded-xl font-black text-[10px] uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-red-100 active:scale-95 transition-all"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path d="M14.74 9l-.34 6m-4.74 0l-.34-6m4.74-3h-1.1c-.28 0-.5.22-.5.5V7h-3v-.5c0-.28-.22-.5-.5-.5H9m4.74 0a1 1 0 00-1-1H10.26a1 1 0 00-1 1" />
+                </svg>
+                Elimina Foto
+              </button>
+              
+              <button 
+                onClick={() => setPhotoViewer({ show: false, url: "", mezzoId: null })}
+                className="flex-1 py-3 bg-white text-slate-600 border border-slate-200 rounded-xl font-black text-[10px] uppercase tracking-wider hover:bg-slate-50 active:scale-95 transition-all"
+              >
+                Chiudi
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {alarmModal.show && createPortal(
+        <div className="fixed inset-0 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm" style={{ zIndex: 'var(--z-modal-confirm, 4000000)' }}>
+          <div className="bg-white rounded-3xl w-full max-w-xs shadow-2xl overflow-hidden">
+            <div className="p-6 text-center border-b border-slate-100">
+               <div className="w-12 h-12 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+               </div>
+               <h3 className="text-lg font-black uppercase italic text-slate-800">Sveglia Sosta</h3>
+               <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1">Imposta promemoria scadenza</p>
+            </div>
+            
+            <div className="p-4 space-y-4 bg-slate-50">
+               {(() => {
+                 const mezzo = mezzi.find(m => m.id === alarmModal.mezzoId);
+                 if (mezzo?.alarmTs) {
+                   const remaining = mezzo.alarmTs - now;
+                   return (
+                     <div className="bg-amber-100 p-3 rounded-2xl border border-amber-200 text-center animate-pulse">
+                        <p className="text-[9px] font-black uppercase text-amber-700 mb-1">Tempo Rimasto</p>
+                        <p className="text-lg font-mono font-bold text-amber-900">{formatDuration(remaining)}</p>
+                     </div>
+                   );
+                 }
+                 return null;
+               })()}
+
+               <div className="grid grid-cols-2 gap-2">
+                 {[15, 30, 60, 120].map(mins => (
+                   <button 
+                    key={mins}
+                    onClick={() => setMezzoAlarm(alarmModal.mezzoId, Date.now() + (mins * 60 * 1000))}
+                    className="py-3 bg-white border border-slate-200 rounded-xl text-xs font-black text-slate-600 active:scale-95 transition-all shadow-sm"
+                   >
+                     {mins < 60 ? `+ ${mins} min` : `+ ${mins/60} ore`}
+                   </button>
+                 ))}
+               </div>
+
+               <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                 <div className="flex items-center justify-between gap-2">
+                   <div className="flex-1">
+                     <label className="text-[9px] font-black uppercase text-slate-400 block mb-1">Orario Preciso</label>
+                     <input 
+                       type="time" 
+                       value={customAlarmTime}
+                       onChange={(e) => setCustomAlarmTime(e.target.value)}
+                       className="w-full bg-slate-50 border border-slate-100 rounded-lg px-2 py-1.5 text-sm font-bold text-slate-700 focus:outline-none focus:ring-1 focus:ring-amber-200"
+                     />
+                   </div>
+                   <div className="w-20">
+                     <label className="text-[9px] font-black uppercase text-slate-400 block mb-1">Anticipo (min)</label>
+                     <input 
+                       type="number" 
+                       min="0"
+                       max="60"
+                       value={alarmAnticipo}
+                       onChange={(e) => setAlarmAnticipo(parseInt(e.target.value) || 0)}
+                       className="w-full bg-slate-50 border border-slate-100 rounded-lg px-2 py-1.5 text-sm font-bold text-slate-700 focus:outline-none focus:ring-1 focus:ring-amber-200 text-center"
+                     />
+                   </div>
+                 </div>
+                 <button 
+                   onClick={handleSetCustomAlarm}
+                   disabled={!customAlarmTime}
+                   className="w-full py-2.5 bg-amber-500 disabled:bg-slate-300 text-white rounded-xl text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all shadow-md shadow-amber-100"
+                 >
+                   Imposta Orario
+                 </button>
+               </div>
+
+               <button 
+                onClick={() => setMezzoAlarm(alarmModal.mezzoId, null)}
+                className="w-full py-3 bg-slate-200 text-slate-500 rounded-xl text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all"
+               >
+                 Rimuovi Sveglia
+               </button>
+            </div>
+
+            <button 
+              onClick={() => {
+                setAlarmModal({ show: false, mezzoId: null });
+                setCustomAlarmTime("");
+                setAlarmAnticipo(0);
+              }}
+              className="w-full py-4 bg-white text-slate-400 text-xs font-black uppercase tracking-widest border-t border-slate-100"
+            >
+              Annulla
+            </button>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 };

@@ -1,26 +1,34 @@
 
 export const getStorage = () => {
-  return window.Capacitor?.Plugins?.Preferences || window.Capacitor?.Preferences;
+  const cap = window.Capacitor;
+  return cap?.Plugins?.Preferences || cap?.Preferences;
 };
 
 export const getItem = async (key) => {
   const storage = getStorage();
-  if (storage) {
-    const { value } = await storage.get({ key });
-    return value;
+  try {
+    if (storage) {
+      const result = await storage.get({ key });
+      return result?.value;
+    }
+    return localStorage.getItem(key);
+  } catch (e) {
+    console.warn(`Storage read error for ${key}:`, e);
+    return localStorage.getItem(key);
   }
-  return localStorage.getItem(key);
 };
 
 export const setItem = async (key, value) => {
   const storage = getStorage();
-  if (storage) {
-    await storage.set({ key, value });
-    // Aggiorna anche localStorage come fallback sincrono per l'inizializzazione al boot
-    localStorage.setItem(key, value);
-    return;
+  try {
+    if (storage) {
+      await storage.set({ key, value });
+    }
+    localStorage.setItem(key, value); // Doppia scrittura per sicurezza
+  } catch (e) {
+    console.error(`Storage write error for ${key}:`, e);
+    try { localStorage.setItem(key, value); } catch (e2) {}
   }
-  localStorage.setItem(key, value);
 };
 
 export const getItemSync = (key) => {

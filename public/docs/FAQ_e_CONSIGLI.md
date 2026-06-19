@@ -84,5 +84,25 @@ R: Il riconoscimento automatico dei reparti è una funzione legata all'Intellige
 **D: Ho chiesto a LiSA come preparare un piatto (es. la pizza), ma mi ha dato una risposta generica senza la ricetta completa. Come posso risolvere?**
 R: A volte l'intelligenza artificiale può interpretare la tua domanda come una curiosità generica. Per essere sicuro di attivare correttamente la funzione "Chef" e ricevere la ricetta completa di dosi, ingredienti e procedimento, utilizza sempre la parola **"RICETTA"** all'interno della tua richiesta (ad esempio: *"Ricetta pizza fatta in casa"* oppure *"Dammi la ricetta della carbonara"*).
 
-**D: Ho posto una domanda o fatto una richiesta a LiSA, ma sembra non succeda nulla o la risposta non è quella sperata.**
-R: L'intelligenza artificiale lavora meglio quando ha a disposizione dettagli e contesto. Se una richiesta è troppo corta o vaga, LiSA potrebbe non riuscire a interpretarla correttamente. Cerca di essere il più preciso possibile: invece di un generico *"Che tempo fa?"*, prova con *"Che tempo fa oggi a Roma per capire se devo andare a fare la spesa a piedi?"*. Più dettagli fornirai, più l'assistente sarà in grado di fornirti una risposta utile e pertinente.
+---
+
+## Utilizzo dell'Intelligenza Artificiale
+
+LiSA utilizza modelli di IA avanzati per comprendere le tue richieste in linguaggio naturale. Per ottenere i migliori risultati e capire come LiSA interpreta i tuoi messaggi, ecco alcune regole fondamentali:
+
+### Categorie di Riconoscimento
+Ogni frase che scrivi o detti viene classificata in una di queste quattro categorie:
+- **LISTA**: Usata per aggiungere prodotti alla spesa. Puoi scrivere elenchi semplici o frasi discorsive (es: "Aggiungi latte, pane e 2 pacchi di pasta").
+- **RICETTA**: Si attiva quando chiedi istruzioni di cucina. Per essere sicuro di attivarla, usa sempre la parola "Ricetta" (es: "Ricetta lasagne").
+- **ELIMINAZIONE**: Riconosce l'intenzione di togliere o spuntare prodotti. Usa verbi chiari come "togli", "elimina", "cancella" o "fatto" (es: "Togli il burro dalla lista").
+- **GENERICA**: Si attiva per domande, consigli o curiosità. Ora LiSA è in grado di rispondere anche a domande specifiche sui prodotti che hai già in lista (es: "Qual è il prodotto più calorico tra quelli segnati?" o "Cosa posso cucinare con quello che ho in lista?").
+
+### Regole di Precedenza e Conflitti
+1. **Comandi Rapidi**: Alcune frasi hanno la precedenza assoluta sull'IA per garantirti velocità. Ad esempio, "pulisci presi", "riduci reparti" o "mostra carta [nome]" vengono eseguiti istantaneamente.
+2. **Conflitto Aggiunta/Rimozione**: Se in una stessa frase chiedi di aggiungere e togliere prodotti contemporaneamente (es: "aggiungi latte e togli pane"), LiSA segnalerà un **Comando Ambiguo**. Per sicurezza, ti chiederà di inserire un'operazione alla volta.
+3. **Comando "Mostra"**: Se chiedi di mostrare una carta o tessera fedeltà, LiSA cercherà sia tra i nomi che hai dato alle carte sia tra i nomi dei negozi associati. Se non trova nulla e la frase è ambigua, ti avviserà del mancato riconoscimento.
+
+### Consigli Pratici
+- **Sii specifico**: Più dettagli fornisci (marche, pesi, note), meglio LiSA saprà organizzare la tua lista.
+- **Una cosa alla volta**: Evita di mischiare domande generiche e comandi di lista nello stesso messaggio.
+- **Controlla la Lista**: Quando fai domande sulla lista ("Cosa posso cucinare con i prodotti in elenco?"), assicurati che la lista non sia vuota, altrimenti LiSA ti risponderà che non ha dati da analizzare.

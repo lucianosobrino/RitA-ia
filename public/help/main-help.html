@@ -329,6 +329,30 @@
   </section>
 
   <section>
+    <h2>Regole di Utilizzo dell'IA</h2>
+    <p>LiSA utilizza modelli di IA avanzati per comprendere le tue richieste. Ecco come l'app interpreta i tuoi messaggi:</p>
+    <div class="section-stack">
+      <div class="subsection">
+        <h3>Categorie di Riconoscimento</h3>
+        <ul>
+          <li><strong>LISTA</strong>: Per aggiungere prodotti alla spesa (es: "Aggiungi latte e pane").</li>
+          <li><strong>RICETTA</strong>: Si attiva usando la parola "Ricetta" (es: "Ricetta lasagne").</li>
+          <li><strong>ELIMINAZIONE</strong>: Per togliere prodotti (es: "Togli il burro").</li>
+          <li><strong>GENERICA</strong>: Per domande o consigli sui prodotti in lista (es: "Cosa posso cucinare con questi prodotti?").</li>
+        </ul>
+      </div>
+      <div class="subsection">
+        <h3>Precedenze e Conflitti</h3>
+        <ol>
+          <li><strong>Comandi Rapidi</strong>: "pulisci presi", "riduci reparti" o "mostra carta [nome]" hanno sempre la precedenza assoluta.</li>
+          <li><strong>Conflitto Aggiunta/Rimozione</strong>: Se chiedi di aggiungere e togliere prodotti nello stesso messaggio, LiSA segnalerà un comando ambiguo per evitare errori.</li>
+          <li><strong>Ricerca Carte</strong>: Se chiedi "mostra carta", LiSA cercherà sia tra i nomi delle carte che tra i nomi dei negozi.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
     <h2>Dettaglio dei Pulsanti del Menu Principale</h2>
     <div class="button-grid">
       <figure class="icon-card">
@@ -349,7 +373,7 @@
       </figure>
       <figure class="icon-card">
         <img src="imgs/image13.png" alt="Pulsante account">
-        <figcaption><strong>Account</strong><br>Mostra lo stato dell'account registrato, il piano di abbonamento e le funzioni di logout/login. Dopo la registrazione non e normalmente necessario eseguire nuovo accesso.</figcaption>
+        <figcaption><strong>Account e Notifiche</strong><br>Gestione profilo, stato piano e accesso alle <strong>Novità e Notifiche</strong>. Un badge rosso sull'icona indica la presenza di nuovi messaggi non letti dal server.</figcaption>
       </figure>
       <figure class="icon-card">
         <img src="imgs/image14.png" alt="Pulsante help">
@@ -361,6 +385,20 @@
     </div>
     <div class="callout">
       <p><strong>Navigazione rapida agli approfondimenti</strong>: <a href="settings-modal.html">Impostazioni</a>, <a href="history-modal.html">Cronologia</a>, <a href="appearance-modal.html">Aspetto e tema</a>, <a href="product-store-settings-modal.html">Prodotti/Reparti/Negozi</a>, <a href="economico-modal.html">Gestione economica</a>, <a href="channels-modal.html">Fonti ricette</a>, <a href="archive-modal.html">Archivio personale</a>, <a href="departments-modal.html">Reparti</a>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Novità e Notifiche</h2>
+    <p>LiSA ti informa su aggiornamenti, nuove funzionalità o messaggi importanti tramite un sistema di notifiche integrato nel menu Account.</p>
+    <div class="subsection">
+      <h3>Come funzionano</h3>
+      <ul>
+        <li><strong>Badge Numerico</strong>: Quando sono presenti nuovi messaggi sul server, apparirà un badge circolare rosso sopra l'icona Account <img class="icon-inline" src="imgs/image13.png" alt="Icona Account"> con il numero delle novità.</li>
+        <li><strong>Consultazione</strong>: Apri il menu Account e seleziona <strong>Novità e Notifiche</strong> per visualizzare l'elenco cronologico dei messaggi.</li>
+        <li><strong>Cancellazione automatica</strong>: Il badge numerico viene rimosso non appena accedi all'elenco delle notifiche, indicando che hai preso visione delle novità.</li>
+      </ul>
+      <p>Le notifiche non vengono mostrate automaticamente all'avvio per non interrompere il tuo lavoro: puoi scegliere tu il momento migliore per leggerle cliccando sull'icona Account.</p>
     </div>
   </section>
 
