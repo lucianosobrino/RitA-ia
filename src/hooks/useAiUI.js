@@ -20,7 +20,8 @@ export const useAiUI = ({
   genericResponseMode,
   showGenericResponses,
   requestGeminiContent,
-  aiLastModelRef
+  aiLastModelRef,
+  defaultMezzoId,
 }) => {
   const apiKeyInfoShownRef = useRef(false);
   const emptyResponseTimerRef = useRef(null);
@@ -134,7 +135,10 @@ Dopo il salvataggio, le funzioni IA torneranno disponibili.`
     }
 
     const mezziContext = mezzi.length > 0 
-      ? `MEZZI DISPONIBILI:\n${mezzi.map(m => `- ID: ${m.id}, Modello: ${m.modello}, Tipo: ${m.tipo}, Targa: ${m.targa || 'N/D'}, Stato: ${m.isParked ? 'Parcheggiato' : 'In movimento'}`).join('\n')}`
+      ? `MEZZI DISPONIBILI:\n${mezzi.map(m => {
+          const isDefault = defaultMezzoId && String(m.id) === String(defaultMezzoId);
+          return `- ID: ${m.id}, Modello: ${m.modello}, Tipo: ${m.tipo}, Targa: ${m.targa || 'N/D'}, Stato: ${m.isParked ? 'Parcheggiato' : 'In movimento'}${isDefault ? ', MEZZO DEFAULT: sì (usa questo se l\'utente non specifica quale mezzo)' : ''}`;
+        }).join('\n')}`
       : "Nessun mezzo configurato.";
 
     const contextPrompt = context 
@@ -152,16 +156,16 @@ REGOLE DI RISPOSTA:
 1. Analizza la richiesta per capire se l'utente vuole PARCHEGGIARE (start parking), PARTIRE (end parking), TROVARE (find) un mezzo o PAGARE il parcheggio (pay).
 2. Se l'utente vuole parcheggiare:
    - Se c'è un solo mezzo NON parcheggiato, scegli quello (action: PARK_VEHICLE).
-   - Se ci sono più mezzi NON parcheggiati e l'utente non specifica, chiedi quale (action: NONE).
+   - Se ci sono più mezzi NON parcheggiati e l'utente non specifica, usa il MEZZO DEFAULT se disponibile; altrimenti chiedi quale (action: NONE).
    - Se tutti i mezzi sono già parcheggiati, fallo presente con gentilezza (action: NONE).
 3. Se l'utente vuole partire:
    - Se c'è un solo mezzo parcheggiato, scegli quello (action: UNPARK_VEHICLE).
-   - Se ci sono più mezzi parcheggiati e l'utente non specifica, chiedi quale (action: NONE).
+   - Se ci sono più mezzi parcheggiati e l'utente non specifica, usa il MEZZO DEFAULT se disponibile; altrimenti chiedi quale (action: NONE).
    - Se nessun mezzo è parcheggiato, fallo presente (action: NONE).
 4. Se l'utente vuole trovare il mezzo (mappe/geolocalizzazione):
-   - Scegli il mezzo (action: FIND_VEHICLE).
+   - Se l'utente non specifica quale mezzo, usa il MEZZO DEFAULT se disponibile; altrimenti chiedi quale (action: FIND_VEHICLE).
 5. Se l'utente vuole PAGARE il parcheggio (es: "paga", "paga il parcheggio della moto"):
-   - Identifica il mezzo se specificato, altrimenti se ce n'è solo uno parcheggiato scegli quello (action: PAY_PARKING).
+   - Identifica il mezzo se specificato, altrimenti usa il MEZZO DEFAULT se disponibile, altrimenti se ce n'è solo uno parcheggiato scegli quello (action: PAY_PARKING).
 6. Personalità: Sii variata nelle risposte. Non usare sempre "Certamente!". Usa espressioni diverse come "Ok!", "Ricevuto!", "Fatto!", "Subito!", "Nessun problema,", "Perfetto!", "Ricevuto,", "Certamente," ecc. Mostra carattere, sii amichevole e un po' spiritosa se appropriato (es: "Pronta quando vuoi tu!", "Vado e colpisco!", "Tutto sistemato, ora puoi rilassarti!").
 7. Rispondi SEMPRE in formato JSON con questa struttura:
 {

@@ -3,6 +3,14 @@ import ReactDOM from "react-dom";
 import { PARKING_APPS } from "../../utils/parkingApps";
 import { AppLauncher } from '@capacitor/app-launcher';
 
+const ToggleBtn = ({ value }) => (
+  <button className={`shrink-0 w-14 h-7 rounded-full transition-all duration-300 relative shadow-inner ${value ? 'bg-blue-600' : 'bg-slate-300'}`}>
+    <div className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${value ? 'left-7' : 'left-0.5'}`}>
+      <span className={`text-[8px] font-black uppercase ${value ? 'text-blue-600' : 'text-slate-400'}`}>{value ? 'SI' : 'NO'}</span>
+    </div>
+  </button>
+);
+
 const KeysModal = ({
   showSettings,
   setShowSettings,
@@ -22,6 +30,8 @@ const KeysModal = ({
   setParkingApps,
   mezzi,
   setMezzi,
+  defaultMezzoId,
+  setDefaultMezzoId,
   fontSize,
   setFontSize,
   themeMode,
@@ -42,6 +52,13 @@ const KeysModal = ({
   setVoiceSubmitDelay,
   watermarkOpacity,
   setWatermarkOpacity,
+  autoDetectDeparture,
+  setAutoDetectDeparture,
+  autoStillSeconds,
+  setAutoStillSeconds,
+  motionDetecting,
+  requestMotionPermission,
+  defaultMezzoIsParked,
   aiEnabled,
   setAiEnabled,
   showGenericResponses,
@@ -318,8 +335,20 @@ const KeysModal = ({
                         <h4 className="text-xs font-black uppercase truncate text-slate-800">{mezzo.modello}</h4>
                         {mezzo.targa && <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{mezzo.targa}</p>}
                         <p className="text-[9px] font-black uppercase text-blue-500 mt-0.5">{mezzo.tipo}</p>
+                        {defaultMezzoId && String(defaultMezzoId) === String(mezzo.id) && (
+                          <p className="text-[8px] font-black uppercase text-amber-500 mt-0.5">⭐ Default</p>
+                        )}
                       </div>
                       <div className="flex gap-1">
+                        <button
+                          onClick={() => setDefaultMezzoId(String(defaultMezzoId) === String(mezzo.id) ? null : mezzo.id)}
+                          className={`p-2 rounded-full transition-colors ${String(defaultMezzoId) === String(mezzo.id) ? 'text-amber-400 bg-amber-50' : 'text-slate-300 hover:text-amber-400 hover:bg-amber-50'}`}
+                          title={String(defaultMezzoId) === String(mezzo.id) ? "Rimuovi default" : "Imposta come default"}
+                        >
+                          <svg className="w-4 h-4" fill={String(defaultMezzoId) === String(mezzo.id) ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.562.562 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                          </svg>
+                        </button>
                         <button onClick={() => onEditMezzo(mezzo)} className="p-2 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-full transition-colors">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
@@ -344,150 +373,109 @@ const KeysModal = ({
             <div className="flex items-center gap-2 mb-4 pr-8">
               <h3 className="text-lg font-black text-inherit uppercase italic">Comportamento</h3>
             </div>
-            <div className="space-y-4 overflow-y-auto overflow-x-hidden max-h-[calc(var(--rita-vh,100vh)-var(--rita-safe-top,0px)-210px)] pr-2">
-              
-              <div 
-                className="p-4 bg-slate-500/5 rounded-2xl border border-slate-200/10 cursor-pointer active:bg-slate-500/10 transition-colors"
-                onClick={() => setAutoVoiceResponse(!autoVoiceResponse)}
-              >
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex-1">
-                    <h4 className="text-xs font-black uppercase text-inherit">Risposte vocali</h4>
-                    <p className="text-[10px] text-inherit opacity-60 leading-tight mt-1">
-                      Abilita o disabilita le risposte vocali automatiche alle richieste inviate vocalmente.
-                    </p>
-                  </div>
-                  <div className="shrink-0 flex items-center pr-1">
-                    <button
-                      onClick={() => setAutoVoiceResponse(!autoVoiceResponse)}
-                      className={`w-20 h-10 rounded-full transition-all duration-300 relative shadow-inner ${autoVoiceResponse ? 'bg-blue-600' : 'bg-slate-300'}`}
-                    >
-                      <div className={`absolute top-1 w-8 h-8 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${autoVoiceResponse ? 'left-11' : 'left-1'}`}>
-                        <span className={`text-[10px] font-black uppercase ${autoVoiceResponse ? 'text-blue-600' : 'text-slate-400'}`}>
-                          {autoVoiceResponse ? 'SI' : 'NO'}
-                        </span>
-                      </div>
-                    </button>
-                  </div>
+            <div className="space-y-2 overflow-y-auto overflow-x-hidden max-h-[calc(var(--rita-vh,100vh)-var(--rita-safe-top,0px)-210px)] pr-2">
+
+              {/* Risposte vocali */}
+              <div className="p-3 bg-slate-500/5 rounded-2xl border border-slate-200/10 cursor-pointer active:bg-slate-500/10 transition-colors flex items-center justify-between gap-3" onClick={() => setAutoVoiceResponse(!autoVoiceResponse)}>
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-[11px] font-black uppercase text-inherit">Risposte vocali</h4>
+                  <p className="text-[9px] text-inherit opacity-50 leading-tight mt-0.5">Risposta audio automatica ai comandi vocali.</p>
                 </div>
+                <ToggleBtn value={autoVoiceResponse} />
               </div>
 
-              <div 
-                className="p-4 bg-slate-500/5 rounded-2xl border border-slate-200/10 cursor-pointer active:bg-slate-500/10 transition-colors"
-                onClick={() => setAutoSubmitVoice(!autoSubmitVoice)}
-              >
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex-1">
-                    <h4 className="text-xs font-black uppercase text-inherit">Invio vocale automatico</h4>
-                    <p className="text-[10px] text-inherit opacity-60 leading-tight mt-1">
-                      Invia immediatamente il comando IA dopo aver finito di parlare.
-                    </p>
+              {/* Invio vocale automatico + ritardo */}
+              <div className="p-3 bg-slate-500/5 rounded-2xl border border-slate-200/10">
+                <div className="flex items-center justify-between gap-3 cursor-pointer active:bg-slate-500/10 transition-colors" onClick={() => setAutoSubmitVoice(!autoSubmitVoice)}>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-[11px] font-black uppercase text-inherit">Invio vocale automatico</h4>
+                    <p className="text-[9px] text-inherit opacity-50 leading-tight mt-0.5">Invia il comando IA subito dopo aver parlato.</p>
                   </div>
-                  <div className="shrink-0 flex items-center pr-1">
-                    <button
-                      className={`w-20 h-10 rounded-full transition-all duration-300 relative shadow-inner ${autoSubmitVoice ? 'bg-blue-600' : 'bg-slate-300'}`}
-                    >
-                      <div className={`absolute top-1 w-8 h-8 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${autoSubmitVoice ? 'left-11' : 'left-1'}`}>
-                        <span className={`text-[10px] font-black uppercase ${autoSubmitVoice ? 'text-blue-600' : 'text-slate-400'}`}>
-                          {autoSubmitVoice ? 'SI' : 'NO'}
-                        </span>
-                      </div>
-                    </button>
-                  </div>
+                  <ToggleBtn value={autoSubmitVoice} />
                 </div>
+                {autoSubmitVoice && (
+                  <div className="mt-2 pt-2 border-t border-slate-200/20 flex items-center gap-3">
+                    <span className="text-[9px] font-black uppercase text-inherit opacity-60 shrink-0">Ritardo</span>
+                    <input type="range" min="0" max="5" step="1" value={voiceSubmitDelay}
+                      onChange={(e) => setVoiceSubmitDelay(parseInt(e.target.value))}
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex-1 accent-blue-600 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
+                    <span className="text-xs font-bold text-blue-600 w-5 text-right">{voiceSubmitDelay}s</span>
+                  </div>
+                )}
               </div>
 
-              {autoSubmitVoice && (
-                <div className="flex flex-col gap-3 p-4 bg-slate-500/5 rounded-2xl border border-slate-200/10">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase text-inherit">Ritardo invio</span>
-                    <span className="text-xs font-bold text-blue-600">{voiceSubmitDelay}s</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="5"
-                    step="1"
-                    value={voiceSubmitDelay}
-                    onChange={(e) => setVoiceSubmitDelay(parseInt(e.target.value))}
-                    className="w-full accent-blue-600 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer"
-                  />
-                  <p className="text-[9px] text-inherit opacity-50 leading-tight italic">
-                    Secondi di attesa prima dell'invio automatico (0 = immediato).
-                  </p>
+              {/* Ricerca mezzo */}
+              <div className="p-3 bg-slate-500/5 rounded-2xl border border-slate-200/10 cursor-pointer active:bg-slate-500/10 transition-colors flex items-center justify-between gap-3" onClick={() => setFindVehicleMode(findVehicleMode === 'map' ? 'address' : 'map')}>
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-[11px] font-black uppercase text-inherit">Ricerca mezzo</h4>
+                  <p className="text-[9px] text-inherit opacity-50 leading-tight mt-0.5">Apri mappa o mostra l'indirizzo a piedi.</p>
                 </div>
-              )}
-
-              <div 
-                className="p-4 bg-slate-500/5 rounded-2xl border border-slate-200/10 cursor-pointer active:bg-slate-500/10 transition-colors"
-                onClick={() => setFindVehicleMode(findVehicleMode === 'map' ? 'address' : 'map')}
-              >
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex-1">
-                    <h4 className="text-xs font-black uppercase text-inherit">Ricerca Mezzo</h4>
-                    <p className="text-[10px] text-inherit opacity-60 leading-tight mt-1">
-                      Scegli se RitA deve indicarti la via o aprire direttamente la mappa.
-                    </p>
-                  </div>
-                  <div className="shrink-0 flex items-center pr-1">
-                    <button
-                      className={`w-20 h-10 rounded-full transition-all duration-300 relative shadow-inner bg-blue-600`}
-                    >
-                      <div className={`absolute top-1 w-14 h-8 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${findVehicleMode === 'map' ? 'left-5' : 'left-1'}`}>
-                        <span className="text-[9px] font-black uppercase text-blue-600 leading-none text-center">
-                          {findVehicleMode === 'map' ? 'MAPPA' : 'VIA'}
-                        </span>
-                      </div>
-                    </button>
-                  </div>
-                </div>
+                <span className="shrink-0 px-3 py-1.5 bg-blue-600 text-white rounded-full text-[9px] font-black uppercase tracking-wide">
+                  {findVehicleMode === 'map' ? 'MAPPA' : 'VIA'}
+                </span>
               </div>
 
-              <div 
-                className="p-4 bg-slate-500/5 rounded-2xl border border-slate-200/10 cursor-pointer active:bg-slate-500/10 transition-colors"
-                onClick={() => setAutoCloseAiResponse(!autoCloseAiResponse)}
-              >
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex-1">
-                    <h4 className="text-xs font-black uppercase text-inherit">Auto-chiusura IA</h4>
-                    <p className="text-[10px] text-inherit opacity-60 leading-tight mt-1">
-                      Chiude automaticamente il messaggio della IA dopo qualche secondo.
-                    </p>
+              {/* Auto-chiusura IA + durata */}
+              <div className="p-3 bg-slate-500/5 rounded-2xl border border-slate-200/10">
+                <div className="flex items-center justify-between gap-3 cursor-pointer active:bg-slate-500/10 transition-colors" onClick={() => setAutoCloseAiResponse(!autoCloseAiResponse)}>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-[11px] font-black uppercase text-inherit">Auto-chiusura IA</h4>
+                    <p className="text-[9px] text-inherit opacity-50 leading-tight mt-0.5">Chiude il messaggio IA dopo qualche secondo.</p>
                   </div>
-                  <div className="shrink-0 flex items-center pr-1">
-                    <button
-                      className={`w-20 h-10 rounded-full transition-all duration-300 relative shadow-inner ${autoCloseAiResponse ? 'bg-blue-600' : 'bg-slate-300'}`}
-                    >
-                      <div className={`absolute top-1 w-8 h-8 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center ${autoCloseAiResponse ? 'left-11' : 'left-1'}`}>
-                        <span className={`text-[10px] font-black uppercase ${autoCloseAiResponse ? 'text-blue-600' : 'text-slate-400'}`}>
-                          {autoCloseAiResponse ? 'SI' : 'NO'}
-                        </span>
-                      </div>
-                    </button>
-                  </div>
+                  <ToggleBtn value={autoCloseAiResponse} />
                 </div>
+                {autoCloseAiResponse && (
+                  <div className="mt-2 pt-2 border-t border-slate-200/20 flex items-center gap-3">
+                    <span className="text-[9px] font-black uppercase text-inherit opacity-60 shrink-0">Durata</span>
+                    <input type="range" min="1" max="10" step="1" value={autoCloseAiResponseDuration}
+                      onChange={(e) => setAutoCloseAiResponseDuration(parseInt(e.target.value))}
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex-1 accent-blue-600 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
+                    <span className="text-xs font-bold text-blue-600 w-5 text-right">{autoCloseAiResponseDuration}s</span>
+                  </div>
+                )}
               </div>
 
-              {autoCloseAiResponse && (
-                <div className="flex flex-col gap-3 p-4 bg-slate-500/5 rounded-2xl border border-slate-200/10">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase text-inherit">Durata visualizzazione</span>
-                    <span className="text-xs font-bold text-blue-600">{autoCloseAiResponseDuration}s</span>
+              {/* Rilevamento automatico partenza/parcheggio + sosta */}
+              <div className={`p-3 bg-slate-500/5 rounded-2xl border border-slate-200/10 ${!mezzi?.find(m => String(m.id) === String(defaultMezzoId)) ? 'opacity-50' : ''}`}>
+                <div
+                  className={`flex items-center justify-between gap-3 transition-colors ${mezzi?.find(m => String(m.id) === String(defaultMezzoId)) ? 'cursor-pointer active:bg-slate-500/10' : ''}`}
+                  onClick={() => {
+                    if (!mezzi?.find(m => String(m.id) === String(defaultMezzoId))) return;
+                    const newVal = !autoDetectDeparture;
+                    setAutoDetectDeparture(newVal);
+                    if (newVal && requestMotionPermission) requestMotionPermission();
+                  }}
+                >
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-[11px] font-black uppercase text-inherit flex items-center gap-1.5">
+                      Rilevamento automatico
+                      {motionDetecting && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-emerald-500 text-white rounded-full text-[7px] font-black uppercase animate-pulse">
+                          <span className="w-1.5 h-1.5 rounded-full bg-white inline-block" />attivo
+                        </span>
+                      )}
+                    </h4>
+                    <p className="text-[9px] text-inherit opacity-50 leading-tight mt-0.5">
+                      {mezzi?.find(m => String(m.id) === String(defaultMezzoId))
+                        ? 'Partenza e parcheggio auto via sensori di movimento.'
+                        : <span className="text-amber-500">Imposta prima un mezzo di default (⭐).</span>}
+                    </p>
                   </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="10"
-                    step="1"
-                    value={autoCloseAiResponseDuration}
-                    onChange={(e) => setAutoCloseAiResponseDuration(parseInt(e.target.value))}
-                    className="w-full accent-blue-600 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer"
-                  />
-                  <p className="text-[9px] text-inherit opacity-50 leading-tight italic">
-                    Tempo di permanenza del messaggio prima della chiusura automatica.
-                  </p>
+                  <ToggleBtn value={autoDetectDeparture && !!mezzi?.find(m => String(m.id) === String(defaultMezzoId))} />
                 </div>
-              )}
+                {autoDetectDeparture && mezzi?.find(m => String(m.id) === String(defaultMezzoId)) && (
+                  <div className="mt-2 pt-2 border-t border-slate-200/20 flex items-center gap-3">
+                    <span className="text-[9px] font-black uppercase text-inherit opacity-60 shrink-0">Sosta</span>
+                    <input type="range" min="15" max="120" step="5" value={autoStillSeconds}
+                      onChange={(e) => setAutoStillSeconds(parseInt(e.target.value))}
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex-1 accent-blue-600 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
+                    <span className="text-xs font-bold text-blue-600 w-8 text-right">{autoStillSeconds}s</span>
+                  </div>
+                )}
+              </div>
 
             </div>
           </>

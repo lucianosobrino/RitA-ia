@@ -14,6 +14,7 @@ import { PARKING_APPS } from "./utils/parkingApps";
 import { AppLauncher } from '@capacitor/app-launcher';
 import * as storage from "./utils/storage";
 import { appendAiDiagnosticEntry } from "./utils/aiUtils";
+import { useMotionDetection } from "./hooks/useMotionDetection";
 import Header from "./components/Header";
 import InputArea from "./components/InputArea";
 import KeysModal from "./components/modals/KeysModal";
@@ -25,6 +26,8 @@ import ApiKeyGuideModal from "./components/modals/ApiKeyGuideModal";
 import AiDiagnosticsModal from "./components/modals/AiDiagnosticsModal";
 import GenericResponseModal from "./components/modals/GenericResponseModal";
 import SaveAppuntoModal from "./components/modals/SaveAppuntoModal";
+import StopAndGoModal from "./components/modals/StopAndGoModal";
+import LegalModal from "./components/modals/LegalModal";
 import FeedbackOverlay from "./components/layout/FeedbackOverlay";
 import OfflineBanner from "./components/layout/OfflineBanner";
 import HelpOverlay from "./components/layout/HelpOverlay";
@@ -44,6 +47,7 @@ const App = () => {
   
   const [apiKey, setApiKey] = useState("");
   const [mezzi, setMezzi] = useState([]);
+  const [defaultMezzoId, setDefaultMezzoId] = useState(null);
   const [aiEnabled, setAiEnabled] = useState(false);
   const [parkingApps, setParkingApps] = useState({});
   const [parkingPreferences, setParkingPreferences] = useState({}); // { "lat,lng": "appId" }
@@ -61,6 +65,8 @@ const App = () => {
   const [showGenericResponses, setShowGenericResponses] = useState(true);
   const [genericResponseMode, setGenericResponseMode] = useState("normal");
   const [watermarkOpacity, setWatermarkOpacity] = useState(0.05);
+  const [autoDetectDeparture, setAutoDetectDeparture] = useState(false);
+  const [autoStillSeconds, setAutoStillSeconds] = useState(30);
   
   const [isRecording, setIsRecording] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -87,6 +93,12 @@ const App = () => {
           } catch (e) { console.error("Mezzi parse error", e); }
         }
 
+        const savedDefaultMezzoId = await storage.getItem("rita_default_mezzo_id");
+        if (savedDefaultMezzoId) {
+          const parsed = parseInt(savedDefaultMezzoId);
+          if (!isNaN(parsed)) setDefaultMezzoId(parsed);
+        }
+
         const savedAiEnabled = await storage.getItem("rita_ai_enabled");
         if (savedAiEnabled !== null) setAiEnabled(savedAiEnabled === "1");
 
@@ -111,6 +123,12 @@ const App = () => {
 
         const savedWatermark = await storage.getItem("rita_watermark_opacity");
         if (savedWatermark) setWatermarkOpacity(parseFloat(savedWatermark));
+
+        const savedAutoDetect = await storage.getItem("rita_auto_detect_departure");
+        if (savedAutoDetect !== null) setAutoDetectDeparture(savedAutoDetect === "true");
+
+        const savedAutoStill = await storage.getItem("rita_auto_still_seconds");
+        if (savedAutoStill) setAutoStillSeconds(parseInt(savedAutoStill) || 30);
 
         const savedFindMode = await storage.getItem("rita_find_vehicle_mode");
         if (savedFindMode) setFindVehicleMode(savedFindMode);
@@ -312,6 +330,8 @@ const App = () => {
   const [aiModalTitle, setAiModalTitle] = useState("");
   const [aiModalAutoClose, setAiModalAutoClose] = useState(false);
   const [aiModalHideSave, setAiModalHideSave] = useState(false);
+  const [stopAndGoMezzo, setStopAndGoMezzo] = useState(null);
+  const [showLegalModal, setShowLegalModal] = useState(false);
   const [showApiKeyGuide, setShowApiKeyGuide] = useState(false);
   const [showSaveAppuntoModal, setShowSaveAppuntoModal] = useState(false);
   const [appuntoTitle, setAppuntoTitle] = useState("");
@@ -447,6 +467,7 @@ const App = () => {
     showGenericResponses,
     requestGeminiContent,
     aiLastModelRef,
+    defaultMezzoId,
   });
 
   const {
@@ -482,7 +503,8 @@ const App = () => {
     parkingApps,
     handleOpenParkingApp,
     parkingPreferences,
-    getAreaKey
+    getAreaKey,
+    defaultMezzoId,
   });
 
   const { speechRecognitionAvailable, toggleSpeechRecording } = useSpeechRecognition({
@@ -496,6 +518,38 @@ const App = () => {
 
   useAssistant({ speak, toggleSpeechRecording, voiceEnabled });
   useViewport(false);
+
+  // Determina se il mezzo di default è parcheggiato (necessario per attivare la detection)
+  const defaultMezzoIsParked = useMemo(() => {
+    if (!defaultMezzoId) return false;
+    const m = mezzi.find(m => String(m.id) === String(defaultMezzoId));
+    return m ? !!m.isParked : false;
+  }, [defaultMezzoId, mezzi]);
+
+  const defaultMezzoParkedPosition = useMemo(() => {
+    if (!defaultMezzoId) return null;
+    const m = mezzi.find(m => String(m.id) === String(defaultMezzoId));
+    return m?.lastPos || null;
+  }, [defaultMezzoId, mezzi]);
+
+  const { isDetecting: motionDetecting, requestPermissionAndStart: requestMotionPermission } = useMotionDetection({
+    enabled: autoDetectDeparture && !!defaultMezzoId,
+    mezzoIsParked: defaultMezzoIsParked,
+    parkedPosition: defaultMezzoParkedPosition,
+    autoStillSeconds,
+    onDeparture: useCallback(() => {
+      if (defaultMezzoId) {
+        const m = mezzi.find(m => String(m.id) === String(defaultMezzoId));
+        if (m && m.isParked) toggleParcheggio(m.id);
+      }
+    }, [defaultMezzoId, mezzi, toggleParcheggio]),
+    onAutopark: useCallback(() => {
+      if (defaultMezzoId) {
+        const m = mezzi.find(m => String(m.id) === String(defaultMezzoId));
+        if (m && !m.isParked) toggleParcheggio(m.id);
+      }
+    }, [defaultMezzoId, mezzi, toggleParcheggio]),
+  });
 
   useEffect(() => {
     if (isInitialized && hasLoadedRef.current) {
@@ -557,9 +611,27 @@ const App = () => {
 
   useEffect(() => {
     if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_default_mezzo_id", defaultMezzoId !== null ? String(defaultMezzoId) : "");
+    }
+  }, [defaultMezzoId, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
       storage.setItem("rita_find_vehicle_mode", findVehicleMode);
     }
   }, [findVehicleMode, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_auto_detect_departure", autoDetectDeparture.toString());
+    }
+  }, [autoDetectDeparture, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized && hasLoadedRef.current) {
+      storage.setItem("rita_auto_still_seconds", autoStillSeconds.toString());
+    }
+  }, [autoStillSeconds, isInitialized]);
 
   useEffect(() => {
     if (isInitialized && hasLoadedRef.current) {
@@ -731,6 +803,7 @@ const App = () => {
         setShowBehaviorSettings={setShowBehaviorSettings}
         setShowAiSettings={setShowAiSettings}
         onShowAiLog={() => setShowAiDiagnosticsModal(true)}
+        onShowLegal={() => setShowLegalModal(true)}
       />
 
       <div className="max-w-md mx-auto w-full box-border px-4 pt-0 main-container flex flex-col flex-1 overflow-y-auto relative">
@@ -805,6 +878,16 @@ const App = () => {
                                 </svg>
                               </button>
                             )}
+
+                            <button 
+                              onClick={() => setStopAndGoMezzo(mezzo)}
+                              className="w-8 h-8 bg-slate-100 text-slate-500 border border-slate-200 rounded-lg shadow-sm flex items-center justify-center active:scale-95 transition-transform"
+                              title="Cronologia Stop & Go"
+                            >
+                              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                              </svg>
+                            </button>
 
                             {undoDepart?.mezzoId === mezzo.id && (
                               <button 
@@ -891,6 +974,12 @@ const App = () => {
                             <span className={`text-[9px] font-black uppercase mb-1.5 ${isParked ? 'text-blue-600' : 'text-emerald-500'}`}>
                               {isParked ? '🅿️ Park' : '🏁 IN MOVIMENTO'}
                             </span>
+                            {isParked && motionDetecting && String(mezzo.id) === String(defaultMezzoId) && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-emerald-500 text-white rounded-full text-[7px] font-black uppercase animate-pulse mb-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-white inline-block" />
+                                rilev.
+                              </span>
+                            )}
                             {isParked && mezzo.lastUpdateTs && (
                               <span className="font-mono font-bold bg-slate-50 px-1.5 py-0.5 rounded border border-slate-100 shadow-inner text-center text-[10px] text-slate-500">
                                 {timerDisplayModes[mezzo.id] === 'clock' 
@@ -1004,6 +1093,8 @@ const App = () => {
         setParkingApps={setParkingApps}
         mezzi={mezzi}
         setMezzi={setMezzi}
+        defaultMezzoId={defaultMezzoId}
+        setDefaultMezzoId={setDefaultMezzoId}
         fontSize={fontSize}
         setFontSize={setFontSize}
         themeMode={themeMode}
@@ -1024,6 +1115,13 @@ const App = () => {
         setVoiceSubmitDelay={setVoiceSubmitDelay}
         watermarkOpacity={watermarkOpacity}
         setWatermarkOpacity={setWatermarkOpacity}
+        autoDetectDeparture={autoDetectDeparture}
+        setAutoDetectDeparture={setAutoDetectDeparture}
+        autoStillSeconds={autoStillSeconds}
+        setAutoStillSeconds={setAutoStillSeconds}
+        motionDetecting={motionDetecting}
+        requestMotionPermission={requestMotionPermission}
+        defaultMezzoIsParked={defaultMezzoIsParked}
         aiEnabled={aiEnabled}
         setAiEnabled={setAiEnabled}
         apiKey={apiKey}
@@ -1139,6 +1237,24 @@ const App = () => {
             </div>
           </div>
         </div>,
+        document.body
+      )}
+
+      {stopAndGoMezzo && createPortal(
+        <StopAndGoModal
+          mezzo={stopAndGoMezzo}
+          onClose={() => setStopAndGoMezzo(null)}
+          renderModalCloseButton={renderModalCloseButton}
+        />,
+        document.body
+      )}
+
+      {showLegalModal && createPortal(
+        <LegalModal
+          show={showLegalModal}
+          onClose={() => setShowLegalModal(false)}
+          renderModalCloseButton={renderModalCloseButton}
+        />,
         document.body
       )}
 

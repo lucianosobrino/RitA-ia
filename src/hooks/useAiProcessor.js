@@ -36,7 +36,8 @@ export const useAiProcessor = ({
   parkingApps,
   handleOpenParkingApp,
   parkingPreferences,
-  getAreaKey
+  getAreaKey,
+  defaultMezzoId,
 }) => {
   const abortControllerRef = useRef(null);
 
@@ -132,8 +133,12 @@ export const useAiProcessor = ({
       if (parsed?.descrizione) {
         // Se c'è almeno un mezzo, eseguiamo l'azione automatica di parcheggio e salvataggio foto
         if (mezzi && mezzi.length > 0) {
-          // Selezioniamo il primo mezzo (solitamente quello principale dell'utente)
-          const targetMezzo = mezzi[0];
+          // Selezioniamo il mezzo: quello di default se presente, altrimenti il primo
+          let targetMezzo = mezzi[0];
+          if (defaultMezzoId) {
+            const foundDefault = mezzi.find(m => String(m.id) === String(defaultMezzoId));
+            if (foundDefault) targetMezzo = foundDefault;
+          }
           
           // Se non è parcheggiato, lo parcheggiamo
           if (!targetMezzo.isParked) {
@@ -240,7 +245,7 @@ export const useAiProcessor = ({
     }
 
     try {
-      const result = await callGenericFallback(query, apiKey, { mezzi });
+      const result = await callGenericFallback(query, apiKey, { mezzi, defaultMezzoId });
       
       if (appendAiDiagnosticEntry) {
         appendAiDiagnosticEntry({

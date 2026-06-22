@@ -14,6 +14,7 @@ const Header = memo(
     setShowBehaviorSettings,
     setShowAiSettings,
     onShowAiLog,
+    onShowLegal,
   }) => {
     const ritaRef = React.useRef(null);
     const settingsToggleRef = React.useRef(null);
@@ -42,20 +43,22 @@ const Header = memo(
           background: "linear-gradient(135deg, var(--rita-accent-700, #1d4ed8) 0%, var(--rita-accent-600, #2563eb) 55%, var(--rita-accent-500, #3b82f6) 100%)",
         }}
       >
-        <div className="max-w-md mx-auto px-4">
-          <div className="flex items-center justify-between relative z-10">
-            <div className="flex items-center gap-3">
-              <button ref={ritaRef} className="shrink-0 text-left">
-                <h1 className="font-black text-white italic uppercase text-[calc(var(--rita-font-size,16px)*1.4)] leading-tight" style={{ textShadow: "0 2px 10px rgba(0,0,0,0.28)" }}>
-                  RitA
-                </h1>
-                <p className="text-[10px] font-bold text-white/90 uppercase tracking-wider -mt-1" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.2)" }}>
-                  Ritrova la mia Auto
-                </p>
-              </button>
-            </div>
+        <div className="max-w-md mx-auto px-4 h-14 flex items-center justify-between relative z-10">
+          {/* Logo Testuale a SINISTRA */}
+          <div className="flex items-center gap-3">
+            <button ref={ritaRef} className="shrink-0 text-left">
+              <h1 className="font-black text-white italic uppercase text-[calc(var(--rita-font-size,16px)*1.4)] leading-tight" style={{ textShadow: "0 2px 10px rgba(0,0,0,0.28)" }}>
+                RitA
+              </h1>
+              <p className="text-[10px] font-bold text-white/90 uppercase tracking-wider -mt-1" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.2)" }}>
+                Ritrova la mia Auto
+              </p>
+            </button>
+          </div>
 
-            <div className="header-actions-shell shrink-0 relative flex items-center backdrop-blur-sm p-0.5 rounded-xl border shadow-md gap-0">
+          <div className="flex items-center gap-4">
+            {/* Impostazioni (Rotella) - spostata decisamente a sinistra per non toccare il bollo */}
+            <div className="header-actions-shell shrink-0 relative flex items-center backdrop-blur-sm p-0.5 rounded-xl border border-white/20 shadow-md gap-0 bg-white/5" style={{ marginRight: '80px' }}>
               <div className="relative">
                 <button
                   ref={settingsToggleRef}
@@ -85,6 +88,9 @@ const Header = memo(
                     <button onClick={() => { setSettingsMenuOpen(false); setShowSettings(true); setShowAiSettings(true); }} className="w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors text-left whitespace-nowrap">
                       <span className="text-[10px] font-black uppercase">Configurazione IA</span>
                     </button>
+                    <button onClick={() => { setSettingsMenuOpen(false); onShowLegal(); }} className="w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors border-t border-slate-100 mt-1 text-left whitespace-nowrap">
+                      <span className="text-[10px] font-black uppercase italic">Legal & Privacy</span>
+                    </button>
                     {aiEnabled && (
                       <button onClick={() => { setSettingsMenuOpen(false); onShowAiLog(); }} className="w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors border-t border-slate-100 mt-1 text-left whitespace-nowrap">
                         <span className="text-[10px] font-black uppercase">Log IA</span>
@@ -93,6 +99,27 @@ const Header = memo(
                   </div>
                 )}
               </div>
+            </div>
+
+            {/* Logo Grafico (Immagine) - Forzato come Bollo con stili inline */}
+            <div 
+                className="absolute z-50 pointer-events-none" 
+                style={{ 
+                    top: '-5px', 
+                    right: '-10px',
+                    transform: 'rotate(15deg)',
+                    filter: 'drop-shadow(2px 8px 10px rgba(0,0,0,0.3))'
+                }}
+            >
+              <img 
+                src="./img/RitA_google.png" 
+                alt="RitA Logo" 
+                className="w-24 h-24 object-contain"
+                style={{ 
+                  maxWidth: 'none',
+                  display: 'block'
+                }}
+              />
             </div>
           </div>
         </div>

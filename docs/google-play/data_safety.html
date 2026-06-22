@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sicurezza dei Dati - RitA</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 32px auto; padding: 0 16px; line-height: 1.55; color: #1f2937; }
+    h1, h2 { color: #0f172a; }
+    .box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 12px 14px; }
+  </style>
+</head>
+<body>
+  <h1>Sicurezza dei Dati - RitA</h1>
+  
+  <div class="box">
+    <p>
+      In conformità con i requisiti di Google Play, questa pagina descrive come l'app RitA gestisce la sicurezza e l'integrità delle informazioni dell'utente.
+    </p>
+  </div>
+
+  <h2>1. Raccolta Dati Locale</h2>
+  <p>
+    RitA è progettata con un approccio "Privacy First". La maggior parte dei dati (posizioni GPS, foto promemoria, cronologia spostamenti) viene salvata esclusivamente nella memoria locale del dispositivo utilizzando sistemi di archiviazione sicuri forniti dal sistema operativo (Capacitor Preferences).
+  </p>
+
+  <h2>2. Gestione delle Chiavi API</h2>
+  <p>
+    L'app permette all'utente di inserire chiavi API personali per servizi di Intelligenza Artificiale (es. Google Gemini). 
+    <ul>
+      <li>Le chiavi vengono memorizzate localmente e non vengono mai trasmesse a server di terze parti diversi dal fornitore del servizio AI specificato.</li>
+      <li>L'utente ha la facoltà di rimuovere o modificare le proprie chiavi in qualsiasi momento dalle impostazioni dell'app.</li>
+      <li>Si raccomanda all'utente di non condividere mai le proprie chiavi API con nessuno e di utilizzare i limiti di spesa/utilizzo forniti dai gestori dei servizi AI.</li>
+    </ul>
+  </p>
+
+  <h2>3. Crittografia e Protezione</h2>
+  <p>
+    Tutte le comunicazioni tra l'app e i servizi esterni (come le API di geocodifica o AI) avvengono tramite protocolli sicuri crittografati (HTTPS). I dati memorizzati sul dispositivo sono protetti dalle sandbox standard del sistema operativo Android, che impediscono ad altre app di accedere ai file privati di RitA.
+  </p>
+
+  <h2>4. Trasferimento Dati</h2>
+  <p>
+    Nessun dato raccolto dall'app (inclusi i dati di posizione e le immagini) viene venduto o ceduto a terzi per scopi di marketing o profilazione. Il trasferimento dati avviene solo verso i servizi strettamente necessari al funzionamento delle feature richieste dall'utente (mappe, geocodifica, AI).
+  </p>
+
+  <h2>5. Eliminazione dei Dati</h2>
+  <p>
+    L'utente può eliminare tutti i dati registrati nell'app (inclusa la cronologia e le impostazioni) semplicemente disinstallando l'app o cancellando i dati cache/storage dalle impostazioni di sistema di Android.
+  </p>
+</body>
+</html>
