@@ -15,6 +15,7 @@ const Header = memo(
     setShowAiSettings,
     onShowAiLog,
     onShowLegal,
+    onShowGuide,
   }) => {
     const ritaRef = React.useRef(null);
     const settingsToggleRef = React.useRef(null);
@@ -56,9 +57,22 @@ const Header = memo(
             </button>
           </div>
 
-          <div className="flex items-center gap-4">
-            {/* Impostazioni (Rotella) - spostata decisamente a sinistra per non toccare il bollo */}
-            <div className="header-actions-shell shrink-0 relative flex items-center backdrop-blur-sm p-0.5 rounded-xl border border-white/20 shadow-md gap-0 bg-white/5" style={{ marginRight: '80px' }}>
+          <div className="flex items-center gap-2" style={{ marginRight: '80px' }}>
+            {/* Pulsante Guida (Punto Interrogativo) */}
+            <button
+              onClick={onShowGuide}
+              className="p-1.5 text-white/70 hover:text-white transition-all backdrop-blur-sm bg-white/5 rounded-xl border border-white/20 shadow-md"
+              title="Manuale Utente"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="18" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </button>
+
+            {/* Impostazioni (Rotella) */}
+            <div className="header-actions-shell shrink-0 relative flex items-center backdrop-blur-sm p-0.5 rounded-xl border border-white/20 shadow-md gap-0 bg-white/5">
               <div className="relative">
                 <button
                   ref={settingsToggleRef}

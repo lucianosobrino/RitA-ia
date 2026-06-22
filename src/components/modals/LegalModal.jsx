@@ -8,10 +8,10 @@ const LegalModal = ({
   if (!show) return null;
 
   const docs = [
-    { id: 'privacy', title: 'Norme sulla Privacy', url: 'https://lucianosobrino.github.io/RitA/docs/google-play/privacy_policy.html', icon: '🔒' },
-    { id: 'safety', title: 'Sicurezza dei Dati', url: 'https://lucianosobrino.github.io/RitA/docs/google-play/data_safety.html', icon: '🛡️' },
-    { id: 'ads', title: 'ID Pubblicità', url: 'https://lucianosobrino.github.io/RitA/docs/google-play/advertising_id.html', icon: '🚫' },
-    { id: 'health', title: 'Norme sulla Salute', url: 'https://lucianosobrino.github.io/RitA/docs/google-play/health_policy.html', icon: '🏥' },
+    { id: 'privacy', title: 'Norme sulla Privacy', url: 'https://lucianosobrino.github.io/Rita-ia/docs/google-play/privacy_policy.html', icon: '🔒' },
+    { id: 'safety', title: 'Sicurezza dei Dati', url: 'https://lucianosobrino.github.io/Rita-ia/docs/google-play/data_safety.html', icon: '🛡️' },
+    { id: 'ads', title: 'ID Pubblicità', url: 'https://lucianosobrino.github.io/Rita-ia/docs/google-play/advertising_id.html', icon: '🚫' },
+    { id: 'health', title: 'Norme sulla Salute', url: 'https://lucianosobrino.github.io/Rita-ia/docs/google-play/health_policy.html', icon: '🏥' },
   ];
 
   const handleOpenDoc = (url) => {

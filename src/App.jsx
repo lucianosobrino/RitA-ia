@@ -804,6 +804,7 @@ const App = () => {
         setShowAiSettings={setShowAiSettings}
         onShowAiLog={() => setShowAiDiagnosticsModal(true)}
         onShowLegal={() => setShowLegalModal(true)}
+        onShowGuide={() => window.open('https://lucianosobrino.github.io/Rita-ia/docs/google-play/user_guide.html', '_blank')}
       />
 
       <div className="max-w-md mx-auto w-full box-border px-4 pt-0 main-container flex flex-col flex-1 overflow-y-auto relative">

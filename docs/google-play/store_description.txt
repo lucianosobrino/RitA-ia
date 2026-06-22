@@ -1,0 +1,17 @@
+DESCRIZIONE BREVE (max 80 caratteri):
+Ritrova facilmente la tua auto, traccia le tue soste e gestisci i tuoi veicoli.
+
+--------------------------------------------------------------------------------
+
+DESCRIZIONE LUNGA:
+RitA (Ritrova la mia Auto) è l'assistente indispensabile per ogni automobilista. Non perdere mai più tempo a cercare dove hai parcheggiato e tieni un registro dettagliato dei tuoi spostamenti.
+
+Funzioni principali:
+- Localizzazione Immediata: Salva la posizione del tuo parcheggio con un semplice tocco e visualizzala su una mappa interattiva.
+- Funzione Stop & Go: Monitora i tuoi spostamenti. Registra data e ora di ogni sosta e di ogni partenza per avere sempre sotto controllo l'utilizzo dei tuoi mezzi.
+- Log Storico: Un registro testuale completo per ogni veicolo, utile per consultare la cronologia delle soste passate.
+- Gestione Multi-Mezzo: Gestisci più veicoli contemporaneamente con mappe e log separati per ciascuno.
+- Privacy e Sicurezza: I tuoi dati sono al sicuro. RitA non utilizza server esterni per il tracciamento; le tue chiavi API e le tue posizioni rimangono memorizzate localmente sul tuo dispositivo.
+- Zero Pubblicità: Un'esperienza pulita e professionale, senza interruzioni pubblicitarie o tracciamenti invasivi.
+
+Che tu sia in un grande parcheggio di un centro commerciale o in una città sconosciuta, RitA ti guiderà con precisione verso il tuo veicolo. Scarica RitA e trasforma il tuo smartphone nell'alleato perfetto per la tua mobilità quotidiana.

@@ -40,4 +40,20 @@
                 android:key="feature"/>
         </intent>
     </capability>
+
+    <!-- Scorciatoia statica per mappare il parametro feature richiesto da Google -->
+    <shortcut
+        android:shortcutId="open_app_feature_shortcut"
+        android:shortcutShortLabel="@string/app_name"
+        android:enabled="true">
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding
+                android:key="feature"
+                android:value="voce"/>
+        </capability-binding>
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="it.sobrino.RitA"
+            android:targetClass="it.sobrino.RitA.MainActivity" />
+    </shortcut>
 </shortcuts>
